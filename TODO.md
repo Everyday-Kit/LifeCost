@@ -30,7 +30,7 @@ A lightweight, local-first tool for recurring expenses and lifetime ownership co
 
 ### RecurringExpense (shared subscriptions and rent model)
 
-Fields: stable id, name, type, categoryId, icon, currency, amountMinor, billing interval unit/count, anchor date/rule, optional first service date, next due override, auto/manual/non-renewal mode, status, service expiry, contract start/end, refundable deposit, management URL, notes, reminder lead days, audit timestamps.
+Fields: stable id, name, type, categoryId, icon, currency, amountMinor, billing interval unit/count, anchor date/rule, optional first service date, billingDateOffsetDays, occurrenceOverrides (stable occurrence IDs and explicit due dates), effective-dated anchor revisions, auto/manual/non-renewal mode, status, service expiry, contract start/end, refundable deposit, management URL, notes, reminder lead days, audit timestamps.
 
 Supported billing presets in P0:
 - Weekly (1 week), Monthly (1 month), Quarterly (3 months), Semi-annually (6 months), Annually (1 year), Custom (positive N days/weeks/months/years), One-time prepaid fixed-term (no repeating charge).
@@ -42,6 +42,17 @@ Supported billing presets in P0:
 - Rent supports monthly/quarterly/semiannual/annual/custom payment, contract dates and refundable deposit. Deposit excluded from cost; confirmed forfeiture may be explicit separate cost later. Payment date may differ from service date and contract boundary.
 - Forecast bounded by requested date range; never generate endless occurrences. Separate optional explicit final payment from expiry.
 - P1 payment ledger: stable occurrence ID, scheduled date, actual date, amount/currency, paid/skipped status, notes; effective-dated price/schedule changes preserve history. Idempotent confirmation, correction, deletion/archival semantics.
+
+### P0 — Platform-specific billing date corrections
+
+- Allow the user to enter the platform's authoritative next payment date directly via a civil-date picker, or adjust the calculated date using -1/+1 day controls. Do not limit manual corrections to one or two days; support any valid date subject to schedule validation.
+- Default to **This occurrence only / 仅调整本次**: persist an explicit date override keyed by stable occurrence ID, not by the displayed date. Preserve the original anchor and all subsequent unmodified occurrences.
+- **This and future occurrences / 调整本次及以后**: create an effective-dated anchor revision starting at the selected occurrence, retaining prior schedule/history. Preview the new anchor day and month-end/calendar-quarter behavior; explicitly confirm if calendar-quarter alignment or last-day rule must change. Never rewrite prior paid records.
+- **Fixed offset every cycle / 每个周期使用相同偏移**: store a signed billingDateOffsetDays relative to the nominal calendar occurrence (e.g. -1 means one calendar day early). Apply independently to each occurrence after month-end/leap-year resolution; never feed the adjusted date back into the next recurrence. For a single override, the explicit date replaces (not adds to) the offset result. Effective-dated anchor revisions and offsets must not accidentally double-apply the same correction; when re-anchoring, show whether an existing offset is retained or reset, defaulting to reset with an explicit preview.
+- Example (monthly anchor Jan 15, 2027): moving Jan 15 to Jan 14 for this occurrence only yields Jan 14 / Feb 15 / Mar 15; re-anchor yields Jan 14 / Feb 14 / Mar 14; fixed -1 day also yields Jan 14 / Feb 14 / Mar 14 but retains nominal day 15. Distinguishing example: day 1 with fixed -1 yields the previous month's last day (Jan 31 / Feb 28 / Mar 31 for Feb/Mar/Apr nominal dates), whereas re-anchoring on Jan 31 follows a day-31 anchor. Quarterly offsets apply to the +3-month nominal schedule, never fixed 90-day intervals.
+- Keep payment date, service expiry date, contract end date and actual payment date independent; permit direct expiry/contract date editing with validation. An early payment must not shorten access. In P0 adjusted scheduled date is not proof of actual payment; P1 actual ledger retains its own date and stable IDs.
+- Reject ambiguous duplicate or out-of-order effective payment occurrences, invalid dates, and schedule changes conflicting with known billing termination or confirmed historical records; explain the conflict and preserve original state. Do not silently drop overrides. When editing recurrence rules, preview affected overrides and require explicit resolution for unmappable ones.
+- Recompute upcoming/overdue status, countdown, forecast, in-app reminders and P1 ICS from effective dates. Retain nominal dates for explanation; keep normalized recurring cost unchanged by pure date corrections. Persist all rules in IndexedDB and lossless JSON backup; support reset of one correction or the ongoing offset independently.
 
 Normalized estimates:
 - n-month billing: monthly = amount/n, yearly = amount*12/n.
@@ -99,6 +110,7 @@ Recurring:
 - Filters type/status/category/currency; sort due date, expiry, name, price only comparable currencies.
 - Detail: normalized month/year/day, amount/period, next due, status, auto-renew, service expiry, management link, notes; rent contract/deposit fields. History P1.
 - Add/edit: name, category/type, currency/amount, billing preset including Quarterly, anchor mode, next date preview, renewal mode, optional contract/expiry/notes. Advanced options progressively disclosed. Show validation inline. Cycle progress only when meaningful.
+- Date adjustment dialog (P0): tap next payment date in list/detail or use edit action. Display nominal calculated date, effective date, signed day difference, -1/+1 controls and direct date picker. Provide three scope choices (this occurrence only by default, this and future, fixed offset), preview the selected occurrence plus next three dates, show relevant anchor/offset warnings, restore automatic date/reset correction, Cancel/Save. Service and contract expiry have independent date editors. Bilingual, accessible, mobile-friendly; no native browser confirmation dialogs.
 
 Items:
     Items                                      [+]
@@ -145,17 +157,17 @@ Suggested modules (adapt to justified framework):
 
 ### P0 — Complete offline MVP
 - [ ] P0.1 Inspect repo and existing Everyday-Kit conventions; initialize TS/Vite, version/build/CI, static deploy path, license consistent with organization. Record decisions in PROGRESS.md.
-- [ ] P0.2 Pure date/money/recurring/item domain functions and essential tests, including quarterly and anchor edge cases.
+- [ ] P0.2 Pure date/money/recurring/item domain functions and essential tests, including quarterly, anchor edge cases, effective-dated anchor changes, single-occurrence overrides and non-drifting offsets.
 - [ ] P0.3 IndexedDB data layer, schema migration, validation, categories, settings, storage errors.
 - [ ] P0.4 Responsive shell, bilingual localization, themes, shared accessible dialogs/forms/icons and states.
-- [ ] P0.5 Recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters.
+- [ ] P0.5 Recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters; implement all three date adjustment scopes, direct date entry, +/-1-day controls, future preview and independent expiry editing.
 - [ ] P0.6 Item CRUD, ownership days, daily cost, disposal/resale, filters, archive.
 - [ ] P0.7 Overview, upcoming payment/expiry lists, minimal Insights, per-currency totals, drill-down.
 - [ ] P0.8 Versioned JSON import/export, merge/replace safeguards, CSV exports, sample data, clear-all, settings.
 - [ ] P0.9 PWA offline and install help, version-safe update and persistence. Verify offline launch/edit/reload and upgrade.
 - [ ] P0.10 English README with Chinese README link, privacy, metrics, storage limitations, usage/build/deploy. Necessary checks, publish and verify Pages.
 
-Acceptance: monthly subscription, quarterly rent including refundable deposit, and item can be created/edited; dates and daily/monthly/yearly costs correct; language/theme switch; archive/dispose; backup/restore; edit offline; upgrade without data loss. No account or live FX.
+Acceptance: monthly subscription, quarterly rent including refundable deposit, and item can be created/edited; dates and daily/monthly/yearly costs correct; language/theme switch; archive/dispose; backup/restore; edit offline; upgrade without data loss. All three date correction modes survive reload and backup/restore; adjusted dates drive upcoming/overdue lists without altering service expiry or normalized cost. No account or live FX.
 
 ### P1 — Analysis, lifecycle and calendar
 - [ ] P1.1 Actual payment ledger, effective-dated price/interval revisions, confirm/skip/correct, bounded 12-month projection; distinct actual, forecast, annualized costs.
@@ -182,8 +194,8 @@ Reminder limitation: pure static offline PWA cannot guarantee alarms while close
 - [ ] Reliable server-backed notifications only with explicit backend approval.
 
 ## Verification and release
-- Unit: Jan31 clamp/restore, leap years, calendar-quarter alignment and rolling quarters, quarterly/semiannual/yearly/custom/one-time, DST civil days, inclusive expiry, overdue/ending, deposit excluded, exact currencies/rounding, net ownership including negative, disposal freeze, target rounding, missing FX, forecast vs actual.
-- Integration: create/edit/reload/archive, invalid import no mutation, duplicate restore, category reassignment, migration and SW update preserve data; P1 payment idempotence and historic price preservation.
+- Unit: Jan31 clamp/restore, leap years, calendar-quarter alignment and rolling quarters, quarterly/semiannual/yearly/custom/one-time, DST civil days, inclusive expiry, overdue/ending, deposit excluded, exact currencies/rounding, net ownership including negative, disposal freeze, target rounding, missing FX, forecast vs actual. Date correction cases: single occurrence +/-1 or arbitrary date, subsequent cycles unchanged; re-anchor preserves history, fixed offsets across month/year boundaries and leap years without cumulative drift; override precedence and reset; quarterly and last-day behavior; conflict/duplicate detection; independent service expiry; adjusted status and forecast.
+- Integration: create/edit/reload/archive, invalid import no mutation, duplicate restore, category reassignment, migration and SW update preserve data; P1 payment idempotence and historic price preservation. Verify date adjustment dialog previews, save/cancel/reset, reload, lossless backup/restore and migration of date correction metadata; P1 ICS uses effective due dates.
 - Browser smoke (Playwright or equivalent): mobile/desktop, language/theme, navigation/forms/dialog/keyboard, no overflow, offline reopen/write, static base path and refresh. Representative WebKit/Chromium where available; report untested platforms. Do not run exhaustive combinatorial tests for every small change.
 - Gate: typecheck, focused tests, production build, version/cache consistency and essential asset links. Measure initial compressed JS/CSS, cache size and representative startup; initial JS target <=150 KiB gzip where practical, not a fabricated result.
 - GitHub Actions Pages deployment; verify https://everyday-kit.github.io/LifeCost/ , latest version, assets/SW scope and critical online/offline flows. If settings/permissions block deployment, document blocker rather than claim success.
