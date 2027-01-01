@@ -1,0 +1,4 @@
+# Foundation recovery log
+main ef063068b6884b1eb7623080ae80633da6450e32 · 2027-01-01
+F0 starting. Read both plans, Apache-2.0 LICENSE (only files), TimeAtlas a1b365b control and dialog docs, AGENTS, date-picker, dialog-manager, event-icon, version and worker. No executable baseline. No code copied. Use shared geometry and native top layer, separate local civil dates. This log supersedes PROGRESS.md for this request. No P0 expansion or live publishing without an existing deployment or explicit authorization. GitHub connector handles commits (shell clone read-only).
+Order: F0 structure → F1 native TS harness → F2 tokens → F3 controls (bring forward civil dates/money) → F4 gallery → F5 schedules/storage → F6 shell/offline → F7 sample and report. Resume at last verified commit, inspect git diff and current main. No tests yet. Next: route and state contracts.
