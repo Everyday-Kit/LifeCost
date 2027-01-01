@@ -34,8 +34,8 @@ const copy = {
     "Another tab changed this data. Copy your changes and reopen the editor.",
     "其他标签页已修改数据。请复制修改内容后重新打开编辑器。",
   ],
-  exportData: ["Export JSON", "导出 JSON"],
-  importData: ["Import JSON", "导入 JSON"],
+  exportData: ["Export", "导出"],
+  importData: ["Import", "导入"],
   review: ["Review Backup", "检查备份"],
   invalidFile: [
     "Invalid or unsupported backup. Check the file and its size (2 MiB max).",
@@ -70,6 +70,11 @@ const copy = {
     "本页功能将在基础设计验收后开发。",
   ],
   local: ["Stored in This Browser", "本浏览器存储"],
+  dataSize: ["Data Size", "数据大小"],
+  checking: ["Checking...", "检查中..."],
+  downloading: ["Downloading...", "下载中..."],
+  applying: ["Updating...", "更新中..."],
+  checkFailedShort: ["Check Failed", "检查失败"],
   blocked: [
     "Storage unavailable. Close other tabs, check site storage permissions and retry.",
     "存储不可用。请关闭其他标签页，检查存储权限并重试。",
@@ -78,12 +83,12 @@ const copy = {
   ready: ["Offline Ready", "可离线使用"],
   unavailable: ["Offline Files Unavailable", "离线文件不可用"],
   update: ["Update Available", "有可用更新"],
-  latest: ["Up to Date · Offline Ready", "已是最新版 · 可离线使用"],
+  latest: ["Offline Ready", "可离线使用"],
   checkFailed: [
     "Update check failed. Retry when online.",
     "检查更新失败，请联网后重试。",
   ],
-  check: ["Check for Updates", "检查更新"],
+  check: ["Check Updates", "检查更新"],
   refresh: ["Update and Reload", "更新并刷新"],
   privacy: [
     "Browser data can be cleared. Keep a separate backup.",

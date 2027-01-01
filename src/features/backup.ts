@@ -112,8 +112,12 @@ export function backups(current: () => Port, signal: AbortSignal) {
   return el(
     "section",
     "stack",
-    el("h3", "", t("backup")),
-    el("div", "row", download, upload, file),
+    el(
+      "div",
+      "split inline-actions",
+      el("strong", "", t("backup")),
+      el("div", "row inline-actions", download, upload, file),
+    ),
     error,
     status,
   );

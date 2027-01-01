@@ -103,7 +103,7 @@ def backup(p):
     fill(p);save(p)
     p.locator('.bar button').click()
     def download():
-        with p.expect_download() as result:p.get_by_text('Export JSON').click()
+        with p.expect_download() as result:p.get_by_text('Export',exact=True).click()
         return json.loads(result.value.path().read_bytes())
     def upload(obj):
         p.locator('input[type=file]').set_input_files(dict(name='fixture.json',mimeType='application/json',buffer=json.dumps(obj).encode()))

@@ -5,6 +5,11 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Product viewport policy: allow scrolling, not gesture zoom where supported. */
+html,
+body {
+  touch-action: pan-x pan-y;
+}
 body {
   font:
     var(--body)/var(--leading) system-ui,
@@ -63,6 +68,21 @@ small,
 }
 .grow {
   flex: 1;
+}
+.inline-actions {
+  flex-wrap: nowrap;
+}
+.version-row {
+  gap: var(--s1);
+}
+.version-row > small {
+  white-space: nowrap;
+}
+.version-row > button {
+  margin-left: auto;
+}
+.version-row > .badge {
+  padding-inline: var(--s1);
 }
 .card,
 .panel {
@@ -157,7 +177,8 @@ input[readonly] {
   border-color: var(--danger);
 }
 .field small:empty,
-[role="alert"]:empty {
+[role="alert"]:empty,
+[role="status"]:empty {
   display: none;
 }
 fieldset {
@@ -278,6 +299,13 @@ button.square {
 .segments label:last-child span {
   border-start-end-radius: calc(var(--radius) - 1px);
   border-end-end-radius: calc(var(--radius) - 1px);
+}
+/* Cover the selected segment's share of the outer 1px border without
+   changing its dimensions or rounding an internal joint. */
+.segments input:checked + span {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 1px var(--primary);
 }
 .segments input:focus-visible + span {
   outline: var(--outline);
@@ -418,7 +446,13 @@ dialog > footer button {
     background-image: none;
     padding-right: var(--s2);
   }
-  .segments input:checked + span,
+  .segments input:checked + span {
+    outline: 1px solid Highlight;
+    box-shadow: none;
+  }
+  .segments input:focus-visible + span {
+    outline: var(--outline);
+  }
   .day.primary {
     border: 2px solid Highlight;
   }

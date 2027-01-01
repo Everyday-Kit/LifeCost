@@ -74,20 +74,57 @@ function render() {
   else if (!snapshot) main.append(state("loading"));
   else if (route === "recurring") main.append(recurring(current()), toast);
   else main.append(el("div", "card", t("soon")));
+  window.dispatchEvent(new Event("lc-data"));
 }
 function settings() {
   const d = dialog({ id: "settings", title: t("settings"), trigger: gear });
   const status = el("span", "badge"),
     action = button("", () => void check()),
-    error = el("div");
+    error = el("div"),
+    storage = el("div", "panel field");
+  status.setAttribute("role", "status");
   error.setAttribute("role", "alert");
   function update() {
-    status.textContent = t(offline);
+    status.textContent = t(offline === "checkFailed" ? "checkFailedShort" : offline);
+    status.title = t(offline);
     action.textContent = t(offline === "update" ? "refresh" : "check");
+    action.disabled =
+      offline === "checking" || offline === "downloading" || offline === "applying";
+    action.setAttribute("aria-busy", String(action.disabled));
   }
   window.addEventListener("lc-offline", update, { signal: d.signal });
+  function updateStorage() {
+    const data = failed ? undefined : snapshot?.data;
+    storage.replaceChildren(el("strong", "", t(data ? "local" : "blocked")));
+    if (data) {
+      const count = (n: number) => n.toLocaleString(lang);
+      // UTF-8 size of the portable v1 data envelope, not database overhead
+      // or origin-wide Cache Storage (which may include other apps).
+      const bytes = new Blob([JSON.stringify({ app: "LifeCost", version: 1, data })]).size;
+      const units = ["KB", "MB", "GB"];
+      let size = bytes / 1000, unit = 0;
+      while (size >= 1000 && unit < units.length - 1) {
+        size /= 1000;
+        unit++;
+      }
+      const formatted = new Intl.NumberFormat(lang, {
+        maximumFractionDigits: 1,
+      }).format(size) + " " + units[unit];
+      storage.append(
+        el("small", "", [
+          t("categories") + " " + count(data.categories.length),
+          t("recurring") + " " + count(data.expenses.length),
+          t("items") + " " + count(data.items.length),
+        ].join(" · ")),
+        el("small", "split", t("dataSize"), el("strong", "", formatted)),
+      );
+    }
+    storage.append(el("small", "", t("privacy")));
+  }
+  window.addEventListener("lc-data", updateStorage, { signal: d.signal });
   function draw() {
     update();
+    updateStorage();
     d.node.querySelector("h2")!.textContent = t("settings");
     d.node
       .querySelector("header button")!
@@ -111,14 +148,8 @@ function settings() {
       }),
       error,
       ...(snapshot && !failed ? [backups(current, d.signal)] : []),
-      el(
-        "div",
-        "panel stack",
-        el("strong", "", t(snapshot && !failed ? "local" : "blocked")),
-        el("small", "", t("privacy")),
-      ),
-      el("div", "split", el("small", "", __VERSION__), status),
-      action,
+      storage,
+      el("div", "split version-row", el("small", "", __VERSION__), status, action),
     );
     d.right.replaceChildren(button(t("close"), d.done, "primary"));
   }

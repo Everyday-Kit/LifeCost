@@ -45,7 +45,7 @@ def upgrade(p):
         q.get_by_test_id('name').fill('Still editing')
         origin.root=Path('dist').resolve()
         p.locator('.bar button').click()
-        p.get_by_text('Check for Updates',exact=True).click()
+        p.get_by_text('Check Updates',exact=True).click()
         p.get_by_text('Update and Reload',exact=True).click(timeout=12000)
         version=Path('VERSION').read_text().strip()
         p.wait_for_selector('meta[name=version][content="'+version+'"]',state='attached',timeout=15000)
