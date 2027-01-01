@@ -2,6 +2,8 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  noOptions: ["No Matches", "无匹配选项"],
+  showOptions: ["Show Options", "显示选项"],
   scheduleList: ["Scheduled Expenses", "支出计划"],
   add: ["Add Expense", "新增支出"],
   edit: ["Edit Expense", "编辑支出"],

@@ -8,12 +8,12 @@ import {
   numberInput,
   radios,
   searchInput,
-  select,
   state,
   textArea,
   textInput,
   toggle,
 } from "./src/ui/elements";
+import { pureSelect, comboBox, type Option } from "./src/ui/select";
 import { dialog } from "./src/ui/dialog";
 import { moneyInput } from "./src/ui/money";
 import { dateInput } from "./src/ui/date";
@@ -63,6 +63,7 @@ function show() {
       moneyInput("KWD", "19.901").root,
     );
     if (level < 3) d.body.append(nested);
+    d.body.append(exampleCombo(true));
     d.body.append(
       ...Array.from({ length: 7 }, () => field(t("search"), textArea()).root),
       fail,
@@ -93,10 +94,65 @@ function show() {
   disabled.setAttribute("aria-busy", "true");
   const ro = textInput("USD 999,999,999.99");
   ro.readOnly = true;
-  const currencySelect = select(
-    { JPY: "JPY · Japanese Yen", KWD: "KWD · Kuwaiti Dinar" },
+  const currencySelect = pureSelect(
+    [
+      { value: "JPY", label: local("JPY · Japanese Yen", "JPY · 日元") },
+      {
+        value: "KWD",
+        label: local("KWD · Kuwaiti Dinar", "KWD · 科威特第纳尔"),
+      },
+    ],
     "JPY",
-  );
+  ).control;
+  const examples: Option[] = [
+    { value: "home", label: t("home"), icon: "items", group: t("categories") },
+    {
+      value: "blocked",
+      label: t("digital"),
+      disabled: true,
+      group: t("categories"),
+    },
+    { value: "other", label: t("other"), group: t("categories") },
+    {
+      value: "long",
+      label: local(
+        "A Very Long Choice for Testing Narrow Screens",
+        "用于验证窄屏布局的超长选项",
+      ).repeat(3),
+      group: t("items"),
+    },
+    { value: "a", label: t("name") },
+    { value: "b", label: t("name") },
+  ];
+  function exampleCombo(custom: boolean) {
+    const result = el("output", "hint");
+    const combo = comboBox({
+      items: examples,
+      custom,
+      leading: custom ? "edit" : undefined,
+      arrow: custom,
+      change: (v) => {
+        result.textContent = v
+          ? "custom" in v
+            ? local("Custom · ", "自定义 · ") + v.custom
+            : local("Preset · ", "预设 · ") + v.preset
+          : "";
+      },
+    });
+    return el(
+      "div",
+      "field",
+      field(custom ? t("search") : t("category"), combo.input, "", combo.root)
+        .root,
+      result,
+    );
+  }
+  const icons = pureSelect(examples, "home", undefined, "overview").control;
+  const unavailable = pureSelect(examples, "other").control;
+  unavailable.disabled = true;
+  const invalid = field(t("category"), pureSelect([], "").control);
+  invalid.report(t("invalid"));
+  const year = pureSelect({ start: 1000, end: 9999 }, "2027").control;
   const palette = el(
     "details",
     "card",
@@ -181,6 +237,22 @@ function show() {
       ).root,
       dateInput({ today: "2027-01-01", value: "2024-02-29", triggerOnly: true })
         .root,
+    ),
+    section(
+      local("Select and ComboBox", "下拉框与组合输入框"),
+      field(t("category"), icons).root,
+      exampleCombo(true),
+      exampleCombo(false),
+      field(t("category"), unavailable).root,
+      invalid.root,
+      field(
+        t("year"),
+        year,
+        local(
+          "Type a year or use the arrow keys. Press Enter to choose or Escape to cancel.",
+          "输入年份数字或使用方向键，按回车选择，按 Esc 取消。",
+        ),
+      ).root,
     ),
     section(
       local("Fields and States", "字段与状态"),

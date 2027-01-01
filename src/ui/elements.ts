@@ -10,6 +10,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 const paths = {
+  down: "M5 9l7 7 7-7",
+  tick: "M5 12l5 5L20 7",
   close: "M6 6l12 12M6 18L18 6",
   add: "M12 4v16M4 12h16",
   prev: "M15 5l-7 7 7 7",
