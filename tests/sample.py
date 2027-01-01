@@ -1,3 +1,4 @@
+from browser import choose
 import json,datetime
 from pathlib import Path
 from browser import APP,WIDTHS,run,fit,capture
@@ -14,7 +15,7 @@ def fill(p):
     p.get_by_test_id('add').click()
     d=p.locator('#expense')
     assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
-    assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),select,.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
+    assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),button[role=combobox],.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
     name=p.get_by_test_id('name')
     name.fill('Apartment')
     assert name.evaluate("e=>getComputedStyle(e).userSelect!=='none'")
@@ -24,7 +25,7 @@ def fill(p):
           && s.outlineOffset==='-2px' && s.outlineColor===s.borderTopColor
           && e.getBoundingClientRect().height===34
     }""")
-    p.locator('#expense select').first.select_option('home')
+    choose(p,p.locator('#expense button[role=combobox]').first,'home')
     p.locator('.money').fill('10800')
     p.locator('.segments label').last.click()
     p.locator('.date-row input').fill('2027-01-31')
@@ -64,20 +65,20 @@ def sample(p):
         day.fill('2027-01-31')
         assert day.evaluate("""e=>e.getAttribute('aria-invalid')==='false'
           && getComputedStyle(e).outlineColor==='rgb(32, 104, 153)'""")
-        p.locator('.money-row select').select_option('JPY')
+        choose(p,p.locator('.money-row button'),'JPY')
         p.locator('#confirmation footer button').first.click()
-        assert p.locator('.money').input_value()=='10800' and p.locator('.money-row select').input_value()=='CNY'
-        p.locator('.money-row select').select_option('JPY')
+        assert p.locator('.money').input_value()=='10800' and p.locator('.money-row button').evaluate('e=>e.value')=='CNY'
+        choose(p,p.locator('.money-row button'),'JPY')
         p.locator('#confirmation .danger').click()
         assert not p.locator('.money').input_value()
         p.locator('.money').fill('1.1')
         p.locator('#expense button[type=submit]').click()
         assert p.locator('.money').get_attribute('aria-invalid')=='true'
-        p.locator('.money-row select').select_option('KWD')
+        choose(p,p.locator('.money-row button'),'KWD')
         p.locator('#confirmation .danger').click()
         p.locator('.money').fill('1.234')
         assert 'KWD' in preview.inner_text()
-        p.locator('.money-row select').select_option('CNY')
+        choose(p,p.locator('.money-row button'),'CNY')
         p.locator('#confirmation .danger').click()
         p.locator('.money').fill('10800')
         p.evaluate("document.activeElement.blur()")

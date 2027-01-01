@@ -1,25 +1,27 @@
 import { parseAmount, precision, type Currency } from "../domain/money";
 import { t } from "../i18n";
 import { confirmDialog } from "./dialog";
-import { field, el, select, textInput } from "./elements";
+import { pureSelect } from "./select";
+import { field, el, textInput } from "./elements";
 export function moneyInput(currency: Currency, raw = "", min = 0n) {
   const amount = textInput(raw),
     codes = Object.keys(precision);
   amount.inputMode = "decimal";
   amount.className = "money";
-  const choice = select(
-    Object.fromEntries(codes.map((c) => [c, c])),
+  const { control: choice, set } = pureSelect(
+    codes.map((value) => ({ value, label: value })),
     currency,
     (v) => {
       const apply = () => {
         currency = v as Currency;
-        choice.value = v;
+        set(v);
         amount.value = "";
         f.report();
         amount.dispatchEvent(new Event("input", { bubbles: true }));
       };
       if (amount.value) {
-        choice.value = currency;
+        // Keep the original ISO code in the form signature until acceptance.
+        set(currency);
         confirmDialog(t("change"), t("reenter"), apply, t("confirm"), choice);
       } else apply();
     },

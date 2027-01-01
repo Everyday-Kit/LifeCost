@@ -5,6 +5,7 @@ import { monthlyTotals, rates } from "../domain/cost";
 import { nextDue, status } from "../domain/schedule";
 import { formatDate, t } from "../i18n";
 import { dialog } from "../ui/dialog";
+import { pureSelect } from "../ui/select";
 import { dateInput } from "../ui/date";
 import { moneyInput } from "../ui/money";
 import { badge, countdown, metric, moneyDisplay } from "../ui/display";
@@ -14,7 +15,6 @@ import {
   field,
   iconButton,
   radios,
-  select,
   textInput,
 } from "../ui/elements";
 import type { Port } from "../data/port";
@@ -47,12 +47,7 @@ export function recurring(port: Port) {
     list = port.data.expenses.filter((x) => !x.archived);
   const records = list.filter(supported),
     view = el("section", "stack");
-  const add = button(
-    t("add"),
-    () => editor(port, add),
-    "primary",
-    "add",
-  );
+  const add = button(t("add"), () => editor(port, add), "primary", "add");
   add.dataset.testid = "add";
   const summary = el("div", "stack");
   for (const [currency, value] of monthlyTotals(records, today))
@@ -125,8 +120,8 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
   name.maxLength = 120;
   name.required = true;
   name.dataset.testid = "name";
-  const categories = select(
-    Object.fromEntries(port.data.categories.map((c) => [c.id, category(c)])),
+  const { control: categories } = pureSelect(
+    port.data.categories.map((c) => ({ value: c.id, label: category(c) })),
     x.categoryId,
   );
   const money = moneyInput(

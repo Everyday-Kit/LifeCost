@@ -7,3 +7,6 @@ Use real button value with silent setter and user change only, typed options wit
 
 ## S1
 S0 local 1305d19. Implemented popup and select modules, gallery variants and choices tests. First review caught keyboard resize obscuring a focused nested input. Resize now refits it while scroll dismisses invalid anchors. Chromium and WebKit choices passed 6 widths, synthetic composition and nested Escape, touch taps passed separately. Gallery 9000-year test at 360x740 kept 15 rows. Type check passed. Next S2 category and currency migration. Authenticated publication via GitHub connector with identical Git trees, since direct Git push has no credentials.
+
+## S2
+S1 local 0bd90d5. Migrated recurring categories and currency controls after gallery review. Retain original signature on currency cancellation. Type check, build and both engines' sample, backup and tabs passed, including offline and currency validation. Only remaining native select is calendar month, remove factory and styles with S3. Next migrate year/month and test bounds.

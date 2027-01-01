@@ -11,6 +11,10 @@ def capture(p,name):
 def fit(p):
     broken=p.evaluate("""()=>[document.documentElement,...document.querySelectorAll('dialog,.dialog-body,.card,main,footer,header,.calendar,.segments')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.tagName,e.className,e.scrollWidth,e.clientWidth])""")
     assert not broken,broken
+def choose(p,control,value):
+    control.click()
+    p.locator(f'[role=option][data-value="{value}"]').click()
+    assert control.get_attribute('aria-expanded')=='false'
 def gallery(p):
     for i,width in enumerate(WIDTHS):
         p.set_viewport_size(dict(width=width,height=760))
@@ -28,9 +32,9 @@ def gallery(p):
         const left=el.getBoundingClientRect().left
         return ['header','header button','footer','footer button','input','.date-row button'].map(q=>box(q).height).concat([box('h2').left-left,box('.dialog-body>div').left-left,box('.dialog-body>div').top-box('header').bottom]).map(Math.round)}""")
         assert geometry==[45,28,51,34,34,34,14,14,14],geometry
-        assert d.locator('.dialog-body select').evaluate_all("es=>es.every(e=>e.getBoundingClientRect().height===34)")
+        assert d.locator('.dialog-body button[role=combobox]').evaluate_all("es=>es.length>0 && es.every(e=>e.getBoundingClientRect().height===34)")
         if width==390:
-            for control in [d.locator('input').first,d.locator('select').first,d.locator('textarea').first]:
+            for control in [d.locator('input').first,d.locator('button[role=combobox]').first,d.locator('textarea').first]:
                 control.focus()
                 assert control.evaluate("""e=>{
                   const s=getComputedStyle(e)

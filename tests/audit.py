@@ -1,3 +1,4 @@
+from browser import choose
 from browser import run,fit,APP,WIDTHS
 from sample import fixed
 from statistics import median
@@ -45,7 +46,7 @@ def accessibility(p):
     assert p.locator('.metric').inner_text()=='CNY 9,999,999,999,999,999,999,999.99'
     p.get_by_test_id('add').click()
     p.get_by_test_id('name').fill('Second currency')
-    p.locator('.money-row select').select_option('JPY')
+    choose(p,p.locator('.money-row button'),'JPY')
     p.locator('.money').fill('3000')
     p.locator('#expense button[type=submit]').click()
     p.wait_for_selector('article:nth-of-type(2)')
