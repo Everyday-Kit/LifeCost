@@ -27,11 +27,11 @@ body {
 :focus {
   outline: none;
 }
-:where(button, input, select, textarea, a[href], summary,
+:where(button, input, textarea, a[href], summary,
   [contenteditable]:not([contenteditable="false"]),
   [tabindex]:not([tabindex="-1"])):focus-visible,
 :where(input:not([type="radio"], [type="checkbox"], [type="file"]),
-  select, textarea):focus {
+  textarea):focus {
   /* Resolve the color on this element, not at :root where validation and
      filled-control overrides do not exist. */
   outline: var(--focus-width) solid var(--control-focus, var(--focus));
@@ -137,7 +137,6 @@ small,
 }
 button,
 input,
-select,
 textarea {
   font: inherit;
   line-height: var(--tight);
@@ -150,29 +149,17 @@ textarea {
   max-width: 100%;
 }
 input,
-textarea,
-select {
+textarea {
   font-size: var(--edit);
 }
-/* The outer border box, not the native widget's intrinsic size, owns height.
-   Keep native select interactions while normalizing Safari's appearance. */
-input:not([type="radio"], [type="checkbox"], [type="file"]),
-select {
+/* The outer border box, not the native widget's intrinsic size, owns height. */
+input:not([type="radio"], [type="checkbox"], [type="file"]) {
   -webkit-appearance: none;
   appearance: none;
   height: var(--normal);
 }
-select {
-  padding-right: calc(var(--s5) + var(--s1));
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 13px) center, calc(100% - 8px) center;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-}
 input:not([type="radio"], [type="checkbox"]),
-textarea,
-select {
+textarea {
   width: 100%;
 }
 textarea {
@@ -206,8 +193,6 @@ fieldset {
 button,
 label,
 legend,
-select,
-option,
 .control-label,
 nav a,
 [role="button"],
@@ -281,7 +266,6 @@ button.danger {
 }
 button:disabled,
 input:disabled,
-select:disabled,
 textarea:disabled {
   color: var(--muted);
   background-color: var(--disabled);
@@ -484,11 +468,6 @@ dialog > footer button {
   color: var(--muted);
 }
 @media (forced-colors: active) {
-  select {
-    appearance: auto;
-    background-image: none;
-    padding-right: var(--s2);
-  }
   .segments input:checked + span {
     box-shadow: none;
   }

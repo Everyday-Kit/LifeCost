@@ -47,7 +47,7 @@ def sample(p):
         p.keyboard.press('Escape')
         assert p.locator('.date-row input').input_value()=='2027-01-31'
         p.locator('.date-row button').click()
-        p.locator('#picker select').select_option('2')
+        choose(p,p.locator('#picker [role=combobox]').first,'2')
         p.locator('[data-day="2027-02-28"]').click()
         p.locator('#picker footer .primary').click()
         assert p.locator('.date-row input').input_value()=='2027-02-28'

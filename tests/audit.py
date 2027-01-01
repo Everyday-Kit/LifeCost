@@ -26,7 +26,7 @@ def accessibility(p):
     for w in WIDTHS:
         p.set_viewport_size(dict(width=w,height=520))
         fit(p)
-        assert p.evaluate("""()=>[...document.querySelectorAll('dialog input,dialog select,dialog button')].every(e=>e.labels?.length||e.getAttribute('aria-label')||e.innerText)""")
+        assert p.evaluate("""()=>[...document.querySelectorAll('dialog input,dialog button')].every(e=>e.labels?.length||e.getAttribute('aria-label')||e.innerText)""")
         assert p.evaluate("""()=>[...document.querySelectorAll('dialog button')].every(e=>e.offsetWidth>=24&&e.offsetHeight>=24)""")
     p.set_viewport_size(dict(width=320,height=520))
     p.get_by_test_id('name').fill('租金'*60)
@@ -34,9 +34,10 @@ def accessibility(p):
     fit(p)
     p.locator('.date-row button').click()
     assert p.evaluate("document.querySelector('#expense').inert")
-    p.locator('#picker input').fill('2028')
-    p.locator('#picker input').press('Enter')
-    p.locator('#picker select').select_option('2')
+    p.locator('#picker [role=combobox]').last.click()
+    p.keyboard.type('2028')
+    p.keyboard.press('Enter')
+    choose(p,p.locator('#picker [role=combobox]').first,'2')
     p.locator('[data-day="2028-02-29"]').click()
     p.locator('#picker .primary').last.click()
     assert p.locator('.date-row input').input_value()=='2028-02-29'

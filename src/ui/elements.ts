@@ -147,17 +147,6 @@ export function numberInput(
   a.onblur = check;
   return { ...f, control: a, check };
 }
-export function select(
-  options: Record<string, string>,
-  value: string,
-  change?: (value: string) => void,
-) {
-  const a = el("select");
-  for (const [v, label] of Object.entries(options)) a.add(new Option(label, v));
-  a.value = value;
-  a.onchange = () => change?.(a.value);
-  return a;
-}
 export function toggle(label: string, checked = false, switchMode = false) {
   const a = textInput("", "checkbox");
   a.checked = checked;

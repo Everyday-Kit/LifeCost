@@ -9,7 +9,8 @@ import {
 } from "../domain/dates";
 import { lang, formatDate, t } from "../i18n";
 import { dialog } from "./dialog";
-import { button, el, field, iconButton, select, textInput } from "./elements";
+import { button, el, field, iconButton, textInput } from "./elements";
+import { pureSelect, type Option } from "./select";
 type Options = {
   today: string | (() => string);
   label?: string;
@@ -53,25 +54,18 @@ export function dateInput(o: Options) {
       cursor =
         selected || (current < min ? min : current > max ? max : current);
     const grid = el("div", "calendar"),
-      monthNames = Object.fromEntries(
-        Array.from({ length: 12 }, (_, i) => [
-          i + 1,
-          new Intl.DateTimeFormat(lang, {
-            month: "short",
-            timeZone: "UTC",
-          }).format(Date.UTC(2027, i, 1)),
-        ]),
-      );
-    const month = select(monthNames, "", () => jump()),
-      year = textInput();
-    year.inputMode = "numeric";
-    year.maxLength = 4;
-    year.onchange = jump;
-    year.onkeydown = (e) => {
-      if (e.key === "Enter") jump();
-    };
-    year.setAttribute("aria-label", t("year"));
-    month.setAttribute("aria-label", t("month"));
+      formatMonth = new Intl.DateTimeFormat(lang, {
+        month: "short",
+        timeZone: "UTC",
+      }),
+      months: Option[] = Array.from({ length: 12 }, (_, i) => ({
+        value: String(i + 1),
+        label: formatMonth.format(Date.UTC(2027, i, 1)),
+      }));
+    const month = pureSelect(months, "", jump),
+      year = pureSelect({ start: parts(min)[0], end: parts(max)[0] }, "", jump);
+    year.control.setAttribute("aria-label", t("year"));
+    month.control.setAttribute("aria-label", t("month"));
     const prev = iconButton("prev", t("prev"), () => shift(-1, "month")),
       next = iconButton("next", t("next"), () => shift(1, "month"));
     const ok = button(t("confirm"), () => commit(selected), "primary"),
@@ -84,7 +78,10 @@ export function dateInput(o: Options) {
         "quiet",
       );
     today.disabled = !allowed(current);
-    d.body.append(el("div", "calendar-nav", prev, month, year, next), grid);
+    d.body.append(
+      el("div", "calendar-nav", prev, month.control, year.control, next),
+      grid,
+    );
     d.left.append(today);
     if (o.optional)
       d.left.append(button(t("clear"), () => commit(""), "quiet"));
@@ -96,7 +93,8 @@ export function dateInput(o: Options) {
       d.done();
     }
     function jump() {
-      const v = year.value + "-" + month.value.padStart(2, "0") + "-01";
+      const v =
+        year.control.value + "-" + month.control.value.padStart(2, "0") + "-01";
       if (valid(v)) cursor = v < min ? min : v > max ? max : v;
       render();
     }
@@ -117,8 +115,14 @@ export function dateInput(o: Options) {
       const [y, m] = parts(cursor),
         start = date(y, m, 1),
         weekStart = lang === "en" ? 0 : 1;
-      year.value = String(y);
-      month.value = String(m);
+      // Browsing changes only the cursor. A day predicate can disable
+      // individual choices without making the month unreachable.
+      months.forEach((option, i) => {
+        const key = date(y, i + 1, 1).slice(0, 7);
+        option.disabled = key < min.slice(0, 7) || key > max.slice(0, 7);
+      });
+      year.set(String(y));
+      month.set(String(m));
       prev.disabled = start.slice(0, 7) <= min.slice(0, 7);
       next.disabled = start.slice(0, 7) >= max.slice(0, 7);
       ok.disabled = !selected;

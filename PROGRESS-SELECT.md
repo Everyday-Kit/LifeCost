@@ -10,3 +10,6 @@ S0 local 1305d19. Implemented popup and select modules, gallery variants and cho
 
 ## S2
 S1 local 0bd90d5. Migrated recurring categories and currency controls after gallery review. Retain original signature on currency cancellation. Type check, build and both engines' sample, backup and tabs passed, including offline and currency validation. Only remaining native select is calendar month, remove factory and styles with S3. Next migrate year/month and test bounds.
+
+## S3
+S2 local bc56c67. Calendar navigation uses pure month and lazy numeric range, disabling months outside civil bounds. Removed native select factory/styles. Check, build and both engines' calendar and audit passed, including constrained years, 1000/9999, type-ahead, scrolling, backdrop and Escape, leap, Today, Clear, preservation and confirmation. Next S4 settings and explicit same-default persistence.
