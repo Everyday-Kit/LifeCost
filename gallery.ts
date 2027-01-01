@@ -93,11 +93,10 @@ function show() {
   disabled.setAttribute("aria-busy", "true");
   const ro = textInput("USD 999,999,999.99");
   ro.readOnly = true;
-  const compact = select(
+  const currencySelect = select(
     { JPY: "JPY · Japanese Yen", KWD: "KWD · Kuwaiti Dinar" },
     "JPY",
   );
-  compact.className = "compact";
   const palette = el(
     "details",
     "card",
@@ -172,7 +171,7 @@ function show() {
       el("div", "amount", "KWD −999,999,999,999,999,999,999.999"),
       moneyInput("CNY", "999999999.99").root,
       moneyInput("JPY", "").root,
-      field(t("currency"), compact).root,
+      field(t("currency"), currencySelect).root,
       field(
         local(
           "Long Currency Name · United States Dollar",

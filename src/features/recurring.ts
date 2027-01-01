@@ -50,7 +50,7 @@ export function recurring(port: Port) {
   const add = button(
     t("add"),
     () => editor(port, add),
-    "primary toolbar",
+    "primary",
     "add",
   );
   add.dataset.testid = "add";

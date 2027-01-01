@@ -117,8 +117,25 @@ textarea {
   max-width: 100%;
 }
 input,
-textarea {
+textarea,
+select {
   font-size: var(--edit);
+}
+/* The outer border box, not the native widget's intrinsic size, owns height.
+   Keep native select interactions while normalizing Safari's appearance. */
+input:not([type="radio"], [type="checkbox"], [type="file"]),
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: var(--normal);
+}
+select {
+  padding-right: calc(var(--s5) + var(--s1));
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 13px) center, calc(100% - 8px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 input:not([type="radio"], [type="checkbox"]),
 textarea,
@@ -209,20 +226,15 @@ input:disabled,
 select:disabled,
 textarea:disabled {
   color: var(--muted);
-  background: var(--disabled);
+  background-color: var(--disabled);
   cursor: default;
 }
-button.compact,
-select.compact {
+button.compact {
   --size: var(--compact);
   --glyph: var(--small-icon);
   min-height: var(--size);
   font-size: var(--aux);
   padding-inline: var(--compact-pad);
-}
-select.compact {
-  font-size: var(--button);
-  font-weight: 500;
 }
 button.toolbar {
   --size: var(--toolbar);
@@ -237,13 +249,13 @@ button.square {
 }
 .segments {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 .segments label {
   flex: 1 1 0;
-  min-width: min-content;
+  min-width: 0;
   position: relative;
 }
 .segments input {
@@ -253,9 +265,19 @@ button.square {
 .segments span {
   padding: var(--s1);
   width: 100%;
-  min-height: var(--normal);
-  border-radius: calc(var(--radius) - 1px);
+  /* Account for both outer borders so the group is exactly one control tall
+     for single-line labels. Only the exposed corners are rounded. */
+  min-height: calc(var(--normal) - 2px);
+  border-radius: 0;
   text-align: center;
+}
+.segments label:first-child span {
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-end-start-radius: calc(var(--radius) - 1px);
+}
+.segments label:last-child span {
+  border-start-end-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
 }
 .segments input:focus-visible + span {
   outline: var(--outline);
@@ -316,6 +338,12 @@ dialog {
 }
 dialog.wide {
   --width: 560px;
+}
+/* The non-interactive modal focus anchor must not draw a focus ring.
+   Interactive descendants retain their keyboard focus indicators. */
+dialog:focus,
+.dialog-body:focus {
+  outline: none;
 }
 dialog[open] {
   display: flex;
@@ -385,15 +413,17 @@ dialog > footer button {
   color: var(--muted);
 }
 @media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+    padding-right: var(--s2);
+  }
   .segments input:checked + span,
   .day.primary {
     border: 2px solid Highlight;
   }
 }
 
-.segments span {
-  overflow-wrap: normal;
-}
 .row > fieldset:has(.segments) {
   flex: 1 1 180px;
 }

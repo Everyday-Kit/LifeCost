@@ -12,6 +12,9 @@ def wait_ready(p):
     p.wait_for_selector('#settings',state='detached')
 def fill(p):
     p.get_by_test_id('add').click()
+    d=p.locator('#expense')
+    assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
+    assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),select,.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
     p.get_by_test_id('name').fill('Apartment')
     p.locator('#expense select').first.select_option('home')
     p.locator('.money').fill('10800')

@@ -19,7 +19,6 @@ type Options = {
 type Session = {
   node: HTMLDialogElement;
   body: HTMLElement;
-  heading: HTMLElement;
   config: Options;
   scroll: number;
   abort: AbortController;
@@ -61,6 +60,14 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = true;
   }
 });
+// Focus the modal itself, never its title or a form control on opening.
+// Native focus containment remains active; the body is a fallback for engines
+// that cannot focus the dialog element directly.
+function focusContainer(s: Session) {
+  s.node.focus({ preventScroll: true });
+  if (document.activeElement !== s.node)
+    s.body.focus({ preventScroll: true });
+}
 function finish(s: Session, r: Reason) {
   const index = stack.indexOf(s);
   if (index < 0) return;
@@ -72,10 +79,10 @@ function finish(s: Session, r: Reason) {
     const parent = top();
     if (parent) parent.node.inert = false;
     else document.documentElement.classList.remove("locked");
-    const dest = entry.trigger?.isConnected
-      ? entry.trigger
-      : (parent?.heading ?? document.querySelector<HTMLElement>("main"));
-    dest?.focus({ preventScroll: true });
+    if (entry.trigger?.isConnected)
+      entry.trigger.focus({ preventScroll: true });
+    else if (parent) focusContainer(parent);
+    else document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
     if (parent) parent.body.scrollTop = entry.scroll;
     entry.config.onClose?.(entry === s ? r : "cancel");
   }
@@ -105,7 +112,6 @@ export function dialog(config: Options) {
     config,
     node,
     body,
-    heading,
     scroll: parent?.body.scrollTop ?? 0,
     abort,
     pending: false,
@@ -113,8 +119,8 @@ export function dialog(config: Options) {
   };
   node.id = config.id;
   heading.id = node.id + "-title";
-  heading.tabIndex = -1;
-  heading.autofocus = true;
+  node.autofocus = true;
+  body.tabIndex = -1;
   node.setAttribute("aria-labelledby", heading.id);
   node.setAttribute("aria-modal", "true");
   const close = iconButton(
@@ -164,18 +170,17 @@ export function dialog(config: Options) {
     );
     if (!list.length) {
       e.preventDefault();
-      heading.focus();
+      focusContainer(s);
       return;
     }
-    const first = list[0] ?? heading,
-      last = list.at(-1) ?? heading;
-    if (
-      e.shiftKey &&
-      (document.activeElement === first || document.activeElement === heading)
-    ) {
+    const first = list[0]!,
+      last = list.at(-1)!;
+    const atContainer =
+      document.activeElement === node || document.activeElement === body;
+    if (e.shiftKey && (document.activeElement === first || atContainer)) {
       e.preventDefault();
       last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && (document.activeElement === last || atContainer)) {
       e.preventDefault();
       first.focus();
     }
@@ -190,7 +195,7 @@ export function dialog(config: Options) {
   if (parent) parent.node.inert = true;
   stack.push(s);
   document.documentElement.classList.add("locked");
-  heading.focus();
+  focusContainer(s);
   sync();
   const vp = window.visualViewport;
   function fit() {
@@ -231,7 +236,7 @@ export function dialog(config: Options) {
           delete save.dataset.idle;
         }
       }
-      if (value) heading.focus();
+      if (value) focusContainer(s);
     },
   };
 }

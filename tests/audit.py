@@ -11,7 +11,7 @@ def accessibility(p):
     p.emulate_media(color_scheme='light',reduced_motion='reduce')
     p.wait_for_selector('html[data-theme=light]')
     p.get_by_test_id('add').click()
-    assert p.evaluate("document.activeElement.tagName==='H2'")
+    assert p.locator('#expense').evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
     assert p.evaluate("getComputedStyle(document.querySelector('#expense button')).transitionDuration==='0s'")
     p.keyboard.press('Shift+Tab')
     assert p.evaluate("document.activeElement.type==='submit'")

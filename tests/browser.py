@@ -22,13 +22,16 @@ def gallery(p):
         if width==390:capture(p,'gallery')
         p.get_by_test_id('nested').click()
         d=p.locator('#example1')
+        assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
         geometry=d.evaluate("""el=>{
         const box=q=>el.querySelector(q).getBoundingClientRect()
         const left=el.getBoundingClientRect().left
         return ['header','header button','footer','footer button','input','.date-row button'].map(q=>box(q).height).concat([box('h2').left-left,box('.dialog-body>div').left-left,box('.dialog-body>div').top-box('header').bottom]).map(Math.round)}""")
         assert geometry==[45,28,51,34,34,34,14,14,14],geometry
+        assert d.locator('.dialog-body select').evaluate_all("es=>es.every(e=>e.getBoundingClientRect().height===34)")
         fit(p)
         d.locator('.date-row button').click()
+        assert p.locator('#picker').evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
         if width==390:capture(p,'calendar')
         p.locator('[data-day="2027-01-01"]').focus()
         p.keyboard.press('ArrowRight')

@@ -6,8 +6,8 @@ System stack with Chinese fallbacks. Body 14, hints 12, headings 16/600, seconda
 
 | Role    | Minimum / icon | Type                       | Radius / horizontal inset |
 | ------- | -------------- | -------------------------- | ------------------------- |
-| compact | 28 / 16        | 12/600, select 13/500      | 8 / 6                     |
+| compact | 28 / 16        | 12/600 (chrome icons only) | 8 / 6                     |
 | regular | 34 / 17        | 13/600, field 14/400 ×1.25 | 8 / 8                     |
 | toolbar | 40 / 20        | 13/600                     | 10 / 8                    |
 
-Use local 24-unit line icons with 1.8 stroke. Square icon targets, 8px row gaps, larger whole-row targets when possible. Dense grids and close buttons retain compact sizing. Editable iOS fields opt into 16px as a focus zoom precaution. Keep pinch zoom. Prefer natural height, wrapping, min-width zero, safe-area insets, reduced motion and forced-color system outlines. Sticky navigation uses layer 1, dialogs use the native top layer. See [dialog rules](dialog-system.md).
+Use local 24-unit line icons with 1.8 stroke. Square icon targets, 8px row gaps, larger whole-row targets when possible. Ordinary buttons, single-line inputs, selects, date fields and their picker buttons, and single-line segmented groups share the 34px outer height. Native select appearance is normalized without replacing native picker behavior. Only the first and last segment expose rounded outer corners; internal joins stay square. Multiline text areas and unusually long button labels may grow; checkbox/switch glyphs and header chrome are distinct roles. Close buttons retain 28px and header toolbar buttons 40px. Editable iOS fields opt into 16px as a focus zoom precaution. Keep pinch zoom. Prefer natural height, wrapping, min-width zero, safe-area insets, reduced motion and forced-color system outlines. Sticky navigation uses layer 1, dialogs use the native top layer. See [dialog rules](dialog-system.md).

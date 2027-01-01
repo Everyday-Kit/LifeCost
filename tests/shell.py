@@ -6,6 +6,14 @@ def exercise(p,origin,APP):
     p.goto(APP+'#items')
     p.get_by_role('heading',name='Items').wait_for()
     p.locator('.bar button').click()
+    d=p.locator('#settings')
+    assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
+    assert d.evaluate("""e=>[...e.querySelectorAll('.segments,.dialog-body button')].every(c=>c.getBoundingClientRect().height===34)""")
+    assert d.locator('.segments').nth(1).evaluate("""e=>{
+        const [a,b,c]=[...e.querySelectorAll('span')].map(x=>getComputedStyle(x))
+        return a.borderTopLeftRadius==='7px' && a.borderTopRightRadius==='0px'
+          && b.borderRadius==='0px' && c.borderTopLeftRadius==='0px' && c.borderTopRightRadius==='7px'
+    }""")
     p.locator('#settings').get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
     assert p.evaluate("navigator.serviceWorker.controller.scriptURL") ==APP+'sw.js'
     p.locator('#settings').get_by_text('简体中文').click()
