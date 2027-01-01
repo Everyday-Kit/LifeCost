@@ -69,7 +69,7 @@ Fields: stable id, name, categoryId, icon, currency, purchasePriceMinor, acquire
 - Inclusive ownership days = civil date difference +1 from acquisition to today or disposal; purchase day=1. Reject future acquisition and invalid disposal dates. Sold/retired freeze final metric; archival is visibility, not automatically disposal.
 - Net cost = original purchase + attributable costs - actual refunds/recovery/resale. P0 purchase and disposal proceeds, P1 dated maintenance/accessory/refund ledger; migrate resale exactly once. Allow negative net gain, no hidden clamp.
 - Daily ownership cost = net cost / ownership days. Calendar holding cost, not actual use or accounting depreciation. Actual use count optional P2. Never use predicted resale in actual metric.
-- Example 7,999 CNY acquired Jan 1 2026, as of Dec 31: 365 days, 21.91/day.
+- Example 7,999 CNY acquired Jan 1 2026, as of Dec 31: 365 days, 21.92/day.
 - P1 target days = ceil(netCost/positive targetDailyCost); 7,999 / 5 => 1600 days; handle already achieved/zero/negative cost; don't imply users should keep unwanted objects.
 - P1 simulator: future holding horizon, optional projected maintenance/resale, comparison with actual metric, SVG curve including short/zero/negative values, 1/2/3/5-year presets. No invented future expense.
 - Active item counts, net invested, sum of active daily rates per currency; never label as actual cash expenditure or combine with recurring costs without clear separate labeling.
@@ -116,13 +116,13 @@ Items:
     Items                                      [+]
     Active | Sold / retired | All
     Search                         Sort: daily cost
-    iPhone                            ¥21.91/day
+    iPhone                            ¥21.92/day
     ¥7,999 · Owned 365 days
     Headphones                        ¥19.99/day
     ¥1,999 · Owned 100 days
 
     Item detail                                Edit
-    ¥21.91/day · Owned 365 days
+    ¥21.92/day · Owned 365 days
     Purchase price / Net cost / Acquired date
     Cost projection [P1] / Target [P1]
     Cost adjustments and disposal history [P1]

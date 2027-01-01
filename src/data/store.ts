@@ -1,0 +1,147 @@
+import { decode, encode } from "../backup/codec.ts";
+import { empty, type Data } from "../domain/model.ts";
+export type Snapshot = { revision: number; data: Data };
+const database = "lifecost-local";
+const channel = "lifecost-invalidate";
+export function reassign(data: Data, from: string, to = "other") {
+  if (
+    from === "other" ||
+    from === to ||
+    ![from, to].every((id) => data.categories.some((c) => c.id === id))
+  )
+    throw Error("category");
+  const result = structuredClone(data);
+  result.categories = result.categories.filter((c) => c.id !== from);
+  for (const x of [...result.expenses, ...result.items])
+    if (x.categoryId === from) x.categoryId = to;
+  return result;
+}
+// A single bounded snapshot gives restore and category reassignment one commit point.
+// Revision comparison belongs inside the same transaction to reject stale editors.
+export function connect(
+  today: () => string,
+  changed: () => void,
+  unavailable: () => void,
+) {
+  const bus =
+    typeof BroadcastChannel === "function"
+      ? new BroadcastChannel(channel)
+      : null;
+  if (bus) bus.onmessage = changed;
+  function notify() {
+    if (bus) bus.postMessage("changed");
+    else
+      try {
+        localStorage.setItem(channel, crypto.randomUUID());
+      } catch {
+        /* foreground reload also checks revision */
+      }
+  }
+  function storage(e: StorageEvent) {
+    if (e.key === channel) changed();
+  }
+  return new Promise<Repository>((resolve, reject) => {
+    let blocked = false;
+    const request = indexedDB.open(database, 2);
+    request.onblocked = () => {
+      blocked = true;
+      bus?.close();
+      reject(Error("blocked"));
+    };
+    request.onerror = () => {
+      bus?.close();
+      reject(request.error);
+    };
+    request.onupgradeneeded = (e) => {
+      const db = request.result;
+      if (blocked) {
+        request.transaction!.abort();
+        return;
+      }
+      if (e.oldVersion === 0)
+        db.createObjectStore("state").put(
+          { revision: 0, raw: encode(empty(), today()) },
+          "current",
+        );
+      else {
+        // v1 pilot stored the validated JSON envelope directly, without a write generation.
+        const s = request.transaction!.objectStore("state"),
+          old = s.get("current");
+        old.onsuccess = () => {
+          try {
+            decode(old.result, today());
+            s.put({ revision: 0, raw: old.result }, "current");
+          } catch {
+            request.transaction!.abort();
+          }
+        };
+      }
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      if (blocked) {
+        db.close();
+        return;
+      }
+      window.addEventListener("storage", storage);
+      function close() {
+        db.close();
+        bus?.close();
+        window.removeEventListener("storage", storage);
+      }
+      db.onversionchange = db.onclose = () => {
+        close();
+        unavailable();
+      };
+      function transact(write?: { revision: number; data: Data }) {
+        return new Promise<Snapshot>((ok, fail) => {
+          const day = today(),
+            raw = write ? encode(write.data, day) : null;
+          const tx = db.transaction("state", write ? "readwrite" : "readonly"),
+            store = tx.objectStore("state"),
+            get = store.get("current");
+          let result: Snapshot, reason: unknown;
+          get.onsuccess = () => {
+            try {
+              const row = get.result;
+              if (
+                !row ||
+                !Number.isSafeInteger(row.revision) ||
+                row.revision < 0
+              )
+                throw Error("invalid state");
+              const data = decode(row.raw, day);
+              if (write && raw) {
+                if (row.revision !== write.revision) throw Error("conflict");
+                store.put({ revision: row.revision + 1, raw }, "current");
+                result = { revision: row.revision + 1, data: decode(raw, day) };
+              } else result = { revision: row.revision, data };
+            } catch (error) {
+              reason = error;
+              try {
+                tx.abort();
+              } catch {
+                fail(error);
+              }
+            }
+          };
+          tx.onabort = () => fail(reason ?? tx.error ?? Error("aborted"));
+          tx.oncomplete = () => {
+            ok(result);
+            if (write) notify();
+          };
+        });
+      }
+      resolve({
+        read: () => transact(),
+        write: (revision, data) => transact({ revision, data }),
+        close,
+      });
+    };
+  });
+}
+export type Repository = {
+  read: () => Promise<Snapshot>;
+  write: (revision: number, data: Data) => Promise<Snapshot>;
+  close: () => void;
+};
