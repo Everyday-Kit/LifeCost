@@ -1,3 +1,4 @@
+import { weekStart as getWeekStart } from "../app/preferences";
 import {
   date,
   first,
@@ -114,7 +115,7 @@ export function dateInput(o: Options) {
     function render(focus = false) {
       const [y, m] = parts(cursor),
         start = date(y, m, 1),
-        weekStart = lang === "en" ? 0 : 1;
+        weekStart = getWeekStart(lang);
       // Browsing changes only the cursor. A day predicate can disable
       // individual choices without making the month unreachable.
       months.forEach((option, i) => {

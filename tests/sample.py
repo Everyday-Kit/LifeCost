@@ -8,7 +8,7 @@ def fixed(p):
 def wait_ready(p):
     p.get_by_test_id('add').wait_for()
     p.locator('.bar button').click()
-    p.get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
+    p.get_by_role('status',name='Offline Ready',exact=True).wait_for(timeout=12000)
     p.keyboard.press('Escape')
     p.wait_for_selector('#settings',state='detached')
 def fill(p):
@@ -18,7 +18,7 @@ def fill(p):
     assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),button[role=combobox],.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
     name=p.get_by_test_id('name')
     name.fill('Apartment')
-    assert name.evaluate("e=>getComputedStyle(e).userSelect!=='none'")
+    assert name.evaluate("e=>(getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect)!=='none'")
     assert name.evaluate("""e=>{
         const s=getComputedStyle(e)
         return s.outlineStyle==='solid' && s.outlineWidth==='2px'

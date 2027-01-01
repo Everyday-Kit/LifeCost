@@ -1,3 +1,4 @@
+from settings_ui import weeks,versions
 from calendar_ui import calendar
 from choices import choices,touch
 from browser import run,gallery
@@ -6,4 +7,4 @@ from sample import sample,tabs,backup
 from shell import shell
 from storage import storage
 from upgrade import upgrade
-run([gallery,choices,touch,calendar,storage,shell,sample,backup,tabs,accessibility,denied,upgrade,performance])
+run([gallery,choices,touch,calendar,weeks,versions,storage,shell,sample,backup,tabs,accessibility,denied,upgrade,performance])

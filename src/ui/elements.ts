@@ -162,6 +162,7 @@ export function radios(
   value: string,
   change: (v: string) => void,
   segments = true,
+  repeatSelection = false,
 ) {
   const name = "choice-" + ++seq,
     box = el("div", segments ? "segments" : "row");
@@ -169,7 +170,9 @@ export function radios(
     const a = textInput(v, "radio");
     a.name = name;
     a.checked = value === v;
-    a.onchange = () => change(v);
+    // Clicking an already checked locale default can explicitly pin it.
+    if (repeatSelection) a.onclick = () => change(v);
+    else a.onchange = () => change(v);
     box.append(el("label", "row", a, el("span", "", title)));
   }
   return group(label, box);

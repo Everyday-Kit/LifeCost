@@ -1,5 +1,5 @@
 import { editing } from "../ui/dialog";
-type State =
+export type State =
   | "preparing"
   | "ready"
   | "unavailable"

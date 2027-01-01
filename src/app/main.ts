@@ -5,7 +5,8 @@ import "../styles/base.css";
 import "./shell.css";
 import { connect, type Repository, type Snapshot } from "../data/store";
 import { lang, t, setLanguage } from "../i18n";
-import { setTheme, theme } from "./preferences";
+import { versionRow } from "../ui/version";
+import { setTheme, theme, weekStart, saveWeekStart } from "./preferences";
 import { refreshClock, today } from "./clock";
 import { start, check, offline } from "../offline";
 import {
@@ -78,21 +79,13 @@ function render() {
 }
 function settings() {
   const d = dialog({ id: "settings", title: t("settings"), trigger: gear });
-  const status = el("span", "badge"),
-    action = button("", () => void check()),
+  const version = versionRow(() => void check(), d.signal),
     error = el("div"),
     storage = el("div", "panel field");
-  status.setAttribute("role", "status");
   error.setAttribute("role", "alert");
-  function update() {
-    status.textContent = t(offline === "checkFailed" ? "checkFailedShort" : offline);
-    status.title = t(offline);
-    action.textContent = t(offline === "update" ? "refresh" : "check");
-    action.disabled =
-      offline === "checking" || offline === "downloading" || offline === "applying";
-    action.setAttribute("aria-busy", String(action.disabled));
-  }
-  window.addEventListener("lc-offline", update, { signal: d.signal });
+  window.addEventListener("lc-offline", () => version.update(offline), {
+    signal: d.signal,
+  });
   function updateStorage() {
     const data = failed ? undefined : snapshot?.data;
     storage.replaceChildren(el("strong", "", t(data ? "local" : "blocked")));
@@ -100,22 +93,32 @@ function settings() {
       const count = (n: number) => n.toLocaleString(lang);
       // UTF-8 size of the portable v1 data envelope, not database overhead
       // or origin-wide Cache Storage (which may include other apps).
-      const bytes = new Blob([JSON.stringify({ app: "LifeCost", version: 1, data })]).size;
+      const bytes = new Blob([
+        JSON.stringify({ app: "LifeCost", version: 1, data }),
+      ]).size;
       const units = ["KB", "MB", "GB"];
-      let size = bytes / 1000, unit = 0;
+      let size = bytes / 1000,
+        unit = 0;
       while (size >= 1000 && unit < units.length - 1) {
         size /= 1000;
         unit++;
       }
-      const formatted = new Intl.NumberFormat(lang, {
-        maximumFractionDigits: 1,
-      }).format(size) + " " + units[unit];
+      const formatted =
+        new Intl.NumberFormat(lang, {
+          maximumFractionDigits: 1,
+        }).format(size) +
+        " " +
+        units[unit];
       storage.append(
-        el("small", "", [
-          t("categories") + " " + count(data.categories.length),
-          t("recurring") + " " + count(data.expenses.length),
-          t("items") + " " + count(data.items.length),
-        ].join(" · ")),
+        el(
+          "small",
+          "",
+          [
+            t("categories") + " " + count(data.categories.length),
+            t("recurring") + " " + count(data.expenses.length),
+            t("items") + " " + count(data.items.length),
+          ].join(" · "),
+        ),
         el("small", "split", t("dataSize"), el("strong", "", formatted)),
       );
     }
@@ -123,13 +126,28 @@ function settings() {
   }
   window.addEventListener("lc-data", updateStorage, { signal: d.signal });
   function draw() {
-    update();
     updateStorage();
     d.node.querySelector("h2")!.textContent = t("settings");
     d.node
       .querySelector("header button")!
       .setAttribute("aria-label", t("close"));
     d.node.querySelector("header button")!.setAttribute("title", t("close"));
+    const week = radios(
+      t("weekStarts"),
+      { "0": t("sunday"), "1": t("monday") },
+      String(weekStart(lang)),
+      (v) => {
+        if (!saveWeekStart(v)) {
+          error.textContent = t("preferenceError");
+          const saved = weekStart(lang);
+          week
+            .querySelectorAll("input")
+            .forEach((r) => (r.checked = r.value === String(saved)));
+        }
+      },
+      true,
+      true,
+    );
     d.body.replaceChildren(
       radios(
         t("language"),
@@ -146,16 +164,13 @@ function settings() {
       radios(t("theme"), labels("system", "light", "dark"), theme, (v) => {
         if (!setTheme(v)) error.textContent = t("preferenceError");
       }),
+      week,
       error,
       ...(snapshot && !failed ? [backups(current, d.signal)] : []),
       storage,
-      el(
-        "section",
-        "field",
-        el("strong", "control-label", t("version")),
-        el("div", "split version-row", el("small", "", __VERSION__), status, action),
-      ),
+      version.root,
     );
+    version.update(offline);
     d.right.replaceChildren(button(t("close"), d.done, "primary"));
   }
   draw();

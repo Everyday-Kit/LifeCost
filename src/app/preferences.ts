@@ -26,3 +26,13 @@ export function setTheme(value: string) {
 }
 system.addEventListener("change", apply);
 apply();
+
+// Only an explicit selection pins the first weekday across language changes.
+// Read on calendar open so a preference saved in another tab is also visible.
+export function weekStart(language: string): 0 | 1 {
+  const saved = read("week-start");
+  return saved === "0" ? 0 : saved === "1" ? 1 : language === "zh-CN" ? 1 : 0;
+}
+export function saveWeekStart(value: string) {
+  return (value === "0" || value === "1") && write("week-start", value);
+}

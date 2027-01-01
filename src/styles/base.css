@@ -87,11 +87,14 @@ small,
 }
 .version-row {
   gap: var(--s1);
+  flex-wrap: nowrap;
 }
-.version-row > small {
+.version-row > * {
+  flex: none;
   white-space: nowrap;
 }
 .version-row > button {
+  padding-inline:var(--s1);
   margin-left: auto;
 }
 .version-row > .badge {

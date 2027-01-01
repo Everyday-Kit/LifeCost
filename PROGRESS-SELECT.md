@@ -13,3 +13,6 @@ S1 local 0bd90d5. Migrated recurring categories and currency controls after gall
 
 ## S3
 S2 local bc56c67. Calendar navigation uses pure month and lazy numeric range, disabling months outside civil bounds. Removed native select factory/styles. Check, build and both engines' calendar and audit passed, including constrained years, 1000/9999, type-ahead, scrolling, backdrop and Escape, leap, Today, Clear, preservation and confirmation. Next S4 settings and explicit same-default persistence.
+
+## S4
+S3 local df85727. Settings use the shared radio group with explicit repeated selection, validated week-start storage and rollback. Single-row release status measures actual copy. Both engines passed all nine states at six widths in two locales, week preference including invalid storage, same-default selection, language change, offline reopen, grid navigation and denied writes. Corrected the failure-injection fixture to install the throwing stub without calling it. Next S5 review and final gates.

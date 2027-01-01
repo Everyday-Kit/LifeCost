@@ -22,21 +22,21 @@ def exercise(p,origin,APP):
         return getComputedStyle(labels[0],'::before').content==='none'
           && divider.width==='1px' && divider.backgroundColor===getComputedStyle(e).borderTopColor
     }""")
-    assert d.evaluate("""e=>[...e.querySelectorAll('legend,label,button,.control-label')].every(c=>getComputedStyle(c).userSelect==='none')""")
+    assert d.evaluate("""e=>[...e.querySelectorAll('legend,label,button,.control-label')].every(c=>(getComputedStyle(c).userSelect||getComputedStyle(c).webkitUserSelect)==='none')""")
     assert d.get_by_text('Version',exact=True).count()==1
-    assert d.locator('.version-row').evaluate("e=>e.previousElementSibling.textContent==='Version'")
-    p.locator('#settings').get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
+    assert d.locator('.version-row').evaluate("e=>e.firstElementChild.textContent==='Version'")
+    p.locator('#settings').get_by_role('status',name='Offline Ready',exact=True).wait_for(timeout=12000)
     assert p.evaluate("navigator.serviceWorker.controller.scriptURL") ==APP+'sw.js'
     assert d.locator('.dialog-body').evaluate("e=>getComputedStyle(e).padding==='14px'")
     assert d.locator('.panel').get_by_text('Categories 3 · Recurring 0 · Items 0',exact=True).count()==1
     assert 'KB' in d.locator('.panel').inner_text()
     assert d.locator('.segments input:checked + span').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
     assert d.locator('.version-row').evaluate("e=>new Set([...e.children].map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2))).size<=2")
-    p.get_by_text('Check Updates',exact=True).click()
-    d.get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
+    p.get_by_role('button',name='Check Updates',exact=True).click()
+    d.get_by_role('status',name='Offline Ready',exact=True).wait_for(timeout=12000)
     p.locator('#settings').get_by_text('简体中文').click()
     assert d.get_by_text('版本',exact=True).count()==1
-    assert d.locator('.version-row').evaluate("e=>e.previousElementSibling.textContent==='版本'")
+    assert d.locator('.version-row').evaluate("e=>e.firstElementChild.textContent==='版本'")
     assert d.locator('.version-row').evaluate("e=>Math.max(...[...e.children].map(c=>c.getBoundingClientRect().top))-Math.min(...[...e.children].map(c=>c.getBoundingClientRect().top))<18")
     assert d.get_by_text('本地备份',exact=True).evaluate("e=>e.getBoundingClientRect().top>=e.parentElement.getBoundingClientRect().top && e.parentElement.getBoundingClientRect().height===34")
     p.locator('#settings').get_by_text('深色').click()
