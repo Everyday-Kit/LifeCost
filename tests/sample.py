@@ -15,7 +15,14 @@ def fill(p):
     d=p.locator('#expense')
     assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
     assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),select,.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
-    p.get_by_test_id('name').fill('Apartment')
+    name=p.get_by_test_id('name')
+    name.fill('Apartment')
+    assert name.evaluate("""e=>{
+        const s=getComputedStyle(e)
+        return s.outlineStyle==='solid' && s.outlineWidth==='2px'
+          && s.outlineOffset==='-2px' && s.outlineColor===s.borderTopColor
+          && e.getBoundingClientRect().height===34
+    }""")
     p.locator('#expense select').first.select_option('home')
     p.locator('.money').fill('10800')
     p.locator('.segments label').last.click()
@@ -44,8 +51,18 @@ def sample(p):
         assert p.locator('.date-row input').input_value()=='2027-02-28'
         p.locator('.date-row input').fill('2027-02-29')
         p.locator('#expense button[type=submit]').click()
-        assert p.locator('.date-row input').evaluate('e=>e===document.activeElement')
-        p.locator('.date-row input').fill('2027-01-31')
+        day=p.locator('.date-row input')
+        assert day.evaluate("""e=>{
+            const s=getComputedStyle(e)
+            return e===document.activeElement && e.getAttribute('aria-invalid')==='true'
+              && s.outlineStyle==='solid' && s.outlineWidth==='2px'
+              && s.outlineOffset==='-2px' && s.outlineColor===s.borderTopColor
+              && s.outlineColor==='rgb(167, 39, 53)'
+              && e.getBoundingClientRect().height===34
+        }""")
+        day.fill('2027-01-31')
+        assert day.evaluate("""e=>e.getAttribute('aria-invalid')==='false'
+          && getComputedStyle(e).outlineColor==='rgb(32, 104, 153)'""")
         p.locator('.money-row select').select_option('JPY')
         p.locator('#confirmation footer button').first.click()
         assert p.locator('.money').input_value()=='10800' and p.locator('.money-row select').input_value()=='CNY'

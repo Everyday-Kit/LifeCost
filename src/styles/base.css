@@ -21,9 +21,20 @@ body {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-:focus-visible {
+/* Programmatic focus anchors (main, dialog, error messages) do not have
+   control chrome. Restore visible focus only for interactive elements.
+   Editable fields also show focus after touch, not just keyboard navigation. */
+:focus {
+  outline: none;
+}
+:where(button, input, select, textarea, a[href], summary,
+  [contenteditable]:not([contenteditable="false"]),
+  [tabindex]:not([tabindex="-1"])):focus-visible,
+:where(input:not([type="radio"], [type="checkbox"], [type="file"]),
+  select, textarea):focus {
   outline: var(--outline);
-  outline-offset: 2px;
+  outline-offset: var(--focus-offset);
+  border-color: var(--control-focus, var(--focus));
 }
 h1,
 .metric {
@@ -173,7 +184,10 @@ input:is([type="checkbox"], [type="radio"]) {
 input[readonly] {
   background: var(--soft);
 }
+/* Validation takes precedence over the normal focus color. The inset ring
+   covers the existing 1px border instead of drawing a second outer frame. */
 [aria-invalid="true"] {
+  --control-focus: var(--danger);
   border-color: var(--danger);
 }
 .field small:empty,
@@ -225,6 +239,10 @@ button.quiet {
 }
 button:hover:not(:disabled) {
   background: var(--soft);
+}
+/* Filled controls need a contrasting keyboard indicator on the fill. */
+:where(button.primary, .segments input:checked + span) {
+  --control-focus: var(--on-primary);
 }
 button.primary,
 .segments input:checked + span {
@@ -308,8 +326,10 @@ button.square {
   box-shadow: 0 0 0 1px var(--primary);
 }
 .segments input:focus-visible + span {
+  position: relative;
+  z-index: 2;
   outline: var(--outline);
-  outline-offset: 2px;
+  outline-offset: var(--focus-offset);
 }
 .money-row,
 .date-row,
@@ -366,12 +386,6 @@ dialog {
 }
 dialog.wide {
   --width: 560px;
-}
-/* The non-interactive modal focus anchor must not draw a focus ring.
-   Interactive descendants retain their keyboard focus indicators. */
-dialog:focus,
-.dialog-body:focus {
-  outline: none;
 }
 dialog[open] {
   display: flex;
@@ -447,11 +461,14 @@ dialog > footer button {
     padding-right: var(--s2);
   }
   .segments input:checked + span {
-    outline: 1px solid Highlight;
     box-shadow: none;
   }
-  .segments input:focus-visible + span {
-    outline: var(--outline);
+  .segments input:checked:not(:focus-visible) + span {
+    outline: 1px solid Highlight;
+    outline-offset: 0;
+  }
+  :where(button.primary, .segments input:checked + span) {
+    --control-focus: HighlightText;
   }
   .day.primary {
     border: 2px solid Highlight;

@@ -15,8 +15,13 @@ def accessibility(p):
     assert p.evaluate("getComputedStyle(document.querySelector('#expense button')).transitionDuration==='0s'")
     p.keyboard.press('Shift+Tab')
     assert p.evaluate("document.activeElement.type==='submit'")
+    assert p.locator(':focus').evaluate("""e=>{
+        const s=getComputedStyle(e)
+        return s.outlineWidth==='2px' && s.outlineOffset==='-2px' && s.outlineColor===s.color
+    }""")
     p.keyboard.press('Tab')
     assert p.locator('#expense header button').evaluate('e=>e===document.activeElement')
+    assert p.locator(':focus').evaluate("e=>getComputedStyle(e).outlineOffset==='-2px'")
     for w in WIDTHS:
         p.set_viewport_size(dict(width=w,height=520))
         fit(p)

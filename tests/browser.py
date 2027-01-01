@@ -29,6 +29,13 @@ def gallery(p):
         return ['header','header button','footer','footer button','input','.date-row button'].map(q=>box(q).height).concat([box('h2').left-left,box('.dialog-body>div').left-left,box('.dialog-body>div').top-box('header').bottom]).map(Math.round)}""")
         assert geometry==[45,28,51,34,34,34,14,14,14],geometry
         assert d.locator('.dialog-body select').evaluate_all("es=>es.every(e=>e.getBoundingClientRect().height===34)")
+        if width==390:
+            for control in [d.locator('input').first,d.locator('select').first,d.locator('textarea').first]:
+                control.focus()
+                assert control.evaluate("""e=>{
+                  const s=getComputedStyle(e)
+                  return s.outlineStyle==='solid' && s.outlineWidth==='2px' && s.outlineOffset==='-2px'
+                }""")
         fit(p)
         d.locator('.date-row button').click()
         assert p.locator('#picker').evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
