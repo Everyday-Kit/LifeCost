@@ -1,0 +1,6 @@
+# Select follow-up recovery
+Base main f8692c6, working locally on main. No previous log. Preserve owner gates and product backlog. Stage commits locally and publish together after full verification.
+
+## S0
+Read project contract, plan, docs and TimeAtlas dropdown. Inventory: elements.select uses string value and native change. Recurring category ID feeds signature and record. Money choice reverts before dirty-amount confirmation then clears and emits amount input only on acceptance. Gallery has currencies and nested money. DateInput uses native month and numeric year, jumps to first day clamped to civil bounds. No existing editable choice. browser/sample/audit assert native DOM, shell assumes separate version heading.
+Use real button value with silent setter and user change only, typed options with stable ID, localized label, optional local icon, group and disabled. Editable result is null, preset ID or explicit custom text. Reuse field errors and native disabled. Keep focus on owner, scope panel listeners to open lifetime, mount manual popover under active dialog. Window only fixed-height numeric years, no startup list. Build 004 passed, 16362 JS / 3567 CSS gzip, 73496 raw cache. Installed Chromium launcher lacks binary, using temporary browser outside repository. Next S1 gallery first, then migrate.
