@@ -15,7 +15,9 @@
   "format": "prettier --write src tests/*.mjs scripts docs",
   "verify": "node scripts/release.mjs --verify",
   "gallery": "bash scripts/browser.sh",
-  "storage": "bash scripts/browser.sh storage"
+  "storage": "bash scripts/browser.sh storage",
+  "smoke": "ENGINE=chromium bash scripts/browser.sh smoke",
+  "full": "bash scripts/browser.sh full"
  },
  "devDependencies": {
   "prettier": "3.8.1",

@@ -1,4 +1,4 @@
-import { formatMoney, lang, t, type Key } from "../i18n";
+import { formatMoney, t, type Key } from "../i18n";
 import type { Currency } from "../domain/money";
 import { el } from "./elements";
 export function moneyDisplay(n: bigint, c: Currency, style = "amount") {
@@ -25,10 +25,4 @@ export function badge(key: Key) {
             : "";
   return el("span", "badge " + tone, t(key));
 }
-export function countdown(n: number) {
-  if (!n) return t("due");
-  const digits = n.toLocaleString(lang);
-  return lang === "en"
-    ? "In " + digits + (n === 1 ? " day" : " days")
-    : digits + " 天后";
-}
+export { countdown } from "../i18n";

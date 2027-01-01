@@ -1,0 +1,7 @@
+from browser import run,gallery
+from audit import accessibility,performance,denied
+from sample import sample,tabs,backup
+from shell import shell
+from storage import storage
+from upgrade import upgrade
+run([gallery,storage,shell,sample,backup,tabs,accessibility,denied,upgrade,performance])

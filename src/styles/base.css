@@ -237,11 +237,13 @@ button.square {
 }
 .segments {
   display: flex;
+  flex-wrap: wrap;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 .segments label {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: min-content;
   position: relative;
 }
 .segments input {
@@ -388,13 +390,42 @@ dialog > footer button {
     border: 2px solid Highlight;
   }
 }
-.segments label {
-  flex: 1 1 0;
-  min-width: min-content;
-}
+
 .segments span {
   overflow-wrap: normal;
 }
-fieldset:has(.segments) {
-  min-width: min-content;
+.row > fieldset:has(.segments) {
+  flex: 1 1 180px;
+}
+[role="switch"] {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--toolbar);
+  background: var(--soft);
+  width: var(--normal) !important;
+  height: var(--large-icon);
+  min-height: var(--large-icon) !important;
+  padding: 0;
+  cursor: pointer;
+}
+[role="switch"]::before {
+  content: "";
+  display: block;
+  width: var(--small-icon);
+  height: var(--small-icon);
+  background: var(--secondary);
+  border-radius: 50%;
+  margin: 1px;
+}
+[role="switch"]:checked {
+  background: var(--primary);
+}
+[role="switch"]:checked::before {
+  margin-left: auto;
+  background: var(--on-primary);
+}
+@media (forced-colors: active) {
+  [role="switch"] {
+    appearance: auto;
+  }
 }

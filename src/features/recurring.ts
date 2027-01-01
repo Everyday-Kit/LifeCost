@@ -1,4 +1,4 @@
-import { draft, type Data, type Expense, type Category } from "../domain/model";
+import { draft, type Expense, type Category } from "../domain/model";
 import { diff } from "../domain/dates";
 import { decimal, round } from "../domain/money";
 import { monthlyTotals, rates } from "../domain/cost";
@@ -17,11 +17,7 @@ import {
   select,
   textInput,
 } from "../ui/elements";
-export type Port = {
-  data: Data;
-  today: () => string;
-  commit: (data: Data) => Promise<void>;
-};
+import type { Port } from "../data/port";
 function category(c: Category) {
   return c.name === c.id &&
     (c.id === "home" || c.id === "digital" || c.id === "other")
@@ -62,7 +58,10 @@ export function recurring(port: Port) {
   for (const [currency, value] of monthlyTotals(records, today))
     summary.append(metric("monthlyRate", round(value), currency));
   if (records.length) {
-    view.append(summary, el("div", "split", el("h3", "", t("recurring")), add));
+    view.append(
+      summary,
+      el("div", "split", el("h3", "", t("scheduleList")), add),
+    );
   } else
     view.append(
       el(
@@ -88,7 +87,7 @@ export function recurring(port: Port) {
         "div",
         "split",
         el("h3", "grow", x.name),
-        badge(status(x, today)),
+        badge(status(x, today, undefined, due)),
         edit,
       ),
       el(
@@ -135,7 +134,7 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     x.amountMinor === null ? "" : decimal(BigInt(x.amountMinor), x.currency),
   );
   money.amount.required = true;
-  const day = dateInput({ today: port.today(), value: x.anchor });
+  const day = dateInput({ today: port.today, value: x.anchor });
   let count = x.count,
     saving = false;
   const cycle = radios(
@@ -188,7 +187,8 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     const value = record();
     panel.replaceChildren();
     const anchor = day.control.value;
-    if (day.check()) {
+    panel.hidden = !day.check();
+    if (!panel.hidden) {
       const next = nextDue({ ...x, count, anchor }, port.today());
       panel.append(
         el(
@@ -256,7 +256,9 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     panel,
     error,
   );
-  form.addEventListener("input", preview);
+  for (const control of [day.control, money.amount])
+    control.addEventListener("input", preview);
+  document.addEventListener("visibilitychange", preview, { signal: d.signal });
   form.onsubmit = (e) => {
     e.preventDefault();
     void save();

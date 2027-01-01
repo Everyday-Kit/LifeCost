@@ -1,5 +1,5 @@
 from server import server
-from browser import APP,WIDTHS,fit,run
+from browser import WIDTHS,fit,run
 def shell(p):
     with server() as origin:exercise(p,origin,origin.url)
 def exercise(p,origin,APP):

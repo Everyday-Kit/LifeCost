@@ -2,6 +2,7 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  scheduleList: ["Scheduled Expenses", "支出计划"],
   add: ["Add Expense", "新增支出"],
   edit: ["Edit Expense", "编辑支出"],
   name: ["Name", "名称"],
@@ -175,5 +176,13 @@ export function formatMoney(n: bigint, c: Currency) {
     (n < 0n ? "−" : "") +
     BigInt(whole).toLocaleString(lang) +
     (tail ? "." + tail : "")
+  );
+}
+
+export function countdown(n: number) {
+  if (!n) return t("due");
+  return new Intl.RelativeTimeFormat(lang, { numeric: "always" }).format(
+    n,
+    "day",
   );
 }

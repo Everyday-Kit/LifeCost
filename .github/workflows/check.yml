@@ -15,6 +15,18 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run verify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright==1.62.0
+      - if: github.event_name != 'workflow_dispatch'
+        run: |
+          python -m playwright install --with-deps chromium
+          npm run smoke
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m playwright install --with-deps chromium webkit
+          npm run full
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         with:

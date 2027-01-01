@@ -8,7 +8,8 @@ class Origin(SimpleHTTPRequestHandler):
         return str(self.server.root / Path(super().translate_path(path)).relative_to(Path.cwd()/'LifeCost'))
     def do_GET(self):
         if not self.path.startswith('/LifeCost/') or self.server.down:
-            return self.send_error(503)
+            try:return self.send_error(503)
+            except (BrokenPipeError,ConnectionResetError):return
         super().do_GET()
     def log_message(self,*args):pass
     def end_headers(self):

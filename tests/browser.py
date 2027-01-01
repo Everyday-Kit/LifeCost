@@ -29,6 +29,7 @@ def gallery(p):
         assert geometry==[45,28,51,34,34,34,14,14,14],geometry
         fit(p)
         d.locator('.date-row button').click()
+        if width==390:capture(p,'calendar')
         p.locator('[data-day="2027-01-01"]').focus()
         p.keyboard.press('ArrowRight')
         assert p.locator(':focus').get_attribute('aria-disabled')=='true'
@@ -39,6 +40,9 @@ def gallery(p):
         p.wait_for_selector('#picker',state='detached')
         assert d.locator('.date-row button').evaluate('e=>e===document.activeElement')
         if width==320:
+            d.locator('.dialog-body').evaluate('e=>e.scrollTop=100')
+            before=d.locator('.dialog-body').evaluate('e=>e.scrollTop')
+            assert before>0
             d.get_by_test_id('child').click()
             p.locator('#example2').get_by_test_id('child').click()
             assert p.locator('dialog[inert]').count()==2
@@ -47,6 +51,7 @@ def gallery(p):
             p.wait_for_selector('#example3',state='detached')
             p.mouse.click(2,2)
             p.wait_for_selector('#example2',state='detached')
+            assert d.locator('.dialog-body').evaluate('e=>e.scrollTop')==before
             d.locator('input').first.fill('Draft')
             p.keyboard.press('Escape')
             p.locator('#confirmation footer button').first.click()

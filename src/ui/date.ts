@@ -11,7 +11,8 @@ import { lang, formatDate, t } from "../i18n";
 import { dialog } from "./dialog";
 import { button, el, field, iconButton, select, textInput } from "./elements";
 type Options = {
-  today: string;
+  today: string | (() => string);
+  label?: string;
   value: string | null;
   min?: string;
   max?: string;
@@ -27,7 +28,7 @@ export function dateInput(o: Options) {
   a.required = !o.optional;
   a.placeholder = "YYYY-MM-DD";
   const f = field(
-    t("date"),
+    o.label ?? t("date"),
     a,
     "",
     el("div", "field", el("div", "date-row", a, open), hint),
@@ -46,10 +47,11 @@ export function dateInput(o: Options) {
   a.onblur = () => check(true);
   check();
   function picker() {
+    const current = typeof o.today === "string" ? o.today : o.today();
     const d = dialog({ id: "picker", title: t("pick"), trigger: open });
     let selected = allowed(a.value) ? a.value : "",
       cursor =
-        selected || (o.today < min ? min : o.today > max ? max : o.today);
+        selected || (current < min ? min : current > max ? max : current);
     const grid = el("div", "calendar"),
       monthNames = Object.fromEntries(
         Array.from({ length: 12 }, (_, i) => [
@@ -76,12 +78,12 @@ export function dateInput(o: Options) {
       today = button(
         t("today"),
         () => {
-          cursor = selected = o.today;
+          cursor = selected = current;
           render(true);
         },
         "quiet",
       );
-    today.disabled = !allowed(o.today);
+    today.disabled = !allowed(current);
     d.body.append(el("div", "calendar-nav", prev, month, year, next), grid);
     d.left.append(today);
     if (o.optional)
@@ -156,7 +158,7 @@ export function dateInput(o: Options) {
         if (parts(v)[1] !== m) b.classList.add("outside");
         b.setAttribute("aria-label", formatDate(v));
         b.setAttribute("aria-pressed", String(v === selected));
-        if (v === o.today) b.setAttribute("aria-current", "date");
+        if (v === current) b.setAttribute("aria-current", "date");
         b.setAttribute("aria-disabled", String(!allowed(v)));
         b.tabIndex = v === cursor ? 0 : -1;
         b.onkeydown = (e) => {

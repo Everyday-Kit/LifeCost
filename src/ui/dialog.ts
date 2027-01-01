@@ -157,8 +157,16 @@ export function dialog(config: Options) {
       ),
     ].filter(
       (x) =>
-        x.tabIndex >= 0 && !x.matches(":disabled") && x.getClientRects().length,
+        x.tabIndex >= 0 &&
+        !x.matches(":disabled") &&
+        !x.closest("[inert]") &&
+        x.getClientRects().length,
     );
+    if (!list.length) {
+      e.preventDefault();
+      heading.focus();
+      return;
+    }
     const first = list[0] ?? heading,
       last = list.at(-1) ?? heading;
     if (
@@ -212,6 +220,17 @@ export function dialog(config: Options) {
       s.pending = value;
       node.setAttribute("aria-busy", String(value));
       body.inert = footer.inert = close.disabled = value;
+      const save = right.querySelector<HTMLButtonElement>("button.primary");
+      if (save) {
+        if (value && !save.dataset.idle) {
+          save.dataset.idle = save.textContent ?? "";
+          save.textContent = t("loading");
+        }
+        if (!value && save.dataset.idle) {
+          save.textContent = save.dataset.idle;
+          delete save.dataset.idle;
+        }
+      }
       if (value) heading.focus();
     },
   };

@@ -1,4 +1,5 @@
-import { recurring, type Port } from "../features/recurring";
+import type { Port } from "../data/port";
+import { recurring } from "../features/recurring";
 import { backups } from "../features/backup";
 import "../styles/base.css";
 import "./shell.css";
@@ -91,6 +92,7 @@ function settings() {
     d.node
       .querySelector("header button")!
       .setAttribute("aria-label", t("close"));
+    d.node.querySelector("header button")!.setAttribute("title", t("close"));
     d.body.replaceChildren(
       radios(
         t("language"),

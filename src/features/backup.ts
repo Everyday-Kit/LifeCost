@@ -3,7 +3,7 @@ import type { Data } from "../domain/model";
 import { t } from "../i18n";
 import { el, button } from "../ui/elements";
 import { dialog, confirmDialog } from "../ui/dialog";
-import type { Port } from "./recurring";
+import type { Port } from "../data/port";
 export function backups(current: () => Port, signal: AbortSignal) {
   const error = el("div"),
     status = el("small"),
@@ -41,7 +41,7 @@ export function backups(current: () => Port, signal: AbortSignal) {
         raw = new TextDecoder("utf-8", { fatal: true }).decode(
           await source.arrayBuffer(),
         );
-      if (signal.aborted) return;
+      if (signal.aborted || !upload.isConnected) return;
       const data = decode(raw, port.today());
       const diff = compare(port.data, data);
       const d = dialog({ id: "restore", title: t("review"), trigger: upload });

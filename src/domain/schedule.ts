@@ -102,8 +102,16 @@ export function validateSchedule(x: Expense) {
 }
 export function nextDue(x: Expense, today: Civil) {
   civil(today);
+  // Most schedules begin near today. Bracket locally before binary search,
+  // avoiding repeated out-of-range calendar operations for short histories.
   let lo = 0,
-    hi = 4000001;
+    hi = 0;
+  while (hi < 4000001) {
+    const o = occurrence(x, hi);
+    if (!o || o.due >= today) break;
+    lo = hi + 1;
+    hi = Math.min(4000001, lo * 2);
+  }
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2),
       o = occurrence(x, mid);
@@ -182,11 +190,15 @@ export function correct(
     overrides: x.overrides.filter((o) => Number(o.id.split(":")[1]) >= index),
   };
 }
-export function status(x: Expense, today: Civil, outstanding?: Occurrence) {
+export function status(
+  x: Expense,
+  today: Civil,
+  outstanding?: Occurrence,
+  scheduled = nextDue(x, today),
+) {
   if (x.archived) return "archived";
   if (x.serviceEnd && x.serviceEnd < today) return "expired";
-  const due =
-    x.renewal === "manual" && outstanding ? outstanding : nextDue(x, today);
+  const due = x.renewal === "manual" && outstanding ? outstanding : scheduled;
   if (due && due.due < today) return "overdue";
   if (due?.due === today) return "due";
   if (

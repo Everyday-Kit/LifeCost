@@ -214,3 +214,10 @@ test("lossless strict backups, references and merge policy", () => {
     );
   assert.throws(() => encode({ ...data, expenses: [x, x] }, today));
 });
+test("far-future lookup matches continuous schedules and inclusive end", () => {
+  const x = build({ unit: "day", anchor: "2000-01-01" });
+  assert.equal(nextDue(x, "2099-12-31").due, "2099-12-31");
+  const y = build({ anchor: "2027-01-31" });
+  assert.equal(nextDue(y, "2027-03-01").due, "2027-03-31");
+  assert.equal(nextDue({ ...y, billingEnd: "2027-02-28" }, "2027-03-01"), null);
+});
