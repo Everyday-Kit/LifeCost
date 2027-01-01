@@ -1,0 +1,59 @@
+.wrap,
+main {
+  max-width: var(--reading);
+  margin: auto;
+  padding-inline: calc(var(--s4) + var(--side));
+}
+main {
+  padding-block: var(--s5) calc(var(--bottom) + 2 * var(--toolbar));
+  gap: var(--s4);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--nav-layer);
+  padding: calc(var(--top) + var(--s2)) 0 var(--s2);
+  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+}
+.bar strong {
+  font-size: var(--title);
+  color: var(--primary);
+}
+nav {
+  display: flex;
+  gap: var(--s1);
+}
+nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: var(--target);
+  padding: var(--s2);
+  font-size: var(--button);
+  font-weight: var(--strong);
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+nav a[aria-current] {
+  color: var(--primary);
+  background: var(--soft);
+}
+@media (max-width: 760px) {
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    background: var(--surface);
+    padding: var(--s1) max(var(--side), var(--s1))
+      calc(var(--bottom) + var(--s1));
+    border-top: 1px solid var(--divider);
+  }
+  nav a {
+    flex: 1;
+    flex-direction: column;
+    font-size: var(--aux);
+    padding: var(--s1) 0;
+  }
+}

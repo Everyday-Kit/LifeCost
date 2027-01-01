@@ -2,6 +2,37 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  overview: ["Overview", "概览"],
+  recurring: ["Recurring", "周期支出"],
+  items: ["Items", "物品"],
+  insights: ["Insights", "统计"],
+  settings: ["Settings", "设置"],
+  foundation: ["Foundation Preview", "基础版预览"],
+  soon: [
+    "This page is outside the foundation preview.",
+    "本页功能将在基础设计验收后开发。",
+  ],
+  local: ["Stored in This Browser", "本浏览器存储"],
+  blocked: [
+    "Storage unavailable. Close other tabs, check site storage permissions and retry.",
+    "存储不可用。请关闭其他标签页，检查存储权限并重试。",
+  ],
+  preparing: ["Preparing offline files…", "正在准备离线文件…"],
+  ready: ["Offline Ready", "可离线使用"],
+  unavailable: ["Offline Files Unavailable", "离线文件不可用"],
+  update: ["Update Available", "有可用更新"],
+  latest: ["Up to Date · Offline Ready", "已是最新版 · 可离线使用"],
+  checkFailed: [
+    "Update check failed. Retry when online.",
+    "检查更新失败，请联网后重试。",
+  ],
+  check: ["Check for Updates", "检查更新"],
+  refresh: ["Update and Reload", "更新并刷新"],
+  privacy: [
+    "Browser data can be cleared. Keep a separate backup.",
+    "浏览器数据可能被清除，请另存备份。",
+  ],
+  preferenceError: ["Preferences could not be saved.", "无法保存偏好设置。"],
   close: ["Close", "关闭"],
   cancel: ["Cancel", "取消"],
   save: ["Save", "保存"],

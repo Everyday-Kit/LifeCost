@@ -1,5 +1,25 @@
 {
- "name":"lifecost","version":"0.0.0","private":true,"type":"module","engines":{"node":">=24"},
- "scripts":{"dev":"vite","preview":"vite preview","check":"tsc --noEmit","test":"node --test tests/*.test.mjs","build":"vite build","format":"prettier --write src tests/*.mjs scripts docs"},
- "devDependencies":{"typescript":"5.9.3","vite":"7.3.1","prettier":"3.8.1"}
+ "name": "lifecost",
+ "version": "0.0.0",
+ "private": true,
+ "type": "module",
+ "engines": {
+  "node": ">=24"
+ },
+ "scripts": {
+  "dev": "vite",
+  "preview": "vite preview",
+  "check": "tsc --noEmit",
+  "test": "node --test tests/*.test.mjs",
+  "build": "vite build && node scripts/release.mjs",
+  "format": "prettier --write src tests/*.mjs scripts docs",
+  "verify": "node scripts/release.mjs --verify",
+  "gallery": "bash scripts/browser.sh",
+  "storage": "bash scripts/browser.sh storage"
+ },
+ "devDependencies": {
+  "prettier": "3.8.1",
+  "typescript": "5.9.3",
+  "vite": "7.3.1"
+ }
 }

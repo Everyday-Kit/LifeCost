@@ -1,4 +1,5 @@
 # Authoritative foundation semantics
+
 See src/domain and tests/domain.test.mjs. Canonical civil strings from 1000-01-01 to 9999-12-31 sort lexically. Local today comes from the application clock, never from parsing a UTC date. Count both service/holding endpoints. Stop at disposal even if archived. Net purchase less actual recovery can be negative. Daily holding cost measures calendar days, independent of use. 7,999 CNY over 365 days gives exactly 799900/365 fen, displayed 21.92 CNY. This corrects the original truncated example.
 
 Store nonnegative amounts as canonical strings of up to 24 minor digits. Use signed BigInt and rational intermediates. Apply nearest rounding with ties away from zero only at display. Currency metadata in money.ts. Unknown trial amounts remain null and are excluded from known subtotals. No FX calculation. Future dated rate means units of base per source, absent is unknown.
