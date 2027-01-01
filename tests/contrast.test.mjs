@@ -1,0 +1,20 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const light={}
+function lum(hex){
+ const [r,g,b]=(hex.length===3?[...hex].map(x=>x+x):hex.match(/../g)).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+ return .2126*r+.7152*g+.0722*b+.05
+}
+for(const [i,block] of readFileSync('src/styles/tokens.css','utf8').split('}').slice(0,2).entries()){
+ const c=Object.assign({...light},Object.fromEntries([...block.matchAll(/--([\w-]+):\s*#([a-f0-9]+)/gi)].map(m=>[m[1],lum(m[2])])))
+ if(!i) Object.assign(light,c)
+ test('contrast '+i,()=>{
+ function check(a,b,min){const ratio=Math.max(c[a]/c[b],c[b]/c[a]);assert.ok(ratio>=min,a+' on '+b+' '+ratio)}
+ for(const bg of ['page','surface','soft']){
+ for(const fg of ['text','secondary','muted','danger','success','warning','info','primary'])check(fg,bg,4.5)
+ for(const fg of ['focus','border'])check(fg,bg,3)
+ }
+ for(const bg of ['primary','hover','pressed'])check('on-primary',bg,4.5)
+ })
+}
