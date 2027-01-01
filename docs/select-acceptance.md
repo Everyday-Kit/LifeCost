@@ -45,3 +45,11 @@ Node 24.24.0，Python Playwright 1.62.0，Chromium 158.0.8127.0 和 WebKit 26.5�
 ## 验证边界
 
 离线测试在独立上下文中断网或让测试源返回 503，覆盖重开、写入、备份恢复、跨标签页、损坏升级回退及正常升级。中文输入法由组合事件模拟，触控和视口变化由 Playwright 模拟。尚未在实体 iPhone 上验证搜狗输入法、键盘、缩放、VoiceOver 和独立安装。保留 [基础建设评审门槛](../FOUNDATION-TODO.md)。
+
+## 发布与清理
+
+[发布提交 63641ae](https://github.com/Everyday-Kit/LifeCost/commit/63641aefb54481f384fc6e0550943b1830aecdb2) 的 [GitHub Actions 53196724931](https://github.com/Everyday-Kit/LifeCost/actions/runs/53196724931) 验证和 Pages 部署均成功。独立下载 [生产站点](https://everyday-kit.github.io/LifeCost/) 的入口、JS、CSS、清单、三个图标和 sw.js，8 个文件的 SHA-256 均与本地构建一致。
+
+在全新 Chromium 上下文核对页面版本 270102-009、工作线程地址、/LifeCost/ 作用域和 7 个缓存项。在线选择星期一，断网刷新后核对表头，使用键盘定位 2028 年，取消日历后保存虚构记录，仍在断网状态下再次刷新并读回。该上下文使用了环境代理的证书例外，独立文件核验使用环境信任链。上述结果仅覆盖本次版本。历史基础评审文件按要求保留原样。
+
+已移除临时进度文件和 TODO 中的本轮段落。其余计划和 FOUNDATION-TODO.md 保持原文。控件展示室、回归用例及本报告长期保留。
