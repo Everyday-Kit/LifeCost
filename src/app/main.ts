@@ -1,3 +1,5 @@
+import { recurring, type Port } from "../features/recurring";
+import { backups } from "../features/backup";
 import "../styles/base.css";
 import "./shell.css";
 import { connect, type Repository, type Snapshot } from "../data/store";
@@ -29,6 +31,23 @@ app.append(
 let repo: Repository | undefined,
   snapshot: Snapshot | undefined,
   failed = false;
+const toast = el("div", "hint");
+toast.setAttribute("role", "status");
+function current(): Port {
+  const base = snapshot!;
+  return {
+    data: base.data,
+    today,
+    async commit(data) {
+      if (!repo || failed) throw Error("storage");
+      const saved = await repo.write(base.revision, data);
+      if (snapshot!.revision <= saved.revision) snapshot = saved;
+      render();
+      toast.textContent = t("saved");
+      setTimeout(() => (toast.textContent = ""), 2500);
+    },
+  };
+}
 function render() {
   const route = routes.find((r) => location.hash === "#" + r) ?? "recurring";
   gear.setAttribute("aria-label", t("settings"));
@@ -52,7 +71,7 @@ function render() {
   if (failed)
     main.append(state("error", t("blocked"), () => location.reload()));
   else if (!snapshot) main.append(state("loading"));
-  else if (route === "recurring") main.append(state("empty"));
+  else if (route === "recurring") main.append(recurring(current()), toast);
   else main.append(el("div", "card", t("soon")));
 }
 function settings() {
@@ -89,6 +108,7 @@ function settings() {
         if (!setTheme(v)) error.textContent = t("preferenceError");
       }),
       error,
+      ...(snapshot && !failed ? [backups(current, d.signal)] : []),
       el(
         "div",
         "panel stack",

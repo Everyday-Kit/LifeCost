@@ -1,0 +1,144 @@
+import json,datetime
+from pathlib import Path
+from browser import APP,WIDTHS,run,fit,capture
+from server import server
+def fixed(p):
+    p.clock.set_fixed_time(datetime.datetime(2027,1,1,12,tzinfo=datetime.timezone.utc))
+def wait_ready(p):
+    p.get_by_test_id('add').wait_for()
+    p.locator('.bar button').click()
+    p.get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#settings',state='detached')
+def fill(p):
+    p.get_by_test_id('add').click()
+    p.get_by_test_id('name').fill('Apartment')
+    p.locator('#expense select').first.select_option('home')
+    p.locator('.money').fill('10800')
+    p.locator('.segments label').last.click()
+    p.locator('.date-row input').fill('2027-01-31')
+def save(p):
+    p.locator('#expense button[type=submit]').click()
+    p.wait_for_selector('#expense',state='detached')
+    p.locator('article').first.wait_for()
+def sample(p):
+    with server() as origin:
+        fixed(p)
+        p.set_viewport_size(dict(width=390,height=844))
+        p.goto(origin.url)
+        wait_ready(p)
+        fill(p)
+        preview=p.get_by_test_id('preview')
+        assert all(s in preview.inner_text() for s in ['3,600.00','43,200.00','118.36','Jan 31, 2027'])
+        p.locator('.date-row button').click()
+        p.locator('[data-day="2027-01-01"]').click()
+        p.keyboard.press('Escape')
+        assert p.locator('.date-row input').input_value()=='2027-01-31'
+        p.locator('.date-row button').click()
+        p.locator('#picker select').select_option('2')
+        p.locator('[data-day="2027-02-28"]').click()
+        p.locator('#picker footer .primary').click()
+        assert p.locator('.date-row input').input_value()=='2027-02-28'
+        p.locator('.date-row input').fill('2027-02-29')
+        p.locator('#expense button[type=submit]').click()
+        assert p.locator('.date-row input').evaluate('e=>e===document.activeElement')
+        p.locator('.date-row input').fill('2027-01-31')
+        p.locator('.money-row select').select_option('JPY')
+        p.locator('#confirmation footer button').first.click()
+        assert p.locator('.money').input_value()=='10800' and p.locator('.money-row select').input_value()=='CNY'
+        p.locator('.money-row select').select_option('JPY')
+        p.locator('#confirmation .danger').click()
+        assert not p.locator('.money').input_value()
+        p.locator('.money').fill('1.1')
+        p.locator('#expense button[type=submit]').click()
+        assert p.locator('.money').get_attribute('aria-invalid')=='true'
+        p.locator('.money-row select').select_option('KWD')
+        p.locator('#confirmation .danger').click()
+        p.locator('.money').fill('1.234')
+        assert 'KWD' in preview.inner_text()
+        p.locator('.money-row select').select_option('CNY')
+        p.locator('#confirmation .danger').click()
+        p.locator('.money').fill('10800')
+        p.evaluate("document.activeElement.blur()")
+        capture(p,'sample')
+        for w in WIDTHS:
+            p.set_viewport_size(dict(width=w,height=720))
+            fit(p)
+        p.evaluate('window.originalPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(){throw new DOMException("quota","QuotaExceededError")};void 0')
+        p.locator('#expense button[type=submit]').click()
+        p.get_by_text('Unable to save.',exact=False).wait_for()
+        assert p.get_by_test_id('name').input_value()=='Apartment'
+        p.evaluate('IDBObjectStore.prototype.put=window.originalPut;void 0')
+        save(p)
+        assert p.locator('.metric').inner_text()=='CNY 3,600.00'
+        capture(p,'desktop')
+        origin.down=True
+        if p.context.browser.browser_type.name=='chromium':p.context.set_offline(True)
+        p.reload()
+        p.get_by_test_id('edit').click()
+        p.get_by_test_id('name').fill('Edited Offline')
+        save(p)
+        p.reload()
+        p.get_by_text('Edited Offline').first.wait_for()
+        p.locator('.bar button').click()
+        p.locator('#settings').get_by_text('简体中文').click()
+        p.locator('#settings').get_by_text('深色').click()
+        p.keyboard.press('Escape')
+        p.set_viewport_size(dict(width=360,height=760))
+        p.get_by_test_id('edit').click()
+        fit(p)
+        capture(p,'chinese-dark')
+        p.get_by_test_id('name').fill('未保存')
+        p.evaluate('history.back()')
+        p.locator('#confirmation footer button').first.click()
+        assert p.get_by_test_id('name').input_value()=='未保存'
+        p.keyboard.press('Escape')
+        p.locator('#confirmation .danger').click()
+        assert p.locator('article').count()==1 and 'Edited Offline' in p.locator('article').inner_text()
+def backup(p):
+    fixed(p);p.goto(APP)
+    fill(p);save(p)
+    p.locator('.bar button').click()
+    def download():
+        with p.expect_download() as result:p.get_by_text('Export JSON').click()
+        return json.loads(result.value.path().read_bytes())
+    def upload(obj):
+        p.locator('input[type=file]').set_input_files(dict(name='fixture.json',mimeType='application/json',buffer=json.dumps(obj).encode()))
+    original=download()
+    for bad in [{**original,'version':99},{},{**original,'data':{**original['data'],'expenses':original['data']['expenses']*2}}]:
+        upload(bad)
+        p.get_by_text('Invalid or unsupported',exact=False).wait_for()
+    assert download()==original
+    upload(original)
+    assert p.locator('#restore .primary').is_disabled()
+    p.keyboard.press('Escape')
+    p.keyboard.press('Escape')
+    p.get_by_test_id('edit').click()
+    p.get_by_test_id('name').fill('Another')
+    save(p)
+    p.locator('.bar button').click()
+    upload(original)
+    assert p.locator('#restore .primary').is_disabled()
+    p.locator('#restore .danger').click()
+    assert p.locator('dialog').count()==3
+    p.locator('#confirmation .danger').click()
+    p.get_by_text('Backup Imported').wait_for()
+    assert download()==original
+    p.reload()
+    assert p.locator('article').first.inner_text().startswith('Apartment')
+def tabs(p):
+    p.goto(APP)
+    fill(p);save(p)
+    q=p.context.new_page();q.goto(APP)
+    q.get_by_test_id('edit').click()
+    q.get_by_test_id('name').fill('Second')
+    p.get_by_test_id('edit').click()
+    p.get_by_test_id('name').fill('First')
+    save(p)
+    q.locator('article').get_by_text('First').wait_for(timeout=4000)
+    q.locator('#expense button[type=submit]').click()
+    q.get_by_text('Another tab',exact=False).wait_for(timeout=4000)
+    assert q.get_by_test_id('name').input_value()=='Second'
+    p.reload()
+    p.locator('article').get_by_text('First').wait_for()
+if __name__=='__main__':run([sample,backup,tabs])

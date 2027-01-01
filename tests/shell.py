@@ -21,7 +21,7 @@ def exercise(p,origin,APP):
         p.set_viewport_size(dict(width=w,height=720))
         fit(p)
     p.get_by_role('link',name='周期支出').click()
-    p.get_by_role('heading',name='周期支出').wait_for()
+    p.get_by_role('heading',name='周期支出',level=1,exact=True).wait_for()
     p.locator('.bar button').click()
     p.get_by_text('可离线使用',exact=True).wait_for()
     fit(p)
