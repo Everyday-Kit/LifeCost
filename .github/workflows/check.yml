@@ -1,15 +1,28 @@
-name: Foundation
-on: [push, pull_request, workflow_dispatch]
+name: LifeCost Checks and Publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_validation:
+        description: Run full Chromium and WebKit regression before publishing
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm test
@@ -19,28 +32,86 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install playwright==1.62.0
-      - if: github.event_name != 'workflow_dispatch'
+      - name: Quick Chromium smoke
+        if: ${{ inputs.full_validation != true }}
         run: |
-          python -m playwright install --with-deps chromium
+          if chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser); then
+            export CHROME="$chrome"
+          else
+            python -m playwright install --with-deps chromium
+          fi
           npm run smoke
-      - if: github.event_name == 'workflow_dispatch'
+      - name: Full browser regression
+        if: ${{ inputs.full_validation == true }}
         run: |
           python -m playwright install --with-deps chromium webkit
           npm run full
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
   pages:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lifecost-pages
+      cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Reject superseded builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deploy
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: site
+      - name: Verify public release against the deployed artifact
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          mkdir dist
+          tar -xf site/artifact.tar -C dist
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import time
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          # Check the exact published bytes, including versioned assets and the worker.
+          base = os.environ["PAGE_URL"].rstrip("/") + "/"
+          root = Path("dist")
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          assert files and (root / "sw.js").is_file()
+          revision = os.environ["GITHUB_SHA"]
+          for attempt in range(5):
+              try:
+                  for path in files:
+                      rel = path.relative_to(root).as_posix()
+                      resource = "" if rel == "index.html" else quote(rel, safe="/")
+                      url = base + resource + "?release=" + revision
+                      req = Request(url, headers={"Cache-Control": "no-cache"})
+                      with urlopen(req, timeout=15) as response:
+                          actual = hashlib.sha256(response.read()).digest()
+                      assert actual == hashlib.sha256(path.read_bytes()).digest(), rel
+                  print(f"Verified {len(files)} deployed files at {base}")
+                  break
+              except Exception as exc:
+                  print(f"Live verification attempt {attempt + 1}: {exc}", flush=True)
+                  if attempt == 4:
+                      raise
+                  time.sleep(10)
+          PY

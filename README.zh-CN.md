@@ -14,4 +14,4 @@
 无需账户，无遥测、联网同步和外部运行时资源。业务数据在当前浏览器的 IndexedDB 中，偏好使用 localStorage。同源站点共享浏览器安全边界。清除站点数据、无痕会话结束、设备丢失或存储回收都可能造成数据丢失。JSON 备份是明文，请单独妥善保存并验证可恢复性。
 
 ## 开发与发布
-参阅 [AGENTS](AGENTS.md)、[架构](docs/architecture.md)和[测试策略](docs/testing-strategy.md)。推送只执行验证。在 Pages 设为 GitHub Actions 后，手动运行 main 的 Foundation 工作流会先完整验证，再部署 dist。当前等待设计验收，尚未发布。
+参阅 [AGENTS](AGENTS.md)、[架构](docs/architecture.md)和[测试策略](docs/testing-strategy.md)。推送至 main 默认执行快速验证，检查通过后自动部署 dist 至 GitHub Pages。Pull Request 只验证、不发布。需要完整验证时，在 main 手动运行 **LifeCost Checks and Publish** 并启用 `full_validation`，部署前执行 Chromium 和 WebKit 完整回归。发布后比对线上文件与发布产物。 [线上预览](https://everyday-kit.github.io/LifeCost/) 仅用于基础设计验收，后续业务开发仍须负责人批准。
