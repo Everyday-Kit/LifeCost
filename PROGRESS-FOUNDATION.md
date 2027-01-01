@@ -6,3 +6,4 @@ Order: F0 structure → F1 native TS harness → F2 tokens → F3 controls (brin
 6e5949b F0 complete: reviewed docs/product-structure.md against four routes and bilingual status rules, established AGENTS.md. F1 next: reuse compatible dev toolchain only. No visual baseline. Use one canonical VERSION per application commit.
 f523f33 → F1 native TS/bootstrap, CI and docs. npm ci --offline, check, test (boundary harness), build passed at 270101-001. No runtime dependencies. Browser, data fixtures and Pages jobs attach when exercised F4–7. Next F2 tokens and early theme.
 5777577 → F2 tokens, preferences, base styles and design contract. npm test (3 including both palettes), check passed. Browser geometry deferred to F4. F3 starts with shared date and exact money contracts.
+df5ef2c → F3 shared elements, manager, DateInput, MoneyInput, i18n and core domain. check, build, 5 tests passed. Next F4 browser matrix including stack and history.

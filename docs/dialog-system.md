@@ -1,0 +1,7 @@
+# LifeCostDialog
+
+Use dialog({id,title,trigger,dirty,onClose,wide}) in src/ui/dialog.ts. Append inner layout to body, auxiliary actions to left and cancel plus primary to right. Default 460px or wide 560px, capped by viewport. Header min 45 including divider, 8px chrome and 14px left, 28px close. Body alone scrolls with 14px insets. Footer 8px padding/gap, 1px separator, 34px actions with 4px horizontal padding and preferred 64–80px minimum. Long labels wrap. Loading uses state('loading').
+
+Native showModal gives top layer, platform focus isolation and accessibility tree. Manager adds Tab wrap, top-only dismissal, one backdrop, inert parents, page lock, heading focus, trigger and parent scroll restoration. IDs unique while open. Open editor → child picker → Cancel or Confirm → editor → Escape → discard confirmation. Only a press and release outside dismisses. Back uses temporary same-URL history depth. Browser gestures and unload prompts depend on platform and user activation. Closing a parent unwinds its children. Never call native close from features.
+
+Pass dirty for dismissals (back, cancel, escape, backdrop, close). Discard and save are explicit terminal reasons. Use pending(true) before storage, guard duplicate submissions, done() only on success. On error restore pending(false) and keep draft with persistent feedback. Bind listeners to signal and ignore stale async work after abort. Keep feature content independent of chrome CSS.
