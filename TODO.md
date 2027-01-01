@@ -28,6 +28,8 @@ A lightweight, local-first tool for recurring expenses and lifetime ownership co
 
 ## Domain rules
 
+[Foundation calculation contract](docs/domain-rules.md) and [schema](docs/data-schema.md) define implemented behavior. The requirements below also describe future product scope.
+
 ### RecurringExpense (shared subscriptions and rent model)
 
 Fields: stable id, name, type, categoryId, icon, currency, amountMinor, billing interval unit/count, anchor date/rule, optional first service date, billingDateOffsetDays, occurrenceOverrides (stable occurrence IDs and explicit due dates), effective-dated anchor revisions, auto/manual/non-renewal mode, status, service expiry, contract start/end, refundable deposit, management URL, notes, reminder lead days, audit timestamps.
@@ -156,16 +158,15 @@ Suggested modules (adapt to justified framework):
 ## Ordered development checklist
 
 ### P0 — Complete offline MVP
-- [ ] P0.1 Inspect repo and existing Everyday-Kit conventions; initialize TS/Vite, version/build/CI, static deploy path, license consistent with organization. Record decisions in PROGRESS.md.
-- [ ] P0.2 Pure date/money/recurring/item domain functions and essential tests, including quarterly, anchor edge cases, effective-dated anchor changes, single-occurrence overrides and non-drifting offsets.
-- [ ] P0.3 IndexedDB data layer, schema migration, validation, categories, settings, storage errors.
-- [ ] P0.4 Responsive shell, bilingual localization, themes, shared accessible dialogs/forms/icons and states.
-- [ ] P0.5 Recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters; implement all three date adjustment scopes, direct date entry, +/-1-day controls, future preview and independent expiry editing.
+Foundation handoff · [evidence and limits](docs/foundation-acceptance.md) · [review gate](FOUNDATION-TODO.md). P0.1 bootstrap, P0.2 domain essentials and P0.4 shared shell/control groundwork are implemented for the sample. Recheck their integration when adding real screens. Existing product acceptance below remains required. Do not start remaining work before design approval.
+
+- [ ] P0.3 Extend the validated IndexedDB layer with editable category/reassignment flows and remaining settings. Verify migration against future schemas.
+- [ ] P0.5 Extend the monthly/quarterly add and edit sample to full recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters; implement all three date adjustment scopes, direct date entry, +/-1-day controls, future preview and independent expiry editing.
 - [ ] P0.6 Item CRUD, ownership days, daily cost, disposal/resale, filters, archive.
 - [ ] P0.7 Overview, upcoming payment/expiry lists, minimal Insights, per-currency totals, drill-down.
-- [ ] P0.8 Versioned JSON import/export, merge/replace safeguards, CSV exports, sample data, clear-all, settings.
-- [ ] P0.9 PWA offline and install help, version-safe update and persistence. Verify offline launch/edit/reload and upgrade.
-- [ ] P0.10 English README with Chinese README link, privacy, metrics, storage limitations, usage/build/deploy. Necessary checks, publish and verify Pages.
+- [ ] P0.8 Extend the verified JSON preview/merge/replace sample with full conflict UX, CSV exports, sample data, clear-all, settings and backup guidance.
+- [ ] P0.9 Add installation help and persistence guidance. Recheck offline workflows and safe upgrades on all completed screens and real devices.
+- [ ] P0.10 Expand bilingual foundation READMEs to full MVP usage. Run release gates, publish when authorized and verify live Pages.
 
 Acceptance: monthly subscription, quarterly rent including refundable deposit, and item can be created/edited; dates and daily/monthly/yearly costs correct; language/theme switch; archive/dispose; backup/restore; edit offline; upgrade without data loss. All three date correction modes survive reload and backup/restore; adjusted dates drive upcoming/overdue lists without altering service expiry or normalized cost. No account or live FX.
 

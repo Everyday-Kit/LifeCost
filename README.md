@@ -1,0 +1,17 @@
+# LifeCost
+
+[简体中文](README.zh-CN.md) · [Acceptance report and screenshots](docs/foundation-acceptance.md) · [Remaining scope](TODO.md)
+
+Foundation preview for design review. Only the automatic monthly/quarterly expense sample, local settings and JSON backup are live. Overview, Items and Insights are placeholders. No example is inserted automatically.
+
+## Try the sample
+1. With Node 24, run `npm ci` then `npm run dev`. Open the printed address ending in `/LifeCost/`. For the development gallery append `gallery.html`. This entry is omitted from the production build and cache.
+2. Choose **Add Expense**, name a fictional expense, choose a category and enter CNY 10800. Select **Quarterly**, choose an anchor and confirm. Review CNY 3,600.00 monthly, 43,200.00 annually and 118.36 daily. These are unrounded ratios displayed to currency precision. Upcoming dates are scheduled, never assumed paid.
+3. Save, reload and edit via the pencil. Try closing a dirty editor and cancelling a child calendar. Use Settings to switch language/theme, export JSON or preview imports. An import with conflicting IDs blocks merge. Replacement erases existing local records after a second confirmation.
+4. For offline testing run `npm run build` and `npm run preview`. Wait for **Offline Ready** in Settings before disconnecting. Development and preview origins have separate data. Check for updates in Settings, then reload explicitly. The first-ever visit needs network. Installation support varies by platform. A static app cannot guarantee reminders when closed.
+
+## Privacy and durability
+No accounts, telemetry, runtime CDN or remote data sync. Data stays in this browser profile's IndexedDB, preferences in localStorage. Clearing site data, private browsing, device loss or eviction may destroy records. Same-origin apps share the browser security boundary. JSON backups are unencrypted. Keep private off-device copies and verify them. A download alone cannot establish that a backup is safe.
+
+## Development and deployment
+Read [AGENTS](AGENTS.md), [architecture](docs/architecture.md) and [test strategy](docs/testing-strategy.md). Run `npm run check`, `npm test`, `npm run build`, `npm run verify` and `npm run smoke` or `npm run full`. Python Playwright setup is documented in the test strategy. Pushes verify only. Manual **Foundation** workflow dispatch on main runs full checks then publishes dist if Pages is configured for GitHub Actions. Public deployment is pending owner review.

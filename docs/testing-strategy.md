@@ -5,3 +5,13 @@ Use Node 24, npm ci, npm run check, npm test and npm run build. Run pure tests w
 Fast gate includes production asset checks and Chromium smoke. Full gate also exercises WebKit, gallery matrix, keyboard, storage, offline and upgrades. Run independent checks even after failures. Desktop engines cannot validate phone keyboards, voice output, storage eviction or standalone installation. Compare initial gzip bytes from build, total cache bytes, cold navigation to usable page and event to next paint opportunity in clean local browser contexts. Never compare against the empty scaffold as a performance improvement.
 
 Run npm run dev and open /LifeCost/gallery.html (development only). Use 320, 360, 390, 430, 768 and 1280 CSS px. With Python Playwright + browser binaries installed, bash scripts/browser.sh starts both local servers. Set CHROME for a custom Chromium executable. CAPTURE=1 regenerates review images in docs/review from fixed fictional inputs. Inspect changes with both themes and languages before committing baselines. Keep exact geometry checks. Never approve screenshot changes automatically.
+
+Python 3.12 setup for browser gates
+```sh
+python3 -m pip install playwright==1.62.0
+python3 -m playwright install --with-deps chromium webkit
+npm run smoke
+npm run full
+```
+
+Run after building. Smoke uses Chromium shell and sample. Full runs independent suites per browser and reports failures together. Diagnostic screenshots stay in ignored artifacts. CI dispatch on main includes deployment, so use the local full command for review without publishing. The production preview uses 4173, dev gallery 5173, fixtures also use ephemeral loopback ports. HTTP 503 with no-store simulates a dead origin even on engines with unreliable offline emulation. Upgrade tests build throwaway release fixtures without modifying VERSION. Run pure tests under TZ=America/New_York and TZ=Asia/Shanghai for civil-day changes. See [baseline](foundation-acceptance.md).
