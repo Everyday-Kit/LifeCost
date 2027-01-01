@@ -1,0 +1,202 @@
+import "./src/styles/base.css";
+import {
+  button,
+  el,
+  field,
+  iconButton,
+  labels,
+  numberInput,
+  radios,
+  searchInput,
+  select,
+  state,
+  textArea,
+  textInput,
+  toggle,
+} from "./src/ui/elements";
+import { dialog } from "./src/ui/dialog";
+import { moneyInput } from "./src/ui/money";
+import { dateInput } from "./src/ui/date";
+import { lang, setLanguage, t } from "./src/i18n";
+import { theme, setTheme } from "./src/app/preferences";
+import tokens from "./src/styles/tokens.css?raw";
+const main = document.querySelector("main")!;
+main.className = "stack";
+main.style.cssText = "max-width:var(--reading);padding:var(--s4);margin:auto";
+function show() {
+  const local = (en: string, zh: string) => (lang === "en" ? en : zh);
+  const section = (title: string, ...controls: HTMLElement[]) =>
+    el("section", "card stack", el("h3", "", title), ...controls);
+  const launch = button(
+    local("Nested Dialogs", "多级弹窗"),
+    () => example(1, launch),
+    "primary toolbar",
+    "add",
+  );
+  launch.dataset.testid = "nested";
+  function example(level: number, trigger: HTMLElement) {
+    const title = local("Edit Example", "编辑示例");
+    const d = dialog({
+      id: "example" + level,
+      title: level === 1 ? title : title.repeat(8),
+      trigger,
+      dirty: () => name.value !== "Demo",
+    });
+    const name = textInput("Demo"),
+      nested = button(local("Open Child", "打开子弹窗"), () =>
+        example(level + 1, nested),
+      );
+    nested.dataset.testid = "child";
+    const date = dateInput({
+      value: "2027-01-01",
+      today: "2027-01-01",
+      min: "2026-12-10",
+      max: "2028-02-29",
+      optional: true,
+      disabled: (v) => v === "2027-01-02",
+    });
+    const fail = el("div");
+    fail.setAttribute("role", "alert");
+    d.body.append(
+      field(title, name).root,
+      date.root,
+      moneyInput("KWD", "19.901").root,
+    );
+    if (level < 3) d.body.append(nested);
+    d.body.append(
+      ...Array.from({ length: 7 }, () => field(t("search"), textArea()).root),
+      fail,
+    );
+    d.right.append(
+      d.cancel,
+      button(
+        t("save").repeat(level === 1 ? 1 : 7),
+        () => {
+          d.pending(true);
+          fail.replaceChildren(state("loading"));
+          setTimeout(() => {
+            if (!d.signal.aborted) {
+              d.pending(false);
+              fail.textContent = t("error");
+              fail.scrollIntoView();
+            }
+          }, 450);
+        },
+        "primary",
+      ),
+    );
+  }
+  const bad = field(t("amount"), textInput("12.123"));
+  bad.report(t("invalid"));
+  const disabled = button(t("loading"), () => {}, "primary");
+  disabled.disabled = true;
+  disabled.setAttribute("aria-busy", "true");
+  const ro = textInput("USD 999,999,999.99");
+  ro.readOnly = true;
+  const compact = select(
+    { JPY: "JPY · Japanese Yen", KWD: "KWD · Kuwaiti Dinar" },
+    "JPY",
+  );
+  compact.className = "compact";
+  const palette = el(
+    "details",
+    "card",
+    el("summary", "", local("Design Tokens", "设计变量")),
+  );
+  const style = getComputedStyle(document.documentElement);
+  for (const key of new Set(tokens.match(/--[\w-]+(?=:)/g))) {
+    const value = style.getPropertyValue(key),
+      swatch = el("span", "badge", key + " " + value);
+    if (value.trim().startsWith("#"))
+      swatch.style.borderLeft = "20px solid " + value;
+    palette.append(swatch);
+  }
+  main.replaceChildren(
+    el(
+      "div",
+      "split",
+      el("h1", "", "LifeCost"),
+      el("span", "badge", local("Component Gallery", "控件展示室")),
+    ),
+    el(
+      "div",
+      "row",
+      radios(
+        t("language"),
+        { en: "English", "zh-CN": "简体中文" },
+        lang,
+        (v) => {
+          setLanguage(v);
+          show();
+        },
+      ),
+      radios(t("theme"), labels("system", "light", "dark"), theme, (v) => {
+        setTheme(v);
+        show();
+      }),
+    ),
+    section(
+      local("Actions", "操作"),
+      el(
+        "div",
+        "row",
+        launch,
+        button(t("save"), () => {}, "primary"),
+        button(t("cancel"), () => {}),
+        button(t("clear"), () => {}, "quiet compact"),
+        button(t("discard"), () => {}, "danger"),
+        disabled,
+        iconButton("calendar", t("pick"), () => {}),
+      ),
+      el(
+        "div",
+        "row",
+        ...(
+          [
+            "close",
+            "settings",
+            "overview",
+            "recurring",
+            "items",
+            "insights",
+            "edit",
+            "prev",
+            "next",
+          ] as const
+        ).map((i) => iconButton(i, i, () => {}, "compact")),
+      ),
+    ),
+    section(
+      local("Money and Dates", "金额与日期"),
+      el("div", "metric", "CNY 999,999,999.99"),
+      el("div", "amount", "KWD −999,999,999,999,999,999,999.999"),
+      moneyInput("CNY", "999999999.99").root,
+      moneyInput("JPY", "").root,
+      field(t("currency"), compact).root,
+      field(
+        local(
+          "Long Currency Name · United States Dollar",
+          "长币种名称 · 美利坚合众国美元",
+        ),
+        ro,
+      ).root,
+      dateInput({ today: "2027-01-01", value: "2024-02-29", triggerOnly: true })
+        .root,
+    ),
+    section(
+      local("Fields and States", "字段与状态"),
+      bad.root,
+      searchInput().root,
+      numberInput(t("year"), "integer", 1000, 9999).root,
+      numberInput(t("month"), "decimal", 0, 12, 0.5).root,
+      toggle(t("confirm")),
+      toggle(t("dark"), false, true),
+      radios(t("theme"), labels("dark", "light"), "dark", () => {}, false),
+      state("empty"),
+      state("loading"),
+      state("error", t("error"), show),
+    ),
+    palette,
+  );
+}
+show();
