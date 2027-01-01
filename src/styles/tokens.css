@@ -57,7 +57,6 @@
   --leading: 1.5;
   --focus-width: 2px;
   --focus-offset: calc(-1 * var(--focus-width));
-  --outline: var(--focus-width) solid var(--control-focus, var(--focus));
   --duration: 120ms;
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);

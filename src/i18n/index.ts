@@ -53,6 +53,7 @@ const copy = {
   categories: ["Categories", "分类"],
   restored: ["Backup Imported", "已导入备份"],
   backup: ["Local Backup", "本地备份"],
+  version: ["Version", "版本"],
   confirmMerge: [
     "Merge the new records and skip identical ones?",
     "合并新增记录并跳过相同记录？",

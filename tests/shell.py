@@ -16,6 +16,15 @@ def exercise(p,origin,APP):
         return a.borderTopLeftRadius==='7px' && a.borderTopRightRadius==='0px'
           && b.borderRadius==='0px' && c.borderTopLeftRadius==='0px' && c.borderTopRightRadius==='7px'
     }""")
+    assert d.locator('.segments').nth(1).evaluate("""e=>{
+        const labels=[...e.querySelectorAll('label')]
+        const divider=getComputedStyle(labels[2],'::before')
+        return getComputedStyle(labels[0],'::before').content==='none'
+          && divider.width==='1px' && divider.backgroundColor===getComputedStyle(e).borderTopColor
+    }""")
+    assert d.evaluate("""e=>[...e.querySelectorAll('legend,label,button,.control-label')].every(c=>getComputedStyle(c).userSelect==='none')""")
+    assert d.get_by_text('Version',exact=True).count()==1
+    assert d.locator('.version-row').evaluate("e=>e.previousElementSibling.textContent==='Version'")
     p.locator('#settings').get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
     assert p.evaluate("navigator.serviceWorker.controller.scriptURL") ==APP+'sw.js'
     assert d.locator('.dialog-body').evaluate("e=>getComputedStyle(e).padding==='14px'")
@@ -26,6 +35,8 @@ def exercise(p,origin,APP):
     p.get_by_text('Check Updates',exact=True).click()
     d.get_by_text('Offline Ready',exact=True).wait_for(timeout=12000)
     p.locator('#settings').get_by_text('简体中文').click()
+    assert d.get_by_text('版本',exact=True).count()==1
+    assert d.locator('.version-row').evaluate("e=>e.previousElementSibling.textContent==='版本'")
     assert d.locator('.version-row').evaluate("e=>Math.max(...[...e.children].map(c=>c.getBoundingClientRect().top))-Math.min(...[...e.children].map(c=>c.getBoundingClientRect().top))<18")
     assert d.get_by_text('本地备份',exact=True).evaluate("e=>e.getBoundingClientRect().top>=e.parentElement.getBoundingClientRect().top && e.parentElement.getBoundingClientRect().height===34")
     p.locator('#settings').get_by_text('深色').click()

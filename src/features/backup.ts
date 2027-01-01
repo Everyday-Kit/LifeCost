@@ -115,7 +115,7 @@ export function backups(current: () => Port, signal: AbortSignal) {
     el(
       "div",
       "split inline-actions",
-      el("strong", "", t("backup")),
+      el("strong", "control-label", t("backup")),
       el("div", "row inline-actions", download, upload, file),
     ),
     error,

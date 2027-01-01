@@ -32,7 +32,9 @@ body {
   [tabindex]:not([tabindex="-1"])):focus-visible,
 :where(input:not([type="radio"], [type="checkbox"], [type="file"]),
   select, textarea):focus {
-  outline: var(--outline);
+  /* Resolve the color on this element, not at :root where validation and
+     filled-control overrides do not exist. */
+  outline: var(--focus-width) solid var(--control-focus, var(--focus));
   outline-offset: var(--focus-offset);
   border-color: var(--control-focus, var(--focus));
 }
@@ -199,8 +201,25 @@ fieldset {
   border: none;
   padding: 0;
 }
+/* Action chrome is not copyable data. Do not disable selection on the
+   document or on editable input/textarea values. */
+button,
+label,
 legend,
-label {
+select,
+option,
+.control-label,
+nav a,
+[role="button"],
+[role="tab"],
+[role="option"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+legend,
+label,
+.control-label {
+  font-size: var(--body);
   font-weight: var(--strong);
 }
 legend {
@@ -297,6 +316,16 @@ button.square {
   min-width: 0;
   position: relative;
 }
+.segments label + label::before {
+  /* Overlay the join instead of adding width or unequal flex sizing. */
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
 .segments input {
   position: absolute;
   opacity: 0;
@@ -328,7 +357,7 @@ button.square {
 .segments input:focus-visible + span {
   position: relative;
   z-index: 2;
-  outline: var(--outline);
+  outline: var(--focus-width) solid var(--control-focus, var(--focus));
   outline-offset: var(--focus-offset);
 }
 .money-row,

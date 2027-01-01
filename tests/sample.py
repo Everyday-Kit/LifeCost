@@ -17,6 +17,7 @@ def fill(p):
     assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),select,.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
     name=p.get_by_test_id('name')
     name.fill('Apartment')
+    assert name.evaluate("e=>getComputedStyle(e).userSelect!=='none'")
     assert name.evaluate("""e=>{
         const s=getComputedStyle(e)
         return s.outlineStyle==='solid' && s.outlineWidth==='2px'

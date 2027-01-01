@@ -149,7 +149,12 @@ function settings() {
       error,
       ...(snapshot && !failed ? [backups(current, d.signal)] : []),
       storage,
-      el("div", "split version-row", el("small", "", __VERSION__), status, action),
+      el(
+        "section",
+        "field",
+        el("strong", "control-label", t("version")),
+        el("div", "split version-row", el("small", "", __VERSION__), status, action),
+      ),
     );
     d.right.replaceChildren(button(t("close"), d.done, "primary"));
   }
