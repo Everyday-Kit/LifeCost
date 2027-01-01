@@ -27,11 +27,19 @@ body {
 :focus {
   outline: none;
 }
-:where(button, input, textarea, a[href], summary,
+:where(
+  button,
+  input,
+  textarea,
+  a[href],
+  summary,
   [contenteditable]:not([contenteditable="false"]),
-  [tabindex]:not([tabindex="-1"])):focus-visible,
-:where(input:not([type="radio"], [type="checkbox"], [type="file"]),
-  textarea):focus {
+  [tabindex]:not([tabindex="-1"])
+):focus-visible,
+:where(
+  input:not([type="radio"], [type="checkbox"], [type="file"]),
+  textarea
+):focus {
   /* Resolve the color on this element, not at :root where validation and
      filled-control overrides do not exist. */
   outline: var(--focus-width) solid var(--control-focus, var(--focus));
@@ -94,7 +102,7 @@ small,
   white-space: nowrap;
 }
 .version-row > button {
-  padding-inline:var(--s1);
+  padding-inline: var(--s1);
   margin-left: auto;
 }
 .version-row > .badge {
@@ -522,70 +530,103 @@ dialog > footer button {
   }
 }
 
-.pure-select,.combo,.option-list{
- background:var(--input);
- color:var(--text);
- border:1px solid var(--border);
- border-radius:var(--radius);
- font:inherit;
- line-height:var(--tight);
+.pure-select,
+.combo,
+.option-list {
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  line-height: var(--tight);
 }
-.pure-select,.combo{
- display:flex;
- align-items:center;
- width:100%;
- height:var(--normal);
- gap:var(--s1);
- padding-inline:var(--s2);
+.pure-select,
+.combo {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--normal);
+  gap: var(--s1);
+  padding-inline: var(--s2);
 }
 .pure-select span {
- text-align:left;
- text-overflow:ellipsis;
- overflow:hidden;
- white-space:nowrap;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
-.combo{padding-right:0}
-.combo input,.combo button.square{
- background:transparent;
- border:0;
- outline:none;
- padding:0;
- height:100%;
- min-height:0;
+.combo:has(button) {
+  padding-right: 0;
 }
-.combo input{flex:1}
-.combo:has(input:disabled){background:var(--disabled)}
-.pure-select[aria-invalid="true"],.combo:has([aria-invalid="true"]){
- --control-focus:var(--danger);
- border-color:var(--danger);
+.combo:has(input:disabled) button {
+  color: var(--muted);
+  cursor: default;
 }
-.pure-select:focus,.combo:focus-within{
- outline:var(--focus-width) solid var(--control-focus,var(--focus));
- outline-offset:var(--focus-offset);
- border-color:var(--control-focus,var(--focus));
+.combo input,
+.combo button.square {
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
 }
-.option-list{
- position:fixed;
- inset:auto;
- margin:0;
- padding:0;
- overflow:auto;
- overscroll-behavior:contain;
- overflow-anchor:none;
- box-shadow:var(--lift);
- z-index:calc(var(--nav-layer) + 1);
+.combo input {
+  flex: 1;
 }
-.choices{position:relative}
-.choice,.choices .control-label{
- display:flex;
- gap:var(--s1);
- align-items:center;
- min-height:var(--normal);
- width:100%;
- padding:var(--s1);
+.combo:has(input:disabled) {
+  background: var(--disabled);
 }
-.choice[role]{cursor:pointer}
-.choice[aria-disabled=true]{cursor:default;color:var(--muted)}
-.choice[aria-selected=true]{color:var(--primary);font-weight:var(--strong)}
-.choice.active,.choice[aria-disabled=false]:hover{background:var(--soft)}
-.choice.active{outline:1px solid var(--focus);outline-offset:-1px}
+.pure-select[aria-invalid="true"],
+.combo:has([aria-invalid="true"]) {
+  --control-focus: var(--danger);
+  border-color: var(--danger);
+}
+.pure-select:focus,
+.combo:focus-within {
+  outline: var(--focus-width) solid var(--control-focus, var(--focus));
+  outline-offset: var(--focus-offset);
+  border-color: var(--control-focus, var(--focus));
+}
+.option-list {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  box-shadow: var(--lift);
+  z-index: calc(var(--nav-layer) + 1);
+}
+.choices {
+  position: relative;
+}
+.choice,
+.choices .control-label {
+  display: flex;
+  gap: var(--s1);
+  align-items: center;
+  min-height: var(--normal);
+  width: 100%;
+  padding: var(--s1);
+}
+.choice[role] {
+  cursor: pointer;
+}
+.choice[aria-disabled="true"] {
+  cursor: default;
+  color: var(--muted);
+}
+.choice[aria-selected="true"] {
+  color: var(--primary);
+  font-weight: var(--strong);
+}
+.choice.active,
+.choice[aria-disabled="false"]:hover {
+  background: var(--soft);
+}
+.choice.active {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}

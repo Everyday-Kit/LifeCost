@@ -9,6 +9,7 @@ export function popup(
   anchor: HTMLElement,
   owner: HTMLElement,
   closed: () => void,
+  onLayout: () => void,
 ) {
   dismiss?.();
   const dialog = anchor.closest("dialog"),
@@ -79,6 +80,7 @@ export function popup(
       !layered && dialog ? dialog.getBoundingClientRect() : undefined;
     const above = a.top - Math.max(top, bounds?.top ?? top) - gap,
       below = Math.min(bottom, bounds?.bottom ?? bottom) - a.bottom - gap;
+    if (Math.max(above, below) <= 0) return close();
     const cap = (bottom - top) * 0.6;
     panel.style.width = a.width + "px";
     const up = below < Math.min(panel.scrollHeight + 2, cap) && above > below;
@@ -88,9 +90,10 @@ export function popup(
       (up ? a.top - gap - panel.offsetHeight : a.bottom + gap) -
       (bounds?.top ?? 0) +
       "px";
+    onLayout();
   }
   function queue() {
-    if (!frame) frame = requestAnimationFrame(place);
+    if (!signal.aborted && !frame) frame = requestAnimationFrame(place);
   }
   const observer = new MutationObserver(() => {
     if (!valid()) close();

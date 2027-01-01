@@ -38,7 +38,7 @@ function listbox(
   choose: (o: Option) => void,
   closed: () => void,
 ) {
-  const { panel, place, close } = popup(anchor, owner, closed);
+  const { panel, place, close } = popup(anchor, owner, closed, windowRows);
   const virtual = range(items),
     count = virtual ? items.end - items.start + 1 : items.length;
   const rowHeight = parseFloat(
@@ -90,7 +90,14 @@ function listbox(
       const i = Number(node.getAttribute("aria-posinset")) - 1;
       if (!keep.delete(i)) node.remove();
     }
-    for (const i of keep) rows.append(row(i));
+    // Insert in numeric order for assistive traversal, retaining live
+    // nodes under the pointer while the window scrolls in either direction.
+    for (const i of keep) {
+      const next = [...rows.children].find(
+        (n) => Number(n.getAttribute("aria-posinset")) > i + 1,
+      );
+      rows.insertBefore(row(i), next ?? null);
+    }
   }
   if (!virtual) {
     let group: string | undefined,
@@ -111,6 +118,7 @@ function listbox(
   }
   if (!count) rows.append(el("small", "choice", t("noOptions")));
   place();
+  if (!panel.isConnected) return;
   panel.onscroll = windowRows;
   function activate(i: number, center = false) {
     if (!available(i)) return;
@@ -323,10 +331,11 @@ export function comboBox(config: ComboOptions) {
     arrow.tabIndex = -1;
     arrow.onmousedown = (e) => e.preventDefault();
     arrow.onkeydown = (e) => {
-      if (e.key === "Escape" && list) {
-        e.preventDefault();
-        list.close();
-      }
+      if (!list) return;
+      if (e.key === "Escape") list.close();
+      else if (!list.key(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
     };
     root.append(arrow);
   }

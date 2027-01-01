@@ -16,3 +16,8 @@ S2 local bc56c67. Calendar navigation uses pure month and lazy numeric range, di
 
 ## S4
 S3 local df85727. Settings use the shared radio group with explicit repeated selection, validated week-start storage and rollback. Single-row release status measures actual copy. Both engines passed all nine states at six widths in two locales, week preference including invalid storage, same-default selection, language change, offline reopen, grid navigation and denied writes. Corrected the failure-injection fixture to install the throwing stub without calling it. Next S5 review and final gates.
+
+## S5 in progress
+S4 local 9548302. Initial local gate on 008 passed including all 30 browser suite runs. Final review identified that upward scrolling could leave virtual rows out of DOM order and a growing viewport could expose missing rows. Preserve sorted row identity and refresh the window on placement. Added disabled-anchor and duplicate-label checks. Re-run full gates on 009 before publication. Confirm latest main, verify the public inventory, worker and offline data in a clean profile. Finish report and cleanup only after evidence.
+
+Final local 009 gate passed. Both time zones 13/13, smoke 2/2, full 30/30. Release inventory 7 assets, 19276 JS and 3723 CSS gzip. Reviewed 320px screenshots and recorded performance in docs/select-acceptance.md. Latest origin main still f8692c6. Publish the verified tree and check workflow, live hashes and offline behavior before removing the completed section and log.

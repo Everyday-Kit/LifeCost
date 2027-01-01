@@ -19,3 +19,9 @@ Run after building. Smoke uses Chromium shell and sample. Full runs independent 
 Settings regression covers one-row backup and release controls at normal mobile widths, selected-segment border color, storage counts and data size, equal dialog padding, explicit check/download states and no-zoom viewport policy. Physical browser accessibility overrides remain outside automated verification.
 
 Focus regression checks the 2px inset control outline, invalid-color precedence, restoration after correction, stable geometry, contrasting filled controls and visually neutral navigation/modal focus anchors. Verify touch focus on physical iOS separately.
+
+## Selection and settings
+
+Run npm run full after the build. To repeat individual checks use bash scripts/browser.sh followed by choices, calendar_ui or settings_ui. The development gallery includes grouped icons, disabled and invalid choices, overflow labels, free and restricted text, duplicate names, nested inputs and a 9,000-year range. Exercise pointer and touch, an in-progress composition followed by completion, keyboard navigation and focus, visible selection, scrolling and resized viewports. Use option IDs for assertions and real clicks for selection. Assert both standard and WebKit-prefixed selection behavior where supported.
+
+Verify numeric bounds and constrained years, leap days and cancellation against the parent draft. Check all nine update states at all six widths in both languages, including label weight, button height, alignment and overflow. Exercise week preference fallback, pinning, language changes, denied storage, offline reload and Home/End across the new year. Automated composition and viewport changes approximate only part of physical keyboard behavior. See [acceptance](select-acceptance.md) for evidence and limits.

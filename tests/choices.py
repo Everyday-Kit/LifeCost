@@ -31,13 +31,21 @@ def choices(p):
         assert group.locator('button:disabled').count()==1
         invalid=group.locator('[aria-invalid=true]')
         invalid.click()
-        assert invalid.evaluate("e=>getComputedStyle(e).outlineColor===getComputedStyle(e).borderTopColor && getComputedStyle(e).outlineColor!==getComputedStyle(e).getPropertyValue('--focus')")
+        assert invalid.evaluate("""e=>{
+            const s=getComputedStyle(e),probe=document.createElement('span')
+            probe.style.color='var(--danger)'
+            e.append(probe)
+            const danger=getComputedStyle(probe).color
+            probe.remove()
+            return s.outlineColor===danger && s.borderTopColor===danger
+        }""")
         assert panel.inner_text()
         p.keyboard.press('Tab')
         year=group.locator('button.pure-select').last
         year.click()
         assert 1<panel.get_by_role('option').count()<24
         assert panel.locator('[aria-selected=true]').inner_text()=='2027'
+        assert panel.evaluate('e=>Array.from(e.children[0].children,(o)=>+o.dataset.value).every((v,i,a)=>!i||v>a[i-1])')
         for key,value in [('End','9999'),('Home','1000')]:
             p.keyboard.press(key)
             assert panel.locator('.active').inner_text()==value
@@ -73,6 +81,16 @@ def choices(p):
         strict.fill('unknown')
         p.keyboard.press('Tab')
         assert not strict.input_value()
+        field.fill('test')
+        p.keyboard.press('Escape')
+        assert field.input_value()=='home 🐟'
+        field.fill('名称' if i%2 else 'Name')
+        panel.locator('[data-value=b]').click()
+        assert result.inner_text().endswith(' · b')
+        field.click()
+        field.evaluate("e=>e.disabled=true")
+        panel.wait_for(state='detached')
+        assert field.get_attribute('aria-expanded')=='false'
         if width==320:
             p.get_by_test_id('nested').click()
             p.get_by_test_id('child').click()
