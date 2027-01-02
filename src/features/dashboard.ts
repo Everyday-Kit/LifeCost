@@ -48,7 +48,7 @@ export function dashboard(
     },
   );
   const total = (values: ReturnType<typeof monthlyTotals>, key: Key) =>
-    summary(values, fx, service, today, key, false);
+    summary(values, fx, service, today, key);
   const unknown = (n: number) =>
     el("small", "warning", n ? t("unknownSum") + " · " + n : "");
   function open(x: Expense) {

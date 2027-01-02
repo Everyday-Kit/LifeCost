@@ -8,3 +8,5 @@
 - U1 033 · Removed popup width exception. Shared code-list variant positions tick independently. Check, 25 tests, verify and both gallery matrices pass with measured text centers, selected and unselected.
 
 - U2 034 · Native square action with localized target glyph and full accessible name. Check, 25 tests, verify, six-width keyboard shell on both engines passed.
+
+- U3 035 · Clean valuation panels, totals and previews. Kept severity, exclusions and original amounts. Check, 25 tests, build, verify and two-engine FX suites passed after expanding the Settings date disclosure in the test.

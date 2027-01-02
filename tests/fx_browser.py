@@ -62,9 +62,20 @@ def fx_ui(p):
         val=p.get_by_test_id('valuation')
         assert 'Rate Unavailable' in val.inner_text()
         assert requests()==[]
-        val.get_by_text('Refresh Rates').click()
+        business()
+        p.locator('#settings').get_by_text('Refresh Rates').click()
+        p.locator('#settings summary').filter(has_text='USD').click()
+        p.locator('#settings').get_by_text('2026-12-20',exact=False).first.wait_for()
+        p.keyboard.press('Escape')
         val.get_by_text('≈ CNY 7.00').wait_for()
-        assert 'Very old rates' in val.inner_text() and '2026-12-20' in val.inner_text()
+        assert 'Very old rates' in val.inner_text() and '2026-12-20' not in val.inner_text()
+        def clean(node):
+            assert all(s not in node.inner_text() for s in ['Frankfurter','2026-12-20','2026-12-30','Last Fetch','Manual Rates','Refresh Rates'])
+        clean(p.locator('main'))
+        p.get_by_test_id('edit').click()
+        clean(p.locator('#expense'))
+        assert 'Very old rates' in p.locator('#expense').inner_text()
+        p.keyboard.press('Escape')
         assert requests()==[[URL,'GET',None,'no-referrer','omit']],requests
         base.focus()
         p.keyboard.press('End')
@@ -94,7 +105,8 @@ def fx_ui(p):
         manage(['USDT'])
         p.keyboard.press('Escape')
         val.get_by_text('≈ CNY 8.40').wait_for()
-        assert 'Manual Rates' in val.inner_text()
+        clean(p.locator('main'))
+        assert 'Very old rates' not in val.inner_text()
         assert records(p)['expenses']==original
         p.get_by_test_id('edit').click()
         assert p.locator('#expense .money').first.input_value()=='1.05'

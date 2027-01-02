@@ -3,9 +3,8 @@ import { round, plus, type Currency, type Fraction } from "../domain/money";
 import { utcDay } from "../data/provider";
 import type { Exchange } from "../data/fx-cache";
 import { formatMoney, t, type Key } from "../i18n";
-import { button, el } from "../ui/elements";
-import { moneyDisplay, metric, panel, infoRow } from "../ui/display";
-import { fetchInfo } from "../ui/fx-status";
+import { el } from "../ui/elements";
+import { moneyDisplay, metric, panel } from "../ui/display";
 
 export function valuation(p: Preferences, service: Exchange, today: string) {
   const day = utcDay(Date.now());
@@ -19,7 +18,6 @@ export function summary(
   service: Exchange,
   today: string,
   label: Key = "monthlyRate",
-  interactive = true,
 ) {
   const root = el("div", "stack");
   const evaluate = valuation(p, service, today);
@@ -33,8 +31,6 @@ export function summary(
     return originals;
 
   const excluded: Currency[] = [],
-    sources = new Set<string>(),
-    dates = new Set<string>(),
     stale = new Set<string>();
   let sum: Fraction | undefined,
     worst = 0;
@@ -46,9 +42,7 @@ export function summary(
     }
     sum = sum ? plus(sum, result.value) : result.value;
     if (result.kind === "identity") continue;
-    sources.add(result.kind === "manual" ? t("manual") : "Frankfurter v2");
     for (const leg of result.evidence) {
-      dates.add(leg.date);
       worst = Math.max(worst, leg.level);
       if (leg.level) stale.add(leg.code);
     }
@@ -74,17 +68,6 @@ export function summary(
         t("missingFX") + " · " + excluded.join(", ") + " → " + p.base,
       ),
     );
-  const range = [...dates].sort();
-  if (range.length)
-    box.append(
-      el(
-        "small",
-        "",
-        [...sources].join(" + ") +
-          " · " +
-          (range.length > 1 ? range[0] + " – " + range.at(-1) : range[0]),
-      ),
-    );
   if (worst)
     box.append(
       el(
@@ -93,10 +76,6 @@ export function summary(
         t(worst === 2 ? "veryOldFX" : "oldFX") + " · " + [...stale].join(", "),
       ),
     );
-  const refresh = button(t("requestFX"), () => void service.refresh());
-  refresh.disabled = !navigator.onLine || service.status === "refreshing";
-  if (interactive)
-    box.append(infoRow(el("small", "", fetchInfo(service)), refresh));
   root.append(box);
   if (p.mode === "mixed" || !sum) root.append(originals);
   else
@@ -135,15 +114,13 @@ export function valued(
           el("small", "", original.textContent!),
         );
   const age = Math.max(0, ...result.evidence.map((q) => q.level));
-  root.append(
-    el(
-      "small",
-      age === 2 ? "danger-text" : age ? "warning" : "muted",
-      (result.kind === "manual" ? t("manual") : "Frankfurter v2") +
-        " · " +
-        result.evidence.map((q) => q.date).join(" / ") +
-        (age ? " · " + t(age === 2 ? "veryOldFX" : "oldFX") : ""),
-    ),
-  );
+  if (age)
+    root.append(
+      el(
+        "small",
+        age === 2 ? "danger-text" : "warning",
+        t(age === 2 ? "veryOldFX" : "oldFX"),
+      ),
+    );
   return root;
 }

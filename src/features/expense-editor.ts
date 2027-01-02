@@ -106,15 +106,6 @@ export function ratePanel(
         ),
       );
       if (label === values.at(-1)![0]) {
-        box.append(
-          el(
-            "small",
-            "",
-            (result.kind === "manual" ? t("manual") : "Frankfurter v2") +
-              " · " +
-              result.evidence.map((q) => q.date).join(" / "),
-          ),
-        );
         const level = Math.max(0, ...result.evidence.map((e) => e.level));
         if (level)
           box.append(
