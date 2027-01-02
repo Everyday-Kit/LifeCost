@@ -5,7 +5,7 @@ main {
   padding-inline: calc(var(--s4) + var(--side));
 }
 main {
-  padding-block: var(--s5) calc(var(--bottom) + 2 * var(--toolbar));
+  padding-block-start: var(--s5);
   gap: var(--s4);
 }
 .bar {
@@ -55,5 +55,47 @@ nav a[aria-current] {
     flex-direction: column;
     font-size: var(--aux);
     padding: var(--s1) 0;
+  }
+}
+
+.page-footer {
+  margin: var(--title) auto 0;
+  max-width: var(--reading);
+  padding: var(--inset) calc(var(--s4) + var(--side))
+    calc(var(--s4) + var(--bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s1) var(--s3);
+  border-top: 1px solid var(--divider);
+  color: var(--muted);
+  font-size: 11px;
+}
+.page-footer a,
+button.version-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+button.version-link,
+button.version-link:hover:not(:disabled),
+button.version-link:disabled {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  min-height: var(--compact);
+  border: none;
+}
+.page-footer .release-status {
+  display: block;
+  flex-basis: 100%;
+  min-height: 1lh;
+}
+@media (max-width: 760px) {
+  .page-footer {
+    padding-bottom: calc(var(--bottom) + 2 * var(--toolbar));
   }
 }

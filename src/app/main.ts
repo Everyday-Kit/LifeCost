@@ -5,7 +5,7 @@ import "../styles/base.css";
 import "./shell.css";
 import { connect, type Repository, type Snapshot } from "../data/store";
 import { lang, t, setLanguage } from "../i18n";
-import { versionRow } from "../ui/version";
+import { pageFooter, versionRow } from "../ui/version";
 import { setTheme, theme, weekStart, saveWeekStart } from "./preferences";
 import { refreshClock, today } from "./clock";
 import { start, check, offline } from "../offline";
@@ -28,11 +28,13 @@ const app = document.querySelector("#app")!,
 logo.src = import.meta.env.BASE_URL + "icon.svg";
 logo.alt = "";
 logo.width = logo.height = 32;
+const footer = pageFooter();
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
 main.tabIndex = -1;
 app.append(
   el("header", "bar", el("div", "wrap split", brand, nav, gear)),
   main,
+  footer.root,
 );
 let repo: Repository | undefined,
   snapshot: Snapshot | undefined,
@@ -55,6 +57,7 @@ function current(): Port {
   };
 }
 function render() {
+  footer.update();
   const route = routes.find((r) => location.hash === "#" + r) ?? "recurring";
   gear.setAttribute("aria-label", t("settings"));
   gear.title = t("settings");
@@ -87,9 +90,6 @@ function settings() {
     error = el("div"),
     storage = el("div", "panel field");
   error.setAttribute("role", "alert");
-  window.addEventListener("lc-offline", () => version.update(offline), {
-    signal: d.signal,
-  });
   function updateStorage() {
     const data = failed ? undefined : snapshot?.data;
     storage.replaceChildren(el("strong", "", t(data ? "local" : "blocked")));

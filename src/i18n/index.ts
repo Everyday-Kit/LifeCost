@@ -2,6 +2,15 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  copyright: ["© LifeCost", "版权：LifeCost"],
+  developer: ["Developed by ", "开发者："],
+  releaseLabel: ["Version ", "版本："],
+  automatic: [
+    "Check for updates and apply automatically",
+    "检查并自动应用更新",
+  ],
+  currentVersion: ["Up to Date", "已是最新版本"],
+  disconnected: ["Offline · Retry When Online", "当前离线，请联网后重试"],
   noOptions: ["No Matches", "无匹配选项"],
   showOptions: ["Show Options", "显示选项"],
   scheduleList: ["Scheduled Expenses", "支出计划"],
@@ -87,8 +96,8 @@ const copy = {
   ],
   local: ["Stored in This Browser", "本浏览器存储"],
   dataSize: ["Data Size", "数据大小"],
-  checking: ["Checking...", "检查中..."],
-  downloading: ["Downloading...", "下载中..."],
+  checking: ["Checking", "检查中"],
+  downloading: ["Downloading", "下载中"],
   applying: ["Updating...", "更新中..."],
   checkFailedShort: ["Check Failed", "检查失败"],
   blocked: [

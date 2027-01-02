@@ -1,4 +1,4 @@
-import { editing } from "../ui/dialog";
+import { editing, modalOpen } from "../ui/dialog";
 export type State =
   | "preparing"
   | "ready"
@@ -18,7 +18,10 @@ function publish(value: State) {
   offline = value;
   window.dispatchEvent(new Event("lc-offline"));
 }
+// Ignore late replies from background checks after a user action or worker swap.
+let generation = 0;
 async function verify() {
+  const ticket = ++generation;
   const active = navigator.serviceWorker.controller;
   if (!active) return;
   const pair = new MessageChannel();
@@ -33,7 +36,12 @@ async function verify() {
   pair.port1.close();
   // The old active worker can finish verification while a new one installs.
   // Do not replace the in-flight installation state with its stale result.
-  if (refresh) return;
+  if (
+    ticket !== generation ||
+    refresh ||
+    active !== navigator.serviceWorker.controller
+  )
+    return;
   if (reg?.installing) return publish("downloading");
   publish(
     reg?.waiting || (result && result !== __VERSION__)
@@ -61,21 +69,29 @@ function awaitInstall(worker: ServiceWorker) {
     inspect();
   });
 }
-export async function start() {
+let starting: Promise<void> | undefined;
+export function start() {
+  if (reg) return Promise.resolve();
+  return (starting ??= register().finally(() => {
+    starting = undefined;
+  }));
+}
+function changed() {
+  if (refresh) {
+    clearTimeout(activationTimer);
+    refresh = false;
+    if (!editing()) {
+      location.reload();
+      return;
+    }
+  }
+  void verify().catch(() => publish("unavailable"));
+}
+async function register() {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator))
     return publish("unavailable");
   try {
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refresh) {
-        clearTimeout(activationTimer);
-        refresh = false;
-        if (!editing()) {
-          location.reload();
-          return;
-        }
-      }
-      void verify();
-    });
+    navigator.serviceWorker.addEventListener("controllerchange", changed);
     reg = await navigator.serviceWorker.register(
       import.meta.env.BASE_URL + "sw.js",
       { scope: import.meta.env.BASE_URL, updateViaCache: "none" },
@@ -98,43 +114,54 @@ export async function start() {
     publish("unavailable");
   }
 }
-export async function check() {
-  if (editing() || checking || refresh || offline === "downloading") return;
-  if (offline === "update") {
-    if (reg?.waiting) {
-      refresh = true;
-      publish("applying");
-      activationTimer = setTimeout(() => {
-        refresh = false;
-        publish("checkFailed");
-      }, 30000);
-      reg.waiting.postMessage("activate");
-    } else {
-      publish("applying");
-      location.reload();
-    }
+export function busy(state: State) {
+  return ["checking", "downloading", "applying"].includes(state);
+}
+function apply() {
+  if (editing()) return;
+  publish("applying");
+  if (!reg?.waiting) {
+    // A sibling may already have activated this release.
+    location.reload();
     return;
   }
+  refresh = true;
+  activationTimer = setTimeout(() => {
+    refresh = false;
+    publish("checkFailed");
+  }, 30000);
+  try {
+    reg.waiting.postMessage("activate");
+  } catch {
+    clearTimeout(activationTimer);
+    refresh = false;
+    publish("checkFailed");
+  }
+}
+export async function check(autoApply = false) {
+  if (editing() || checking || refresh || busy(offline)) return;
+  if (offline === "update") return apply();
   checking = true;
+  generation++;
   publish("checking");
   try {
-    if (!reg) {
-      await start();
-      return;
-    }
-    await reg.update();
+    if (!navigator.onLine) return publish("checkFailed");
+    if (!reg) await start();
+    if (!reg) return;
+    if (!reg.installing && !reg.waiting) await reg.update();
     const worker = reg.installing;
     if (worker) {
       publish("downloading");
       await awaitInstall(worker);
     }
     if (reg.waiting) publish("update");
-    else {
+    else if (navigator.serviceWorker.controller) {
       await verify();
       if (offline === "ready") publish("latest");
-      else if (!navigator.serviceWorker.controller && !reg.installing)
-        publish("preparing");
-    }
+    } else publish("preparing");
+    // A footer check can finish after an editor opens. Leave a verified
+    // release pending in that case. Settings always requires a second click.
+    if (autoApply && !modalOpen() && (offline as State) === "update") apply();
   } catch {
     publish("checkFailed");
   } finally {

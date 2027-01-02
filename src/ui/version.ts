@@ -1,5 +1,5 @@
 import { t, type Key } from "../i18n";
-import type { State } from "../offline";
+import { busy, offline, check, type State } from "../offline";
 import { button, el } from "./elements";
 
 const short: Record<State, Key> = {
@@ -13,10 +13,10 @@ const short: Record<State, Key> = {
   update: "updateShort",
   checkFailed: "failedShort",
 };
-export function versionRow(check: () => void, signal: AbortSignal) {
+export function versionRow(onCheck: () => void, signal: AbortSignal) {
   const label = el("strong", "control-label"),
     status = el("span", "badge"),
-    action = button("", check),
+    action = button("", onCheck),
     root = el(
       "section",
       "row version-row",
@@ -51,9 +51,52 @@ export function versionRow(check: () => void, signal: AbortSignal) {
   signal.addEventListener("abort", () => size.disconnect());
   function update(next: State) {
     state = next;
-    action.disabled = ["checking", "downloading", "applying"].includes(next);
+    action.disabled = busy(next);
     action.setAttribute("aria-busy", String(action.disabled));
     fit();
   }
+  window.addEventListener("lc-offline", () => update(offline), { signal });
+  update(offline);
+  return { root, update };
+}
+
+// One page-lifetime view. Keep its action mounted across route, data and
+// language changes so a status transition never moves keyboard focus.
+export function pageFooter() {
+  const author = el("a", "", "ChrisLee0");
+  author.href = "https://github.com/ChrisLee0";
+  const action = button(__VERSION__, () => void check(true), "version-link"),
+    status = el("span", "release-status"),
+    credit = el("span"),
+    by = el("span"),
+    version = el("span"),
+    root = el("footer", "page-footer", credit, by, version, status);
+  status.setAttribute("role", "status");
+  function update() {
+    credit.textContent = t("copyright");
+    by.replaceChildren(t("developer"), author);
+    if (!version.firstChild)
+      version.append(document.createTextNode(""), action);
+    version.firstChild!.textContent = t("releaseLabel");
+    action.title = t("automatic");
+    action.setAttribute(
+      "aria-label",
+      t("releaseLabel") + __VERSION__ + " · " + action.title,
+    );
+    action.disabled = busy(offline);
+    action.setAttribute("aria-busy", String(action.disabled));
+    status.dataset.state = offline;
+    status.textContent =
+      offline === "latest"
+        ? t("currentVersion")
+        : offline === "ready" || offline === "preparing"
+          ? ""
+          : offline === "checkFailed" && !navigator.onLine
+            ? t("disconnected")
+            : t(offline);
+  }
+  window.addEventListener("lc-offline", update);
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
   return { root, update };
 }
