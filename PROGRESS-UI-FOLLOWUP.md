@@ -18,3 +18,5 @@
 - U6 038 · Styles, listeners and icon registry reviewed. Zero new dependencies or budget changes. CSS audit found no raw design literals, unused roles or repeated selector-property pairs. Both TZ runs 27/27, Chromium smoke, real 031→038 offline upgrade on both engines, build and verify passed. Run full, verify live bytes and close with docs.
 
 - U7 local acceptance · Clean install, audit, both time zones, strict check, build, verify and smoke passed. Full 30 suites plus the additional production shell matrix passed on Chromium 158 and WebKit 26.5. Added the matrix to full. Checked 2500 records and the previous release separately. Release 038 JS 46271 CSS 4889 gzip, inventory 160475 raw / 75947 gzip. Publish this tree without force, inspect verify and deploy jobs, compare all eight live files and check offline navigation. Keep U7 open until these succeed.
+
+- U7 Run 53267955057 verify and Pages succeeded. All eight files match. Live 031→038 offline transition, both engines offline routes and edits, Chromium one-shot FX passed. Keep physical OS checks in P0.9. See UI-FOLLOWUP-REPORT.md.

@@ -161,7 +161,9 @@ Suggested modules (adapt to justified framework):
 
 Development and Pages release 270102-031 are recorded in [P0 acceptance](P0-REPORT.md). Keep the [design system](docs/design-system.md), [calculation rules](docs/domain-rules.md), [data schema](docs/data-schema.md), [FX contract](docs/fx.md) and [product map](docs/product-structure.md) current. The [original acceptance checklist](https://github.com/Everyday-Kit/LifeCost/blob/4895b0183dc9ac519e5bb4d754d9b35a47cb652f/TODO.md) is preserved in history.
 
-- [ ] P0.9 Physical device acceptance remains open because this run had desktop Chromium and WebKit only. On iPhone Safari and Android, check installation, first offline relaunch, storage visibility, edit, backup, version upgrade, keyboard, focus and assistive input on every route. Include actual iOS home-screen storage behavior and record any hardware-specific issues. See [foundation hardware notes](FOUNDATION-TODO.md).
+[UI follow-up 270102-038](UI-FOLLOWUP-REPORT.md) covers the transparent brand, toolbar, footer FX action and category upgrades.
+
+- [ ] P0.9 Physical device acceptance remains open because this run had desktop Chromium and WebKit only. On iPhone Safari and Android, check installation, first offline relaunch, storage visibility, edit, backup, version upgrade, keyboard, focus and assistive input on every route. Check the OS-rendered installed icon against light and dark backgrounds. Include actual iOS home-screen storage behavior and record any hardware-specific issues. See [foundation hardware notes](FOUNDATION-TODO.md).
 
 ### P1 — Analysis, lifecycle and calendar
 - [ ] P1.1 Actual payment ledger, effective-dated price/interval revisions, confirm/skip/correct, bounded 12-month projection; distinct actual, forecast, annualized costs.
