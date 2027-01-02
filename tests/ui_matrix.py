@@ -100,4 +100,30 @@ def brand(p):
       }
       return true;
     }""")
-if __name__=='__main__':run([brand,matrix])
+def shell_matrix(p):
+    from server import server
+    from sample import wait_ready
+    with server() as origin:
+        p.goto(origin.url)
+        wait_ready(p)
+        origin.down=True
+        toggle=p.get_by_test_id('language-toggle')
+        base=p.get_by_test_id('base')
+        for theme in ['light','dark']:
+            p.emulate_media(color_scheme=theme)
+            p.wait_for_selector('html[data-theme='+theme+']')
+            for width in WIDTHS:
+                p.set_viewport_size(dict(width=width,height=736))
+                initial=base.bounding_box()
+                for glyph in ['中','EN']:
+                    assert toggle.inner_text()==glyph
+                    assert base.bounding_box()==initial
+                    assert p.locator('header img').bounding_box()['y']==initial['y']+4
+                    assert toggle.bounding_box()['y']==initial['y']
+                    assert 'Frankfurter v2' in p.locator('.footer-rates').inner_text()
+                    assert 'Frankfurter' not in p.locator('main').inner_text()
+                    code_geometry(p,base)
+                    fit(p)
+                    toggle.click()
+
+if __name__=='__main__':run([brand,matrix,shell_matrix])
