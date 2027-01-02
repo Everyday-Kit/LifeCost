@@ -1,3 +1,4 @@
+import { historicalCache } from "./history.ts";
 import { active, isActive } from "../domain/catalog.ts";
 import { ratio, type Quotes } from "../domain/fx.ts";
 import { valid } from "../domain/dates.ts";
@@ -108,6 +109,8 @@ export type FetchState =
   | "cacheError"
   | "disconnected";
 export function exchange(changed: () => void) {
+  const history = historicalCache(changed);
+  void history.load();
   let current = blank(),
     status: FetchState = "idle",
     running: AbortController | undefined,
@@ -210,6 +213,7 @@ export function exchange(changed: () => void) {
     else schedule();
   });
   return {
+    history,
     load,
     refresh,
     get cache() {
@@ -224,7 +228,10 @@ export function exchange(changed: () => void) {
     enable(value: boolean) {
       if (value === auto) return;
       auto = value;
-      if (!value) running?.abort();
+      if (!value) {
+        running?.abort();
+        history.cancel();
+      }
       schedule();
     },
   };

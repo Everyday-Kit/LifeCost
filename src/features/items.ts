@@ -1,3 +1,5 @@
+import { evidenceFields, evidenceLine, historicalLine } from "./evidence";
+import { movements } from "../domain/entries";
 import { entries } from "./entries";
 import { grouped, inside } from "../domain/entries";
 import type { Item } from "../domain/model";
@@ -129,6 +131,7 @@ export function itemEditor(
     sold ? el("small", "", t("entryHelp")) : recovery.root,
     el("small", "", t("disposalHelp")),
   );
+  const evidence = evidenceFields(port, x.evidence);
   const preview = list();
   const { d, form, error, finish } = editorForm(
     port,
@@ -176,6 +179,17 @@ export function itemEditor(
         if (report) error.textContent = t("entryHelp");
         return null;
       }
+      const proof = evidence.read(
+        {
+          currency: item.currency,
+          minor: item.purchaseMinor,
+          date: item.acquired,
+        },
+        report,
+      );
+      if (!proof) return null;
+      if (Object.keys(proof).length) item.evidence = proof;
+      else delete item.evidence;
       ownership(item, port.today());
       return item;
     } catch {
@@ -193,6 +207,7 @@ export function itemEditor(
     price.root,
     acquired.root,
     start.root,
+    evidence.root,
     status.root,
     disposal,
     preview,
@@ -226,7 +241,17 @@ export function itemDetail(
   );
   for (const key of ["acquired", "firstUse", "end"] as const)
     if (x[key]) d.body.append(infoRow(t(key), formatDate(x[key]!)));
-  entries(port, x, d);
+  if (!ahead(x, port.today()))
+    d.body.append(
+      evidenceLine(movements(x)[0], port, service),
+      historicalLine(
+        movements(x),
+        port,
+        service,
+        ownership(x, port.today()).days,
+      ),
+    );
+  entries(port, x, d, service);
   if (x.notes) d.body.append(el("p", "", x.notes));
   actions(port, d, x, (b) => itemEditor(port, service, b, x, d.done));
 }

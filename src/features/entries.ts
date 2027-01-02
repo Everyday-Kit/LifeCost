@@ -1,3 +1,5 @@
+import { evidenceFields, evidenceLine } from "./evidence";
+import type { Exchange } from "../data/fx-cache";
 import type { Port } from "../data/port";
 import { kinds, type Item, type CostEntry } from "../domain/model";
 import { changeEntry } from "../domain/entries";
@@ -9,7 +11,7 @@ import { dateInput } from "../ui/date";
 import { moneyInput } from "../ui/money";
 import { paged } from "./paged";
 import { editorForm, choice, raw, saveRecord, type Modal } from "./records";
-export function entries(port: Port, x: Item, d: Modal) {
+export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
   const rows = x.entries ?? [],
     today = port.today(),
     problem = notice("alert");
@@ -36,6 +38,7 @@ export function entries(port: Port, x: Item, d: Modal) {
       0n,
       port.data.fx.enabled,
     );
+    const evidence = evidenceFields(port, old);
     const name = textInput(old?.name ?? ""),
       notes = textArea(old?.notes ?? "");
     name.maxLength = 120;
@@ -55,9 +58,12 @@ export function entries(port: Port, x: Item, d: Modal) {
           minor: v.minor.toString(),
           date: when.value()!,
         };
+        const proof = evidence.read(actual);
+        if (!proof) return null;
         try {
           return changeEntry(x, id, {
             ...actual,
+            ...proof,
             kind: kind.value(),
             created: old?.created ?? stamp,
             updated: stamp,
@@ -77,6 +83,7 @@ export function entries(port: Port, x: Item, d: Modal) {
       el("small", "", t("entryHelp")),
       when.root,
       amount.root,
+      evidence.root,
       field(t("name"), name).root,
       field(t("notes"), notes).root,
     );
@@ -93,12 +100,12 @@ export function entries(port: Port, x: Item, d: Modal) {
       [...rows].sort((a, b) => b.date.localeCompare(a.date)),
       (e) => {
         const edit = button(t("correctCash"), () => open(edit, e));
-        const remove = button(t("remove"), () =>
+        const remove = button(t("deleteEntry"), () =>
           confirmDialog(
-            t("remove"),
+            t("deleteEntry"),
             t("deleteWarning"),
             () => saveRecord(port, d, problem, changeEntry(x, e.id)),
-            t("remove"),
+            t("deleteEntry"),
             remove,
           ),
         );
@@ -107,6 +114,7 @@ export function entries(port: Port, x: Item, d: Modal) {
           infoRow(t(e.kind), formatDate(e.date)),
           infoRow(e.name, formatMoney(BigInt(e.minor), e.currency)),
           e.notes,
+          evidenceLine(e, port, service),
           infoRow(edit, remove),
         );
       },

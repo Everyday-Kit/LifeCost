@@ -28,7 +28,12 @@ function decimalToken(token: string) {
     .replace(/^0+(?=\d)/, "");
   return integer + (point < all.length ? "." + all.slice(point) : "");
 }
-export function parseQuotes(text: string, now: number, previous: Quotes = {}) {
+export function parseQuotes(
+  text: string,
+  now: number,
+  previous: Quotes = {},
+  day = utcDay(now),
+) {
   if (text.length > maxBytes) throw Error("size");
   const rows = JSON.parse(
     text.replace(
@@ -49,7 +54,8 @@ export function parseQuotes(text: string, now: number, previous: Quotes = {}) {
       !/^[A-Z0-9]{2,12}$/.test(quote) ||
       seen.has(quote) ||
       !valid(date) ||
-      date > utcDay(now)
+      date > utcDay(now) ||
+      date > day
     )
       throw Error("quote");
     seen.add(quote);
@@ -64,8 +70,10 @@ export function parseQuotes(text: string, now: number, previous: Quotes = {}) {
   return { quotes, received: accepted.size };
 }
 
-export async function requestRates(signal: AbortSignal) {
-  const response = await fetch(endpoint, {
+export async function requestRates(signal: AbortSignal, day?: string) {
+  if (day !== undefined && (!valid(day) || day > utcDay(Date.now())))
+    throw Error("date");
+  const response = await fetch(day ? endpoint + "&date=" + day : endpoint, {
     method: "GET",
     signal,
     credentials: "omit",

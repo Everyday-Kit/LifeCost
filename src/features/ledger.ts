@@ -1,3 +1,4 @@
+import { evidenceFields, evidenceLine, historicalLine } from "./evidence";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import type { Expense, Price, Payment } from "../domain/model";
@@ -77,7 +78,8 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
     );
     const notes = textArea(old?.notes ?? "");
     notes.maxLength = 4000;
-    const fields = list(date.root, amount.root);
+    const evidence = evidenceFields(port, a);
+    const fields = list(date.root, amount.root, evidence.root);
     const { form, finish } = editorForm(
       port,
       "payment",
@@ -102,10 +104,12 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
           minor: v.minor.toString(),
           currency: v.currency,
         };
+        const proof = evidence.read(actual);
+        if (!proof) return null;
         return resolveBill(
           x,
           o.index,
-          { state: "paid", actual, ...decision },
+          { state: "paid", actual: { ...actual, ...proof }, ...decision },
           port.today(),
           new Date().toISOString(),
           !!old,
@@ -282,6 +286,7 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
               p.state === "paid"
                 ? formatMoney(BigInt(p.actual.minor), p.actual.currency)
                 : "",
+              p.state === "paid" ? evidenceLine(p.actual, port, service) : "",
               p.notes,
               infoRow(edit, remove),
             );
@@ -301,6 +306,11 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
             ([c, n]) => formatMoney(n, c),
           )
         : [t("noCash")]),
+      historicalLine(
+        paid.map((a) => ({ ...a, sign: 1 })),
+        port,
+        service,
+      ),
       projection(x, today),
     ),
     el(

@@ -197,3 +197,43 @@ test("disposal is idempotent and post-sale refunds do not extend ownership", () 
     assert.deepEqual(changeEntry(x, "a"), d.items[0]);
   }
 });
+import { historical, valuationTotal } from "../src/domain/historical.ts";
+import { parseQuotes } from "../src/data/provider.ts";
+test("dated directed history never consults latest rates or implies parity", () => {
+  const p = empty().fx,
+    m = { source: "USDT", base: "CNY", date: today, rate: "6.9" };
+  p.manual = [m];
+  const a = { currency: "USDT", minor: "1000000", date: today };
+  assert.equal(historical(a, p, {}, today), null);
+  const v = historical({ ...a, manual: m }, p, {}, today).value;
+  assert.equal(v.n, 690n * v.d);
+  assert.equal(
+    historical({ ...a, manual: { ...m, date: "2026-12-31" } }, p, {}, today),
+    null,
+  );
+  const b = {
+    ...a,
+    settlement: { currency: "CNY", date: today, minor: "677" },
+  };
+  assert.equal(historical(b, p, {}, today).value.n, 677n);
+  assert.equal(historical(b, { ...p, base: "EUR" }, {}, today), null);
+  assert.equal(
+    valuationTotal(
+      [
+        { ...a, sign: 1 },
+        { ...b, sign: 1 },
+      ],
+      p,
+      () => ({}),
+      today,
+    ).total,
+    null,
+  );
+  const batch =
+    '[{"quote":"CNY","base":"USD","date":"2026-12-31","rate":6.012345678901234567}]';
+  assert.throws(() => parseQuotes(batch, Date.parse(stamp), {}, "2026-12-30"));
+  assert.equal(
+    parseQuotes(batch, Date.parse(stamp), {}, today).quotes.CNY.rate,
+    "6.012345678901234567",
+  );
+});

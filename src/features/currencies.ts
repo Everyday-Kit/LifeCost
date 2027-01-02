@@ -213,7 +213,70 @@ export function preferences(
     status = notice("status"),
     observations = el("div", "field");
   const refresh = button(t("requestFX"), () => void service.refresh());
+  const day = dateInput({
+    today: current().today,
+    value: null,
+    max: current().today(),
+    label: t("observation"),
+  });
+  const result = notice("status"),
+    saved = el("div", "field");
+  const get = button(t("fetchDay"), () => {
+    if (!day.check(true)) return;
+    const requested = day.value()!,
+      batches = service.history.batches;
+    const oldest = batches.length >= 30 ? batches.at(-1)?.day : "";
+    confirmDialog(
+      t("fetchDay"),
+      requested +
+        " · " +
+        t("historyPrivacy") +
+        (oldest ? " · " + t("evict") + " " + oldest : ""),
+      async () => {
+        get.disabled = true;
+        result.textContent = t("refreshing");
+        try {
+          result.textContent = t(
+            await service.history.request(requested, signal),
+          );
+        } catch {
+          result.textContent = t("fxFailed");
+        } finally {
+          get.disabled = false;
+          update();
+        }
+      },
+      t("confirm"),
+      get,
+    );
+  });
+  const history = panel(
+    "stack",
+    el("h3", "", t("historyFX")),
+    el("small", "", t("historyPrivacy")),
+    day.root,
+    infoRow(get, button(t("cancel"), service.history.cancel)),
+    result,
+    saved,
+  );
   function update() {
+    saved.replaceChildren(
+      ...service.history.batches.map((b) =>
+        el(
+          "details",
+          "",
+          el("summary", "control-label", b.day + " · " + b.provider),
+          el("small", "", new Date(b.fetchedAt).toISOString()),
+          ...current().data.fx.enabled.map((c) => {
+            const q = b.quotes[c];
+            return infoRow(
+              c,
+              c === "USD" ? "1" : q ? q.date + " · " + q.rate : t("noRate"),
+            );
+          }),
+        ),
+      ),
+    );
     status.textContent = fetchInfo(service);
     refresh.disabled = !navigator.onLine || service.status === "refreshing";
     const { enabled } = current().data.fx;
@@ -306,6 +369,7 @@ export function preferences(
         details,
       ),
       manual,
+      history,
       categoryManager(current),
     );
     update();

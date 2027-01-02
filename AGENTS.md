@@ -53,3 +53,6 @@ before changing the integration. Other endpoints require explicit approval.
 ## Expense purpose and nature
 
 Use the shared expenseTypes, recommendType and legacyType boundary. Categories describe purpose and can be customized. Type controls field priority and independent grouping. Never infer it on edit, restore or background changes. Only suggest by stable ID in a new draft until a user changes Type. Keep all calendar, money, linked deposit and correction controls alive when rearranging fields. Use the same eligible commitments and precise aggregation for each partition. A bill is a plan and implies no payment or constant price.
+
+### Approved P1 historical exception
+Only an explicit Preferences action may additionally request https://api.frankfurter.dev/v2/rates?base=USD&date=YYYY-MM-DD for one manually chosen civil day. Disclose timing sensitivity, IP and Origin before requesting. Never prefill from records or send pairs, ranges, financial fields or identifiers. Same strict transport, limits and cancellation as latest. No automatic backfill. No provider-specific feed redistribution. Use a separate local history cache. Never replace missing historical rates with current rates.

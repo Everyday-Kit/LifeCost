@@ -6,3 +6,5 @@ P1.0 — Both browser engines passed calendar_ui including Jan 2 cutoff and both
 P1.1 — One occurrence generator for revision boundaries, forecast, unpaid and skipped decisions. Explicit edits and revision checks prevent duplicates. Resolution saves a plan snapshot and restores eligible manual reminders on undo. Confirmed cascade only. TypeScript and 35 tests incl. early zero ETH, skip, Jan 31, offset conflicts and version round trip. Next P1.2.
 
 P1.2 — 36 tests pass, including deterministic v5 recovery conversion, post-disposal ETH refund, frozen days, zero and negative net. Group per code before any reference conversion. Next P1.4.
+
+P1.4 — Historical API and license audit in docs/fx. Separate immutable daily cache, opt-in GET, dated manual and settlement evidence for all three movement sources. 37 unit checks, typecheck and build passed. Product checks running. Next P1.3.

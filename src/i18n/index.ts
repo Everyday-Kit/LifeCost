@@ -3,6 +3,26 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+deleteEntry:["Delete Entry","删除明细"],
+  evict: ["Replaces oldest cached day", "将移除最早缓存的日期"],
+  historyPrivacy: [
+    "Frankfurter receives the selected date, IP and site origin. Dates can reveal timing. One USD batch per minute, last 30 requested days only. Backups include your manual rates and settlements, not these public quotes.",
+    "Frankfurter 可见所选日期、IP 和网站来源，日期可能透露活动时间。每分钟限一次美元批量请求，仅保留最近 30 个请求日。备份包含手动汇率和结算凭证，不含公共报价。",
+  ],
+  historyFX: ["Settlement or Historical Reference", "实际结算或历史参考"],
+  fetchDay: ["Fetch Selected Day", "获取所选日期汇率"],
+  settled: ["Actual Settlement", "实际结算金额"],
+  settledOn: ["Settlement Date", "结算日期"],
+  dayRate: ["Transaction Date Rate", "交易日汇率"],
+  dayHelp: [
+    "Positive rate per original unit for this date only. Clear it when changing date or currency.",
+    "仅本交易日有效，填写每单位原币对应的正汇率。修改日期或币种时请清空。",
+  ],
+  settleError: [
+    "Enter amount and date together. Zero must match zero. Same currency requires equal amounts.",
+    "请同时填写结算金额及日期。零金额必须对应零，同币种金额须一致。",
+  ],
+  evidence: ["Settlement and Historical Rate", "结算与历史汇率"],
   entryKind: ["Entry Type", "明细类型"],
   maintenance: ["Maintenance", "维修"],
   accessory: ["Accessory", "配件"],
