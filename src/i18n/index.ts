@@ -3,6 +3,45 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  historyLock: [
+    "Resolve conflicting corrections or history first. Use a future change for new terms.",
+    "请先处理冲突的修正或历史记录。调价或变更周期请使用未来变更。",
+  ],
+  projection: ["Next 12 Months · Scheduled", "未来 12 个月计划付款"],
+  paidOn: ["Actual Payment Date", "实际付款日期"],
+  cash: ["Amount Paid", "实付金额"],
+  recordCash: ["Record Payment or Skip", "确认付款或跳过"],
+  correctCash: ["Correct Record", "修正记录"],
+  paid: ["Paid", "已付款"],
+  skipped: ["Skipped", "已跳过"],
+  startsOn: ["First Due Date", "首次应付日期"],
+  revise: ["Change Future Terms", "变更本期及以后"],
+  resetFuture: [
+    "Resets the offset from this occurrence. Earlier bills stay unchanged.",
+    "从本期起重置偏移，之前账单保持不变。",
+  ],
+  fromDay: ["From", "开始日期"],
+  toDay: ["Through", "结束日期"],
+  rangeHelp: [
+    "Choose up to 3,661 days. Only scheduled occurrences can be recorded. History uses actual dates or the skipped due date.",
+    "最多选择 3,661 天，仅能补录计划内账单。历史按实际付款日或跳过的应付日筛选。",
+  ],
+  unconfirmed: ["Unconfirmed", "待确认"],
+  undo: ["Undo Record", "撤销记录"],
+  undoHelp: [
+    "Remove the decision and return this bill to the schedule?",
+    "撤销付款或跳过记录，将本期恢复为未确认？",
+  ],
+  planDate: ["Scheduled", "计划应付"],
+  paidTotal: ["All Recorded Payments", "累计实际付款"],
+  noCash: ["No payments recorded.", "暂无实际付款。"],
+  versions: ["Price and Cycle History", "价格与周期历史"],
+  ledger: ["Scheduled Bills", "计划账单"],
+  history: ["Payment History", "付款历史"],
+  cascade: [
+    "Delete this record and all associated history permanently? Archive to keep the history.",
+    "永久删除此记录及全部相关历史？如需保留历史，请选择归档。",
+  ],
   typeBreakdown: ["Monthly Cost by Type", "各类型折合月成本"],
   groupBy: ["Group By", "分组方式"],
 

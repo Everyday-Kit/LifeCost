@@ -101,3 +101,56 @@ test("history rejects unknowns, repeated ordinals, wrong parent, future and conf
   ])
     assert.throws(() => save({ ...p, ...v }));
 });
+import {
+  revise,
+  resolveBill,
+  undo,
+  correct,
+  forecast,
+  yearEnd,
+  nextDue,
+  terms,
+} from "../src/domain/schedule.ts";
+test("early zero payment, undo and skip are keyed by ordinal, revisions reset offset", () => {
+  const x = {
+    ...expense,
+    anchor: "2027-01-31",
+    unit: "month",
+    outstandingIndex: 0,
+    renewal: "manual",
+  };
+  const decision = {
+    state: "paid",
+    actual: { date: today, minor: "0", currency: "ETH" },
+    notes: "",
+  };
+  const y = resolveBill(x, 0, decision, today, stamp);
+  assert.equal(y.outstandingIndex, undefined);
+  assert.deepEqual(undo(y, 0), x);
+  assert.throws(() => resolveBill(y, 0, decision, today, stamp));
+  assert.throws(() => correct(y, 0, { scope: "offset", days: 1 }));
+  assert.equal(nextDue(y, today).due, "2027-02-28");
+  const z = resolveBill(y, 1, { state: "skipped", notes: "" }, today, stamp);
+  const c = {
+    ...planned,
+    index: 2,
+    anchor: "2027-03-31",
+    rule: "anchor",
+    unit: "month",
+    count: 3,
+    amountMinor: "900",
+  };
+  const r = revise(z, c, today);
+  assert.deepEqual(
+    forecast(r, today, yearEnd(today)).map((x) => x.due),
+    ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"],
+  );
+  assert.equal(terms(r, 1).amountMinor, "12345");
+  assert.equal(terms(r, 2).amountMinor, "900");
+  assert.deepEqual(
+    decode(encode({ ...empty(), expenses: [r] }, today), today).expenses[0],
+    r,
+  );
+  assert.throws(() => revise(z, { ...c, index: 1 }, today));
+  assert.equal(yearEnd("2024-02-29"), "2025-02-27");
+});

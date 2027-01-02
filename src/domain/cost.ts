@@ -1,3 +1,4 @@
+import { effective } from "./schedule.ts";
 import { plus } from "./money.ts";
 import type { Expense, Item } from "./model.ts";
 import { civil, inclusive } from "./dates.ts";
@@ -29,7 +30,8 @@ export function prepaid(x: Expense) {
 }
 export function monthlyTotals(records: Expense[], today: string) {
   const result = new Map<Currency, Fraction>();
-  for (const x of records) {
+  for (const row of records) {
+    const x = effective(row, today);
     const m = rates(x)?.monthly;
     if (
       !m ||

@@ -1,5 +1,12 @@
 import { civil, diff, move, parts, type Civil } from "./dates.ts";
-import type { Expense, Revision, Rule } from "./model.ts";
+import type {
+  Price,
+  Change,
+  Payment,
+  Expense,
+  Revision,
+  Rule,
+} from "./model.ts";
 export type Occurrence = {
   index: number;
   id: string;
@@ -20,7 +27,17 @@ function base(x: Expense): Revision {
   };
 }
 export function active(x: Expense, i: number) {
-  return x.revisions.findLast((r) => r.index <= i) ?? base(x);
+  const change = x.changes?.findLast((c) => c.index <= i),
+    rev = x.revisions.findLast((r) => r.index <= i);
+  if (change && (!rev || change.index > rev.index))
+    return {
+      anchor: change.anchor,
+      index: change.index,
+      origin: change.index,
+      rule: change.rule,
+      offset: 0,
+    };
+  return rev ?? base(x);
 }
 export function occurrence(x: Expense, i: number): Occurrence | null {
   if (
@@ -30,13 +47,14 @@ export function occurrence(x: Expense, i: number): Occurrence | null {
     (x.unit === "once" && i > 0)
   )
     return null;
-  const r = active(x, i),
+  const { unit, count } = terms(x, i),
+    r = active(x, i),
     id = key(x, i);
   try {
     const nominal =
-      x.unit === "once"
+      unit === "once"
         ? r.anchor
-        : move(r.anchor, (i - r.origin) * x.count, x.unit, r.rule === "last");
+        : move(r.anchor, (i - r.origin) * count, unit, r.rule === "last");
     const due =
       x.overrides.find((o) => o.id === id)?.date ?? move(nominal, r.offset);
     return { index: i, id, nominal, due };
@@ -55,7 +73,32 @@ export function validateSchedule(x: Expense) {
   const indexes = new Set([0]),
     seen = new Set<string>();
   let prior = -1;
-  for (const r of [base(x), ...x.revisions]) {
+  if (x.revisions.some((r, i) => i > 0 && r.index <= x.revisions[i - 1].index))
+    conflict("revision order");
+  if (x.changes?.[0]?.index === 0)
+    validateSchedule({
+      ...x,
+      changes: undefined,
+      revisions: [],
+      overrides: [],
+      billingEnd: null,
+    });
+  const boundaries = [
+    ...x.revisions,
+    ...(x.changes ?? [])
+      .filter((c) => c.index > 0)
+      .map((c) => ({
+        index: c.index,
+        origin: c.index,
+        anchor: c.anchor,
+        rule: c.rule,
+        offset: 0,
+      })),
+  ].sort((a, b) => a.index - b.index);
+  for (const r of [active(x, 0), ...boundaries]) {
+    const { unit, count } = terms(x, r.index);
+    if (r.origin < (x.changes?.findLast((c) => c.index <= r.index)?.index ?? 0))
+      conflict("origin");
     civil(r.anchor);
     if (
       !Number.isInteger(r.origin) ||
@@ -69,12 +112,12 @@ export function validateSchedule(x: Expense) {
       conflict("revision");
     if (
       r.rule === "quarter" &&
-      (x.unit !== "month" || x.count !== 3 || parts(r.anchor)[1] % 3 !== 1)
+      (unit !== "month" || count !== 3 || parts(r.anchor)[1] % 3 !== 1)
     )
       conflict("quarter");
     if (
       r.rule === "last" &&
-      (!["month", "year"].includes(x.unit) ||
+      (!["month", "year"].includes(unit) ||
         move(r.anchor, 0, "month", true) !== r.anchor)
     )
       conflict("last");
@@ -100,7 +143,7 @@ export function validateSchedule(x: Expense) {
       conflict("order");
   }
 }
-export function nextDue(x: Expense, today: Civil) {
+export function firstBill(x: Expense, today: Civil) {
   civil(today);
   // Most schedules begin near today. Bracket locally before binary search,
   // avoiding repeated out-of-range calendar operations for short histories.
@@ -125,9 +168,10 @@ export function forecast(x: Expense, from: Civil, to: Civil) {
   if (diff(from, to) < 0 || diff(from, to) > 3660) conflict("horizon");
   const list: Occurrence[] = [];
   if (x.archived) return list;
-  let o = nextDue(x, from);
+  const resolved = new Set(x.payments?.map((p) => p.index));
+  let o = firstBill(x, from);
   while (within(x, o) && o.due <= to) {
-    list.push(o);
+    if (!resolved.has(o.index)) list.push(o);
     o = occurrence(x, o.index + 1);
   }
   return list;
@@ -152,7 +196,10 @@ export function correct(
     current = occurrence(x, index);
   if (
     !within(x, current) ||
-    locked.some((i) => (change.scope === "single" ? i === index : i >= index))
+    x.changes?.some((c) => c.index >= index && change.scope !== "single") ||
+    [...locked, ...(x.payments ?? []).map((p) => p.index)].some((i) =>
+      change.scope === "single" ? i === index : i >= index,
+    )
   )
     throw RangeError("history");
   const r = active(x, index);
@@ -237,10 +284,109 @@ export function previousBill(x: Expense, today: Civil) {
     if (within(x, o) && o.due < today) lo = i + 1;
     else hi = i;
   }
+  const done = new Set(x.payments?.map((p) => p.index));
+  while (lo && done.has(lo - 1)) lo--;
   return occurrence(x, lo - 1);
 }
 export function expiry(x: Expense) {
   return [x.serviceEnd, x.contractEnd, x.billingEnd]
     .filter((d): d is string => d !== null)
     .sort()[0];
+}
+export function terms(x: Expense, index: number): Price {
+  const { currency, amountMinor, unit, count } =
+    x.changes?.findLast((v) => v.index <= index) ?? x;
+  return { currency, amountMinor, unit, count };
+}
+export function effective(x: Expense, day: Civil) {
+  const c = x.changes?.findLast((v) => v.anchor <= day);
+  return c ? { ...x, ...terms(x, c.index) } : x;
+}
+export function nextDue(x: Expense, today: Civil) {
+  let o = firstBill(x, today);
+  if (!x.payments) return o;
+  const done = new Set(x.payments.map((p) => p.index));
+  while (within(x, o) && done.has(o.index)) o = occurrence(x, o.index + 1);
+  return within(x, o) ? o : null;
+}
+export function yearEnd(day: Civil) {
+  try {
+    return move(move(day, 12, "month"), -1);
+  } catch {
+    return "9999-12-31";
+  }
+}
+// A change starts a new nominal sequence. Never silently inherit an offset or supersede a later exception.
+export function revise(x: Expense, c: Change, today: Civil) {
+  const o = occurrence(x, c.index);
+  if (
+    !within(x, o) ||
+    o.due < today ||
+    c.anchor < today ||
+    c.unit === "once" ||
+    x.unit === "once" ||
+    !Number.isInteger(c.count) ||
+    c.count < 1 ||
+    c.count > 10000 ||
+    c.amountMinor === null ||
+    x.payments?.some((p) => p.index >= c.index) ||
+    x.changes?.some((r) => r.index >= c.index) ||
+    x.revisions.some((r) => r.index >= c.index) ||
+    x.overrides.some((r) => Number(r.id.split(":")[1]) >= c.index)
+  )
+    throw RangeError("history");
+  const result = { ...x, changes: [...(x.changes ?? []), c] };
+  validateSchedule(result);
+  const marker = outstanding(result);
+  if (x.outstandingIndex !== undefined && !within(result, marker))
+    throw RangeError("marker");
+  return result;
+}
+export function resolveBill(
+  x: Expense,
+  index: number,
+  decision: (
+    | { state: "paid"; actual: Extract<Payment, { state: "paid" }>["actual"] }
+    | { state: "skipped" }
+  ) & { notes: string },
+  today: string,
+  stamp: string,
+  edit = false,
+) {
+  const o = occurrence(x, index),
+    prior = x.payments?.find((p) => p.index === index);
+  if (
+    !within(x, o) ||
+    edit !== !!prior ||
+    (decision.state === "paid" && civil(decision.actual.date) > today)
+  )
+    throw RangeError("payment");
+  const p: Payment = {
+    ...decision,
+    id: o.id,
+    index,
+    due: o.due,
+    planned: prior?.planned ?? terms(x, index),
+    tracked: prior?.tracked ?? x.outstandingIndex === index,
+    created: prior?.created ?? stamp,
+    updated: stamp,
+  };
+  const next = {
+    ...x,
+    payments: [...(x.payments ?? []).filter((v) => v.index !== index), p],
+  };
+  if (index === x.outstandingIndex) delete next.outstandingIndex;
+  return next;
+}
+export function undo(x: Expense, index: number) {
+  const p = x.payments?.find((v) => v.index === index);
+  if (!p) return x;
+  const result = {
+    ...x,
+    payments: x.payments!.filter((v) => v !== p),
+  } as Expense;
+  if (!result.payments?.length) delete result.payments;
+  if (p.tracked && x.renewal === "manual" && x.outstandingIndex === undefined)
+    result.outstandingIndex = index;
+  return result;
 }

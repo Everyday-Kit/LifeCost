@@ -67,11 +67,12 @@ export function ratePanel(
   fx: Preferences,
   service: Exchange,
   today: string,
+  schedule = x,
 ) {
   const box = panel(),
     r = rates(x),
     daily = prepaid(x);
-  const next = payable(x, today);
+  const next = payable(schedule, today);
   box.append(
     infoRow(
       el("strong", "", t(next && next.due < today ? "overdue" : "nextDue")),
@@ -361,6 +362,13 @@ export function editor(
       (changed || record.renewal !== "manual")
     )
       return fail("outstandingHelp");
+    if (
+      (x.changes || x.payments) &&
+      (changed ||
+        record.amountMinor !== x.amountMinor ||
+        record.currency !== x.currency)
+    )
+      return fail("historyLock");
     if (!warning.hidden) {
       if (!reset.querySelector("input")!.checked) return fail("resetRules");
       record.revisions = [];

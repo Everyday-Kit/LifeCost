@@ -118,7 +118,11 @@ export function actions(
     () =>
       confirmDialog(
         t("remove"),
-        t("deleteWarning"),
+        t(
+          ("unit" in x ? x.payments || x.changes : x.entries || x.evidence)
+            ? "cascade"
+            : "deleteWarning",
+        ),
         () => saveRecord(port, d, error, x, true),
         t("remove"),
         remove,

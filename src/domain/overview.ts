@@ -1,11 +1,12 @@
 import { diff, last, move } from "./dates.ts";
 import { plus, type Fraction, type Currency } from "./money.ts";
 import { ahead, monthlyTotals, ownership } from "./cost.ts";
-import { forecast, outstanding } from "./schedule.ts";
+import { forecast, outstanding, terms } from "./schedule.ts";
 import type { Data, Expense } from "./model.ts";
 type Totals = Map<Currency, Fraction>;
 export type Entry = {
   record: Expense;
+  index?: number;
   date: string;
   kind: "payments" | "serviceEnd" | "contractEnd" | "billingEnd" | "overdue";
 };
@@ -44,7 +45,12 @@ export function overview(data: Data, today: string, days: 7 | 30) {
     if (record.archived) continue;
     const marker = outstanding(record);
     if (marker && marker.due < today)
-      overdue.push({ record, date: marker.due, kind: "overdue" });
+      overdue.push({
+        record,
+        index: marker.index,
+        date: marker.due,
+        kind: "overdue",
+      });
     // The horizon includes today. Expirations are separate events even when
     // they share a date with a charge and never contribute another amount.
     for (const kind of ["contractEnd", "serviceEnd", "billingEnd"] as const) {
@@ -53,14 +59,12 @@ export function overview(data: Data, today: string, days: 7 | 30) {
         expires.push({ record, date, kind });
     }
     const events = forecast(record, today, end);
-    for (const o of events)
-      bills.push({ record, date: o.due, kind: "payments" });
-    if (record.amountMinor === null) unknown += events.length;
-    else if (events.length)
-      add(scheduled, record.currency, {
-        n: BigInt(record.amountMinor) * BigInt(events.length),
-        d: 1n,
-      });
+    for (const o of events) {
+      bills.push({ record, date: o.due, kind: "payments", index: o.index });
+      const p = terms(record, o.index);
+      if (p.amountMinor === null) unknown++;
+      else add(scheduled, p.currency, { n: BigInt(p.amountMinor), d: 1n });
+    }
   }
   for (const events of [bills, expires, overdue])
     events.sort((a, b) => a.date.localeCompare(b.date));

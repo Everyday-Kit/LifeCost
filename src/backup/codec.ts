@@ -7,7 +7,7 @@ import {
   type Evidence,
   type Cash,
 } from "../domain/model.ts";
-import { occurrence } from "../domain/schedule.ts";
+import { terms, occurrence } from "../domain/schedule.ts";
 import { isExpenseType, legacyType } from "../domain/expense-types.ts";
 import { extendLegacy } from "./categories.ts";
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
@@ -278,6 +278,13 @@ function history(data: Data, today: string) {
       ensure(o && o.due === p.due && (!x.billingEnd || o.due <= x.billingEnd));
       shape(p.planned, "currency amountMinor unit count");
       price(p.planned);
+      const expected = terms(x, p.index);
+      ensure(
+        expected.currency === p.planned.currency &&
+          expected.amountMinor === p.planned.amountMinor &&
+          expected.unit === p.planned.unit &&
+          expected.count === p.planned.count,
+      );
       if (p.state === "paid") {
         shape(
           p.actual,

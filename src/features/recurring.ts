@@ -1,3 +1,5 @@
+import { effective, terms } from "../domain/schedule";
+import { ledger } from "./ledger";
 import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
@@ -42,12 +44,13 @@ export function expenseDetail(
     previous = previousBill(x, today),
     next = nextDue(x, today),
     track = outstanding(x);
+  const current = effective(x, today);
   const amount = () =>
-    x.amountMinor === null
+    effective(x, today).amountMinor === null
       ? t("unknown")
       : valued(
-          x.currency,
-          { n: BigInt(x.amountMinor), d: 1n },
+          current.currency,
+          { n: BigInt(current.amountMinor!), d: 1n },
           preferences(),
           service,
           today,
@@ -55,8 +58,8 @@ export function expenseDetail(
   const totals = list();
   function update() {
     totals.replaceChildren(
-      infoRow(amount(), t(x.type) + " · " + period(x)),
-      ratePanel(x, preferences(), service, today),
+      infoRow(amount(), t(x.type) + " · " + period(current)),
+      ratePanel(current, preferences(), service, today, x),
     );
   }
   update();
@@ -131,6 +134,7 @@ export function expenseDetail(
     }
     d.body.append(details);
   }
+  ledger(port, service, d, x);
   const error = actions(port, d, x, (b) =>
     editor(port, service, preferences, b, x, d.done),
   );
@@ -178,7 +182,7 @@ export function recurring(
   const unknown = records.filter(
     (x) =>
       !x.archived &&
-      x.amountMinor === null &&
+      effective(x, today).amountMinor === null &&
       x.unit !== "once" &&
       (!x.serviceEnd || x.serviceEnd >= today) &&
       (!x.billingEnd || x.billingEnd >= today),
@@ -193,18 +197,20 @@ export function recurring(
       display.append(el("small", "warning", t("unknownSum") + " · " + unknown));
     if (open && display.querySelector("details"))
       display.querySelector("details")!.open = true;
-    for (const [x, node] of amounts)
+    for (const [x, node] of amounts) {
+      const p = terms(x, lookup.get(x)?.bill?.index ?? -1);
       node.replaceChildren(
-        x.amountMinor === null
+        p.amountMinor === null
           ? t("unknown")
           : valued(
-              x.currency,
-              { n: BigInt(x.amountMinor), d: 1n },
+              p.currency,
+              { n: BigInt(p.amountMinor), d: 1n },
               fx,
               service,
               today,
             ),
       );
+    }
   }
   function show(rows: Expense[]) {
     amounts.clear();
@@ -224,7 +230,16 @@ export function recurring(
       const row = card(
         "article",
         infoRow(el("h3", "grow", x.name), badge(kind), edit),
-        infoRow(amount, el("small", "", t(x.type) + " · " + period(x))),
+        infoRow(
+          amount,
+          el(
+            "small",
+            "",
+            t(x.type) +
+              " · " +
+              period({ ...x, ...terms(x, bill?.index ?? -1) }),
+          ),
+        ),
       );
       if (bill) {
         const due = button(

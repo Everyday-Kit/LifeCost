@@ -1,3 +1,4 @@
+import { terms, effective } from "../domain/schedule";
 import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
@@ -13,20 +14,7 @@ import { category } from "./categories";
 import { card, infoRow, list } from "../ui/display";
 import { el, button, labels, radios } from "../ui/elements";
 
-// Keep the event count complete while bounding DOM cost for daily schedules.
-function paged<T>(rows: T[], render: (row: T) => HTMLElement) {
-  const root = list();
-  let offset = 0;
-  const more = button(t("more"), append);
-  function append() {
-    more.remove();
-    for (const row of rows.slice(offset, offset + 20)) root.append(render(row));
-    offset += 20;
-    if (offset < rows.length) root.append(more);
-  }
-  append();
-  return root;
-}
+import { paged } from "./paged";
 export function dashboard(
   port: Port,
   service: Exchange,
@@ -79,7 +67,7 @@ export function dashboard(
       "section",
       el("h2", "", t(key) + " · " + rows.length),
       rows.length
-        ? paged(rows, ({ record: x, date, kind }) => {
+        ? paged(rows, ({ record: x, date, kind, index }) => {
             const line = list(
               infoRow(el("strong", "", x.name), open(x)),
               infoRow(
@@ -87,14 +75,14 @@ export function dashboard(
                 date === today ? t("today") : countdown(diff(today, date)),
               ),
             );
-            const amount = x.amountMinor;
+            const { currency, amountMinor: amount } = terms(x, index ?? 0);
             if (kind === "payments" || kind === "overdue")
               line.append(
                 amount === null
                   ? t("unknown")
                   : live(() =>
                       valued(
-                        x.currency,
+                        currency,
                         { n: BigInt(amount), d: 1n },
                         fx,
                         service,
@@ -117,7 +105,9 @@ export function dashboard(
     return list(
       box,
       total(monthlyTotals(rows, today), "monthlyRate"),
-      unknown(rows.filter((x) => x.amountMinor === null).length),
+      unknown(
+        rows.filter((x) => effective(x, today).amountMinor === null).length,
+      ),
     );
   }
   function draw() {
@@ -135,7 +125,11 @@ export function dashboard(
             total(a.monthly, "monthlyRate"),
             total(a.annual, "yearlyRate"),
           ),
-          unknown(a.commitments.filter((x) => x.amountMinor === null).length),
+          unknown(
+            a.commitments.filter(
+              (x) => effective(x, today).amountMinor === null,
+            ).length,
+          ),
           el("small", "", t("estimate")),
           el("small", "", t("runHint")),
         );
