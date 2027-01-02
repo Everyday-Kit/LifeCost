@@ -23,7 +23,11 @@ const routes = ["overview", "recurring", "items", "insights"] as const;
 const app = document.querySelector("#app")!,
   main = el("main", "stack"),
   nav = el("nav"),
-  brand = el("strong", "row", icon("recurring"), "LifeCost");
+  logo = el("img"),
+  brand = el("strong", "row", logo, "LifeCost");
+logo.src = import.meta.env.BASE_URL + "icon.svg";
+logo.alt = "";
+logo.width = logo.height = 32;
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
 main.tabIndex = -1;
 app.append(

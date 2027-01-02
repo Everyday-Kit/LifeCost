@@ -2,10 +2,33 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
+import { initWasm, Resvg } from "@resvg/resvg-wasm";
 const version = readFileSync("VERSION", "utf8").trim();
 const base = "/LifeCost/",
   read = (p) => readFileSync("dist/" + p),
   write = (p, value) => writeFileSync("dist/" + p, value);
+// Installers without SVG support get build artifacts only. Re-render on
+// verification so a stale but correctly sized icon cannot enter the cache.
+const vector = read("icon.svg");
+assert.deepEqual(vector, readFileSync("public/icon.svg"));
+assert(
+  !/<(?:image|script|foreignObject)\b|href=|url\(/i.test(vector.toString()),
+);
+await initWasm(
+  readFileSync(new URL(import.meta.resolve("@resvg/resvg-wasm/index_bg.wasm"))),
+);
+const icons = [{ src: "icon.svg", sizes: "any", type: "image/svg+xml" }];
+for (const n of [192, 512]) {
+  const src = "icon-" + n + ".png";
+  const png = Buffer.from(
+    new Resvg(vector, { fitTo: { mode: "width", value: n } }).render().asPng(),
+  );
+  assert.equal(png.readUInt32BE(16), n);
+  assert.equal(png.readUInt32BE(20), n);
+  if (!process.argv.includes("--verify")) write(src, png);
+  assert.deepEqual(read(src), png);
+  icons.push({ src, sizes: n + "x" + n, type: "image/png" });
+}
 if (!process.argv.includes("--verify")) {
   write(
     "manifest.webmanifest",
@@ -18,11 +41,7 @@ if (!process.argv.includes("--verify")) {
       display: "standalone",
       theme_color: "#163c60",
       background_color: "#f5f7fa",
-      icons: [192, 512].map((n) => ({
-        src: "icon-" + n + ".png",
-        sizes: n + "x" + n,
-        type: "image/png",
-      })),
+      icons,
     }),
   );
   write(
@@ -35,7 +54,9 @@ if (!process.argv.includes("--verify")) {
           version +
           '"><link rel="manifest" href="' +
           base +
-          'manifest.webmanifest"></head>',
+          'manifest.webmanifest"><link rel="apple-touch-icon" href="' +
+          base +
+          'icon-192.png"></head>',
       ),
   );
 }
@@ -43,6 +64,7 @@ const html = read("index.html").toString(),
   manifest = JSON.parse(read("manifest.webmanifest"));
 assert.equal(manifest.version, version);
 assert.equal(manifest.scope, base);
+assert.deepEqual(manifest.icons, icons);
 assert(html.includes('name="version" content="' + version + '"'));
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
