@@ -292,7 +292,7 @@ function settings() {
         },
       ),
       error,
-      ...(snapshot && !failed ? [backups(current, session.signal)] : []),
+      ...(snapshot && !failed ? [backups(current, session.signal, d)] : []),
       storage,
       version.root,
     );

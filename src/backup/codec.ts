@@ -259,6 +259,7 @@ function canonical(x: unknown): string {
 // Merge only disjoint or identical records. Replacement requires a separate explicit review.
 export function compare(local: Data, incoming: Data) {
   const merged = structuredClone(local);
+  const differences: { id: string; local: object; incoming: object }[] = [];
   let added = 0,
     same = 0,
     conflicts = 0;
@@ -271,8 +272,14 @@ export function compare(local: Data, incoming: Data) {
     if (!original) {
       merged.fx.manual.push(next);
       added++;
-    } else if (canonical(next) !== canonical(original)) conflicts++;
-    else same++;
+    } else if (canonical(next) !== canonical(original)) {
+      conflicts++;
+      differences.push({
+        id: next.source + " → " + next.base,
+        local: original,
+        incoming: next,
+      });
+    } else same++;
   }
   const keys = ["categories", "expenses", "items"] as const;
   const existing = new Map(
@@ -285,7 +292,16 @@ export function compare(local: Data, incoming: Data) {
         (merged[k] as Category[]).push(value);
         added++;
       } else if (prev.k === k && canonical(prev.v) === canonical(value)) same++;
-      else conflicts++;
+      else {
+        conflicts++;
+        differences.push({ id: value.id, local: prev.v, incoming: value });
+      }
     }
-  return { added, same, conflicts, merged: conflicts ? null : merged };
+  return {
+    added,
+    same,
+    conflicts,
+    differences,
+    merged: conflicts ? null : merged,
+  };
 }

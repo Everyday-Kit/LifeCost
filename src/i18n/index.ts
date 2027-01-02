@@ -2,6 +2,39 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  id: ["ID", "标识"],
+
+  csv: ["Export CSV", "导出 CSV"],
+  sample: ["Add Examples", "添加示例"],
+  sampleConfirm: [
+    "Add fictional rent, subscription and item examples? Your existing records stay in place.",
+    "添加虚构的租金、订阅和物品示例？现有记录将保留。",
+  ],
+  exampleRent: ["Example · Studio", "示例 · 工作室"],
+  exampleSub: ["Example · Music", "示例 · 音乐订阅"],
+  exampleItem: ["Example · Camera", "示例 · 相机"],
+  exists: ["All examples are already present.", "示例已全部存在。"],
+  clearAll: ["Clear All Data", "清空业务数据"],
+  clearWarning: [
+    "Export JSON first. Permanently delete all records and manual rates, reset categories and currency preferences and turn off automatic refresh? Device appearance and public caches stay in place.",
+    "请先导出 JSON。永久删除所有记录和手动汇率、重置分类和货币偏好并关闭自动刷新？设备外观和公共缓存将保留。",
+  ],
+  exported: ["Last JSON Export Requested", "上次发起 JSON 导出"],
+  backupHelp: [
+    "Save a private copy off this device. Only JSON restores data. Both files contain plain text. Import CSV columns as text to preserve precision. Download requests cannot verify a saved copy.",
+    "请在其他设备安全保管备份。仅 JSON 可恢复。两种文件均为明文。请将 CSV 列按文本读取以保留精度。发起下载不代表文件已保存。",
+  ],
+  collision: [
+    "The same ID or currency pair has different values. Merge is blocked. Review local and incoming values before replacing all data.",
+    "同一标识或货币对的内容不同，无法合并。全部替换前请核对本地值和导入值。",
+  ],
+  tooLarge: [
+    "Merged data exceeds limits. Nothing has changed.",
+    "合并数据超出上限，未做修改。",
+  ],
+  localValue: ["Local", "本地"],
+  incoming: ["Incoming", "导入"],
+
   annualized: ["Annualized Recurring Cost", "周期支出年化成本"],
   fixed: ["Fixed Expenses", "固定支出"],
   payments: ["Scheduled Payments", "计划应付"],

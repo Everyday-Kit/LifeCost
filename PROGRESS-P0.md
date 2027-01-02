@@ -7,3 +7,4 @@ main 4895b0183dc9ac519e5bb4d754d9b35a47cb652f · 270102-023. Owner requested ful
 - 026 .5 recurring CRUD, filtering, editor and corrections in features. Explicit manual marker uses v3 only when present. 22 tests, smoke, gate, billing and audit in both engines passed after correcting the re-anchor fixture. Next .6 items.
 - 027 .6 shared forms/actions and items with disposal, frozen inclusive days, archive and deletion. Type/unit/build/verify, smoke and both engines offline item lifecycle passed (negative net included). Next .7.
 - 028 .7 horizon and Insights. Reuse summary and valued, never collapse unknown or expired amounts into unrelated totals. Gate, 23 tests, both offline dashboards and drill-down passed. Next .8.
+- 029 .8 CSV and backup review, examples, clear and export guidance. 24 tests and build passed. Both engines passed backup, sample, stale tabs and portability after waiting for disclosure toggle. Next .9.

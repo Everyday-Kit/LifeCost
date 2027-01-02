@@ -207,4 +207,43 @@ def overview(p):
         p.get_by_text('Other · 1').click()
         p.get_by_text("News").wait_for()
         fit(p)
-if __name__=='__main__':run([overview])
+
+def portability(p):
+    from browser import APP
+    fixed(p)
+    p.goto(APP)
+    p.get_by_test_id('add').wait_for()
+    p.get_by_test_id('settings').click()
+    d=p.locator("#settings")
+    def confirm(label):
+        d.get_by_text(label,exact=True).click()
+        p.locator("#confirmation .danger").click()
+        p.wait_for_function("document.querySelector('#settings').getAttribute('aria-busy')!=='true'")
+    confirm("Add Examples")
+    data=records(p)
+    assert len(data["expenses"])==2 and len(data["items"])==1
+    confirm("Add Examples")
+    assert records(p)==data
+    with p.expect_download() as result:d.get_by_text("Export CSV").click()
+    import csv
+    rows=list(csv.DictReader(result.value.path().read_text("utf-8-sig").splitlines()))
+    assert len(rows)==3 and rows[0]["Refundable Deposit"]=="7200.00" and rows[2]["Purchase Price"]=="7999.00"
+    with p.expect_download() as result:d.get_by_text('Export',exact=True).click()
+    raw=result.value.path().read_bytes()
+    confirm("Clear All Data")
+    assert not records(p)["expenses"] and not records(p)["items"]
+    def upload(buf):
+        d.locator('input[type=file]').set_input_files(dict(name='test.json',mimeType='application/json',buffer=buf))
+    upload(raw)
+    p.locator("#restore .primary").click()
+    p.locator("#confirmation .danger").click()
+    p.locator("#restore").wait_for(state="detached")
+    assert records(p)==data
+    upload(raw.replace(b'Example',b'Edited'))
+    assert p.locator("#restore .primary").is_disabled()
+    p.locator("#restore summary").first.click()
+    p.locator("#restore details").first.get_by_text("Edited",exact=False).wait_for()
+    assert "Edited" in p.locator("#restore details").first.inner_text()
+    p.keyboard.press("Escape")
+    assert records(p)==data
+if __name__=='__main__':run([portability])
