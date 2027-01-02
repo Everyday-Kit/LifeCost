@@ -229,13 +229,13 @@ export function filters<T extends RecordValue>(
   const search = searchInput(),
     input = search.input as HTMLInputElement;
   const any = { value: "*", label: t("all") };
-  const category = pureSelect(
-    [
-      any,
-      ...categoryOptions(data, scope, new Set(rows.map((x) => x.categoryId))),
-    ],
-    "*",
-  ).control;
+  const purposes = categoryOptions(
+    data,
+    scope,
+    new Set(rows.map((x) => x.categoryId)),
+  );
+  const names = new Map(purposes.map((o) => [o.value, o.label]));
+  const category = pureSelect([any, ...purposes], "*").control;
   const currency = pureSelect(
     [
       any,
@@ -274,7 +274,13 @@ export function filters<T extends RecordValue>(
     const selected = rows
       .filter(
         (x) =>
-          (!q || [x.name, x.notes].some((s) => s.toLowerCase().includes(q))) &&
+          (!q ||
+            [
+              x.name,
+              x.notes,
+              names.get(x.categoryId) ?? "",
+              "type" in x ? t(x.type) : "",
+            ].some((s) => s.toLowerCase().includes(q))) &&
           (category.value === "*" || category.value === x.categoryId) &&
           (currency.value === "*" || currency.value === x.currency) &&
           (!type ||

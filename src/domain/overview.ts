@@ -78,3 +78,16 @@ export function overview(data: Data, today: string, days: 7 | 30) {
     unknown,
   };
 }
+
+// Select exactly one axis. Each row contributes once within that partition.
+// Totals must still come from the original unrounded commitments.
+export function partition(rows: Expense[], key: "type" | "categoryId") {
+  const groups = new Map<string, Expense[]>();
+  for (const row of rows) {
+    const id = row[key];
+    const group = groups.get(id);
+    if (group) group.push(row);
+    else groups.set(id, [row]);
+  }
+  return groups;
+}

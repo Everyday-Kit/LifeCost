@@ -13,3 +13,5 @@ Category identifies purpose. Type controls presentation and grouping only. Audit
 - E3 041 · Move mounted fields, retain advanced terms, relabel the same renewal selector for bills. Fixed detached control label lookup found by product tests. Strict check, 29 tests, build, verify, draft identity and corrected quarterly billing passed on both engines. Repeat full product after E5.
 
 - E4 042 · v1–4 rent, mixed purpose, correction and conflict fixtures, isolated IDB abort and actual legacy bytes checked. Examples use installed purposes with Other fallback. Build, strict checks, 30 tests and two-engine storage tests passed.
+
+- E5 043 · One-pass partition by stable ID, separate Insights axes, four Overview groups and localized search. 31 tests and both offline four-type workflows passed. CSV and JSON portability passed with preview server.

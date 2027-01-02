@@ -3,6 +3,9 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  typeBreakdown: ["Monthly Cost by Type", "各类型折合月成本"],
+  groupBy: ["Group By", "分组方式"],
+
   paymentMode: ["Payment Method", "付款方式"],
   autoDebit: ["Automatic Debit", "自动扣款"],
   manualPayment: ["Manual Payment", "手动付款"],
@@ -90,7 +93,6 @@ const copy = {
   incoming: ["Incoming", "导入"],
 
   annualized: ["Annualized Recurring Cost", "周期支出年化成本"],
-  fixed: ["Fixed Expenses", "固定支出"],
   payments: ["Scheduled Payments", "计划应付"],
   expires: ["Upcoming Expirations", "即将到期"],
   forecast: ["Scheduled Total", "计划应付合计"],
@@ -108,7 +110,7 @@ const copy = {
     "Includes ending commitments through their final billable or service day. Excludes refundable deposits and one-time charges.",
     "含即将结束的周期支出，计至计费或服务截止日。可退押金与一次性费用不计入。",
   ],
-  termTotal: ["Ending Commitments", "即将结束的周期支出"],
+  termTotal: ["Of Which Ending Soon", "其中即将结束"],
 
   addItem: ["Add Item", "新增物品"],
   noItems: [

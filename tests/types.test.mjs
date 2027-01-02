@@ -119,3 +119,29 @@ test("v1–4 rent migration is lossless, idempotent and independent of category"
     }
   }
 });
+
+import { overview, partition } from "../src/domain/overview.ts";
+import { monthlyTotals } from "../src/domain/cost.ts";
+test("type and purpose are independent partitions of exact recurring cost", () => {
+  const data = empty();
+  data.expenses = expenseTypes.map((type, i) => ({
+    ...row,
+    type,
+    id: "r" + i,
+    categoryId: i % 2 ? "insurance" : "housing",
+    amountMinor: "1",
+  }));
+  data.expenses.push({ ...row, id: "archive", archived: true });
+  const a = overview(data, day, 7);
+  assert.equal(a.commitments.length, 4);
+  for (const key of ["type", "categoryId"]) {
+    const groups = partition(a.commitments, key);
+    assert.equal(groups.size, key === "type" ? 4 : 2);
+    const rows = [...groups.values()].flat();
+    assert.equal(rows.length, 4);
+    assert.equal(new Set(rows).size, 4);
+    assert.deepEqual(monthlyTotals(rows, day), a.monthly);
+  }
+  const v = a.monthly.get("CNY");
+  assert.equal(v.n * 3n, 4n * v.d);
+});

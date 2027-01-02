@@ -67,4 +67,53 @@ def field_layout(p):
         save(p)
         x=records(p)['expenses'][0]
         assert [x[k] for k in ['amountMinor','currency','depositMinor','contractStart','contractEnd','serviceEnd','count','notes','renewal']]==['1234','USD','80002','2027-01-01','2027-01-31','2027-01-29',3,'Keep this note','manual']
-if __name__=='__main__':run([recommendations,field_layout])
+
+def type_views(p):
+    fixed(p)
+    with server() as origin:
+        p.goto(origin.url)
+        wait_ready(p)
+        origin.down=True
+        p.set_viewport_size(dict(width=320,height=740))
+        d=p.locator('#expense')
+        types=dict(subscription='Subscription',contract='Contract',bill='Recurring Bill',other='Other')
+        for i,(kind,label) in enumerate(types.items(),1):
+            p.get_by_test_id('add').click()
+            choose(p,d.get_by_role('combobox',name='Category',exact=True),'housing')
+            choose(p,d.get_by_test_id('type'),kind)
+            d.get_by_test_id('name').fill('Fixture '+str(i))
+            d.locator('.money').first.fill(str(i))
+            save(p)
+            article=p.locator('article').filter(has_text='Fixture '+str(i))
+            assert label+' · Monthly' in article.inner_text()
+            article.get_by_text('Details',exact=True).click()
+            assert label+' · Monthly' in p.locator('#expense-detail').inner_text()
+            p.keyboard.press('Escape')
+            article.get_by_test_id('edit').click()
+            assert d.get_by_test_id('type').evaluate("e=>e.value")==kind
+            d.get_by_test_id('name').fill('Updated '+str(i))
+            save(p)
+        p.reload()
+        p.get_by_text('Search and Filters').click()
+        main=p.locator('main')
+        for i,kind in enumerate(types,1):
+            choose(p,main.get_by_test_id('type'),kind)
+            assert main.locator('article').count()==1 and 'Updated '+str(i) in main.locator('article').inner_text()
+        choose(p,main.get_by_test_id('type'),'all')
+        main.locator('input[type=search]').fill('recurring bill')
+        assert main.locator('article').count()==1 and 'Updated 3' in main.locator('article').inner_text()
+        main.locator('input[type=search]').fill('housing')
+        assert main.locator('article').count()==4
+        p.get_by_role('link',name='Overview').click()
+        main.get_by_text('CNY 10.00',exact=True).first.wait_for()
+        assert 'Fixed Expenses' not in main.inner_text()
+        assert main.locator('summary').all_inner_texts()==[v+' · 1' for v in types.values()]
+        p.get_by_role('link',name='Insights').click()
+        main.get_by_text('Housing · 4').wait_for()
+        assert main.locator('.metric').all_inner_texts()==['CNY 10.00']
+        main.get_by_text('Type',exact=True).click()
+        assert main.locator('.metric').all_inner_texts()==['CNY '+str(i)+'.00' for i in range(1,5)]
+        assert main.locator('summary').all_inner_texts()==[v+' · 1' for v in types.values()]
+        fit(p)
+
+if __name__=='__main__':run([recommendations,field_layout,type_views])

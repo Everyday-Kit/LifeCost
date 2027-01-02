@@ -7,6 +7,6 @@ Only P0 expense type work. Follow PROGRESS-EXPENSE-TYPE.md for restart points.
 - [x] E2 Recommend only on new unpinned drafts
 - [x] E3 Reorder shared fields without rebuilding drafts
 - [x] E4 Verify old snapshots, conflict checks, exports, examples and rollback
-- [ ] E5 Separate type and purpose in discovery and totals
+- [x] E5 Separate type and purpose in discovery and totals
 - [ ] E6 Audit and document contracts in both languages
 - [ ] E7 Run full gates, offline upgrades, Actions, Pages, live byte and browser verification

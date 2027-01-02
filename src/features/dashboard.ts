@@ -1,6 +1,7 @@
+import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
-import { overview, type Entry } from "../domain/overview";
+import { overview, partition, type Entry } from "../domain/overview";
 import { ahead, monthlyTotals, ownership } from "../domain/cost";
 import { diff } from "../domain/dates";
 import type { Expense } from "../domain/model";
@@ -38,6 +39,7 @@ export function dashboard(
     root = list(),
     body = list();
   let days: 7 | 30 = 7;
+  let byType = !insights;
   const horizon = radios(
     t("windowDays"),
     labels("seven", "thirty"),
@@ -148,24 +150,22 @@ export function dashboard(
     );
     if (data.items.some((x) => !x.archived && ahead(x, today)))
       items.append(el("small", "warning", t("outOfRange")));
-    const breakdowns = card("section", el("h2", "", t("breakdown")));
+    const groups = partition(a.commitments, byType ? "type" : "categoryId");
+    const breakdowns = insights
+      ? card("section", el("h2", "", t(byType ? "typeBreakdown" : "breakdown")))
+      : recurring;
+    const entries = byType
+      ? expenseTypes.map((id) => ({ id, label: t(id) }))
+      : data.categories.map((c) => ({ id: c.id, label: category(c) }));
+    for (const { id, label } of entries) {
+      const rows = groups.get(id);
+      if (rows) breakdowns.append(breakdown(label, rows));
+    }
     if (insights) {
-      for (const c of data.categories) {
-        const rows = a.commitments.filter((x) => x.categoryId === c.id);
-        if (rows.length) breakdowns.append(breakdown(category(c), rows));
-      }
       if (!a.commitments.length)
         breakdowns.append(el("small", "", t("nothing")));
       body.replaceChildren(breakdowns, items);
     } else {
-      for (const [label, rows] of [
-        [
-          "subscription",
-          a.commitments.filter((x) => x.type === "subscription"),
-        ],
-        ["fixed", a.commitments.filter((x) => x.type !== "subscription")],
-      ] as const)
-        if (rows.length) recurring.append(breakdown(t(label), rows));
       const ending = a.commitments.filter((x) =>
         [x.serviceEnd, x.contractEnd, x.billingEnd].some(
           (day) => day && day >= today && diff(today, day) <= x.reminderDays,
@@ -199,7 +199,19 @@ export function dashboard(
         }),
       );
   }
-  if (!insights) root.append(horizon);
+  root.append(
+    insights
+      ? radios(
+          t("groupBy"),
+          labels("category", "type"),
+          "category",
+          (value) => {
+            byType = value === "type";
+            draw();
+          },
+        )
+      : horizon,
+  );
   root.append(body);
   draw();
   window.addEventListener(
