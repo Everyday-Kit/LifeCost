@@ -3,6 +3,19 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  warrantyStart: ["Coverage Starts", "保修开始日"],
+  warrantyEnd: ["Warranty Expires", "保修到期"],
+  warrantyReminder: ["Warranty Reminder", "保修到期提醒"],
+  addWarranty: ["Add Warranty", "添加保修"],
+  editWarranty: ["Edit Warranty", "编辑保修"],
+  warrantyProvider: ["Provider", "保修服务商"],
+  elapsed: ["Coverage Elapsed", "已过保修期"],
+  expiresToday: ["Expires Today", "今日到期"],
+  anniversaryHelp: [
+    "Suggested end is one day before the anniversary of the start or purchase. Check your terms. Record any fees separately.",
+    "建议到期日为保修开始日或购入日的周年日前一天。请核对条款，费用须单独记账。",
+  ],
+
   phaseReminder: ["Pricing Reminder", "价格阶段提醒"],
 
   addTrial: ["Add Free Trial", "添加免费试用"],

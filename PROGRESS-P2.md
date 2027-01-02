@@ -6,3 +6,4 @@ Read contracts, P1 report, four routes, Gallery and persistence. Reuse existing 
 
 P2.0 gate · strict + 42 tests passed. 1/5/10y sample incl 20 daily items, 40 warranties, 20 presets and P1 histories: 496315/2319473/4601608 bytes. 73k ten-year usage rows justify a dedicated 80k ceiling under unchanged 6 MiB. Warn at 90%. Baseline Chromium/WebKit picker, denial, paint and 3653-payment mounts exercised. Next P2.1. 
 P2.1 · schema stage e8f8b85. Price-only Change, independent free dates, schedule locks, preview, Overview/calendar/ICS. Strict + 43 tests including cancellation, ordinal, corrected boundaries and clamping passed. Next warranties.
+P2.2 · parent-scoped warranties, inclusive date suggestions and distinct reminders. Strict + 44 tests passed. Next usage.

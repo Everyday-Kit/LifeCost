@@ -8,6 +8,7 @@ import { eventCalendar, dateInput } from "../ui/date";
 import { dialog } from "../ui/dialog";
 import { button, el, toggle, numberInput } from "../ui/elements";
 import { list, infoRow, notice } from "../ui/display";
+import { itemDetail } from "./items";
 import { expenseDetail } from "./recurring";
 import { paged } from "./paged";
 function exportEvents(port: Port, trigger: HTMLElement) {
@@ -35,14 +36,24 @@ function exportEvents(port: Port, trigger: HTMLElement) {
           const a = from.value()!,
             b = to.value()!;
           if (lead.control.value && !lead.check()) throw RangeError("alarm");
-          const rows = events(port.data.expenses, a, b, today, true);
+          const rows = events(
+            port.data.expenses,
+            a,
+            b,
+            today,
+            true,
+            port.data.items,
+          );
           const text = ics(
             rows,
             new Date().toISOString(),
             t,
             amount.querySelector("input")!.checked
               ? (e) => {
-                  const p = terms(e.x, e.index!);
+                  const p = terms(
+                    e.x as import("../domain/model").Expense,
+                    e.index!,
+                  );
                   return p.amountMinor === null
                     ? t("unknown")
                     : formatMoney(BigInt(p.amountMinor), p.currency);
@@ -86,7 +97,14 @@ export function calendar(port: Port, service: Exchange, trigger: HTMLElement) {
     render(day) {
       const start = day.slice(0, 7) + "-01",
         end = start === "9999-12-01" ? last : move(move(start, 1, "month"), -1);
-      const rows = events(port.data.expenses, start, end, port.today()),
+      const rows = events(
+          port.data.expenses,
+          start,
+          end,
+          port.today(),
+          false,
+          port.data.items,
+        ),
         marks = new Map<string, string>();
       const counts = new Map<string, number>();
       for (const r of rows) counts.set(r.date, (counts.get(r.date) ?? 0) + 1);
@@ -96,8 +114,12 @@ export function calendar(port: Port, service: Exchange, trigger: HTMLElement) {
         const selected = rows.filter((e) => all || e.date === day);
         return selected.length
           ? paged(selected, (e) => {
-              const open = button(e.x.name, () =>
-                expenseDetail(port, service, e.x, open),
+              const open = button(
+                e.x.name + (e.detail ? " · " + e.detail : ""),
+                () =>
+                  "unit" in e.x
+                    ? expenseDetail(port, service, e.x, open)
+                    : itemDetail(port, service, e.x, open),
               );
               return infoRow(formatDate(e.date) + " · " + t(e.kind), open);
             })

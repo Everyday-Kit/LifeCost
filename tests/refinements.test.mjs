@@ -187,3 +187,50 @@ test("trial is not ordinal zero, unknown does not create cash, boundaries retain
     /UID:r.promoEnd.1@/,
   );
 });
+import { coverage, suggestedEnd } from "../src/domain/warranty.ts";
+import { overview } from "../src/domain/overview.ts";
+const w = {
+  ...audit,
+  id: "a",
+  name: "A",
+  provider: "",
+  start: null,
+  end: "2027-01-09",
+  reminderDays: 7,
+  url: "https://example.org/",
+};
+test("overlap, inclusive coverage and independent event identities with no fees", () => {
+  const x = { ...item, warranties: [w, { ...w, id: "b", start: w.end }] },
+    data = { ...empty(), items: [x] };
+  assert.equal(coverage(w, today).percent, null);
+  assert.equal(coverage(x.warranties[1], w.end).percent, 100n);
+  assert.equal(coverage(x.warranties[1], today).state, "notStarted");
+  assert.equal(coverage(w, "2027-01-10").state, "expired");
+  assert.equal(suggestedEnd("2024-02-29", 1), "2025-02-27");
+  const list = (x) => events([], today, "2027-01-31", today, true, [x]);
+  assert.equal(list(x).length, 2);
+  assert.match(
+    ics(list(x), stamp, (k) => k),
+    /UID:thing.warrantyEnd.a@/,
+  );
+  assert.equal(overview(data, today, 30).expires.length, 4);
+  assert.equal(overview(data, today, 30).net.get("CNY").n, 50n);
+  for (const y of [
+    { ...x, archived: true },
+    { ...x, status: "sold", end: today },
+  ])
+    assert.equal(list(y).length, 0);
+  assert.deepEqual(decode(encode(data, today), today), data);
+  for (const patch of [
+    { url: "javascript:foo" },
+    { start: "2027-01-10" },
+    { url: "https://a:b@example.org/" },
+    { end: "2027-02-29" },
+  ])
+    assert.throws(() =>
+      encode(
+        { ...data, items: [{ ...x, warranties: [{ ...w, ...patch }] }] },
+        today,
+      ),
+    );
+});

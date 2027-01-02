@@ -218,6 +218,7 @@ export function itemEditor(
   update();
   finish();
 }
+import { warranties } from "./warranty";
 export function itemDetail(
   port: Port,
   service: Exchange,
@@ -252,6 +253,7 @@ export function itemDetail(
       ),
     );
   entries(port, x, d, service);
+  warranties(port, x, d);
   if (!ahead(x, port.today())) {
     const sim = button(
       t("simulate"),

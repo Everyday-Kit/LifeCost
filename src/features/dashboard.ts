@@ -8,7 +8,7 @@ import type { Exchange } from "../data/fx-cache";
 import { overview, partition, type Entry } from "../domain/overview";
 import { ahead, monthlyTotals, ownership } from "../domain/cost";
 import { diff } from "../domain/dates";
-import type { Expense } from "../domain/model";
+import type { Expense, Item } from "../domain/model";
 import { formatDate, countdown, t, type Key } from "../i18n";
 import { summary, valued } from "./valuation";
 import { expenseDetail } from "./recurring";
@@ -60,9 +60,11 @@ export function dashboard(
     live(() => summary(values, fx, service, today, key));
   const unknown = (n: number) =>
     el("small", "warning", n ? t("unknownSum") + " · " + n : "");
-  function open(x: Expense) {
+  function open(x: Expense | Item) {
     const detail = button(t("details"), () =>
-      expenseDetail(port, service, x, detail),
+      "unit" in x
+        ? expenseDetail(port, service, x, detail)
+        : itemDetail(port, service, x, detail),
     );
     return detail;
   }
@@ -71,14 +73,18 @@ export function dashboard(
       "section",
       el("h2", "", t(key) + " · " + rows.length),
       rows.length
-        ? paged(rows, ({ record: x, date, kind, index }) => {
+        ? paged(rows, ({ record: x, date, kind, index, detail }) => {
             const line = list(
-              infoRow(el("strong", "", x.name), open(x)),
+              infoRow(
+                el("strong", "", x.name + (detail ? " · " + detail : "")),
+                open(x),
+              ),
               infoRow(
                 t(kind) + " · " + formatDate(date),
                 date === today ? t("today") : countdown(diff(today, date)),
               ),
             );
+            if (!("unit" in x)) return line;
             const { currency, amountMinor: amount } = terms(x, index ?? 0);
             if (kind === "payments" || kind === "overdue")
               line.append(

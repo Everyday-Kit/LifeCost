@@ -123,7 +123,15 @@ export function actions(
       confirmDialog(
         t("remove"),
         t(
-          ("unit" in x ? x.payments || x.changes : x.entries || x.evidence)
+          (
+            "unit" in x
+              ? x.payments ||
+                x.changes ||
+                x.overrides.length ||
+                x.revisions.length ||
+                x.freeFrom
+              : x.entries || x.evidence || x.warranties || x.usage
+          )
             ? "cascade"
             : "deleteWarning",
         ),

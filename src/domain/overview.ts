@@ -4,13 +4,17 @@ import { diff, last, move } from "./dates.ts";
 import { plus, type Fraction, type Currency } from "./money.ts";
 import { ahead, monthlyTotals, ownership } from "./cost.ts";
 import { forecast, outstanding, terms } from "./schedule.ts";
-import type { Data, Expense } from "./model.ts";
+import { warrantyEvents } from "./warranty.ts";
+import type { Data, Expense, Item } from "./model.ts";
 type Totals = Map<Currency, Fraction>;
 export type Entry = {
-  record: Expense;
+  record: Expense | Item;
+  detail?: string;
   index?: number;
   date: string;
   kind:
+    | "warrantyEnd"
+    | "warrantyReminder"
     | "trialEnd"
     | "promoEnd"
     | "phaseReminder"
@@ -92,6 +96,13 @@ export function overview(data: Data, today: string, days: 7 | 30) {
       else add(scheduled, p.currency, { n: BigInt(p.amountMinor), d: 1n });
     }
   }
+  for (const { x, w, date, kind } of warrantyEvents(
+    data.items,
+    today,
+    end,
+    today,
+  ))
+    expires.push({ record: x, date, kind, detail: w.name });
   for (const events of [bills, expires, overdue])
     events.sort((a, b) => a.date.localeCompare(b.date));
   return {

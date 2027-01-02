@@ -1,8 +1,11 @@
 import { transitions } from "./phases.ts";
 import { civil, diff, first, last, move } from "./dates.ts";
 import { forecast } from "./schedule.ts";
-import type { Expense } from "./model.ts";
+import { warrantyEvents } from "./warranty.ts";
+import type { Expense, Item } from "./model.ts";
 type Kind =
+  | "warrantyEnd"
+  | "warrantyReminder"
   | "trialEnd"
   | "promoEnd"
   | "phaseReminder"
@@ -16,7 +19,8 @@ type Kind =
   | "serviceEnd"
   | "reminder";
 export type EventRow = {
-  x: Expense;
+  x: Expense | Item;
+  detail?: string;
   date: string;
   kind: Kind;
   index?: number;
@@ -28,6 +32,7 @@ export function events(
   to: string,
   today: string,
   exporting = false,
+  items: Item[] = [],
 ) {
   if (diff(from, to) < 0 || diff(from, to) > 366) throw RangeError("range");
   const result: EventRow[] = [];
@@ -76,6 +81,22 @@ export function events(
         if (o.due >= today && diff(first, o.due) >= x.reminderDays)
           add(move(o.due, -x.reminderDays), "reminder", o.index);
     }
+  }
+  for (const { x, w, date, kind } of warrantyEvents(
+    items,
+    from,
+    to,
+    today,
+    exporting,
+  )) {
+    if (exporting && result.length >= 2000) throw RangeError("limit");
+    result.push({
+      x,
+      date,
+      kind,
+      uid: [x.id, kind, w.id].join(".") + "@lifecost.local",
+      detail: w.name,
+    });
   }
   return result.sort((a, b) =>
     a.date < b.date
@@ -140,6 +161,7 @@ export function ics(
       ![
         "trialEnd",
         "promoEnd",
+        "warrantyEnd",
         "payments",
         "serviceEnd",
         "billingEnd",
@@ -148,7 +170,9 @@ export function ics(
       !/^[\w.@-]+$/.test(e.uid)
     )
       throw RangeError("event");
-    const name = escape(label(e.kind) + " · " + e.x.name);
+    const name = escape(
+      label(e.kind) + " · " + e.x.name + (e.detail ? " · " + e.detail : ""),
+    );
     lines.push(
       "BEGIN:VEVENT",
       "UID:" + e.uid,
