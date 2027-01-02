@@ -1,6 +1,6 @@
 from browser import DEV, WIDTHS, fit, run
 from server import server
-from sample import wait_ready
+from sample import wait_ready,fixed
 
 def versions(p):
     p.goto(DEV+'gallery.html')
@@ -37,6 +37,7 @@ def versions(p):
 def weeks(p):
     with server() as origin:
         p.set_viewport_size(dict(width=320,height=650))
+        fixed(p)
         p.goto(origin.url)
         wait_ready(p)
         gear=p.get_by_test_id('settings')
@@ -46,7 +47,7 @@ def weeks(p):
             return week.locator('input:checked').input_value()
         def grid(start,first,last):
             p.get_by_test_id('add').click()
-            p.locator('.date-row input').fill('2027-01-01')
+            assert not p.locator('.date-row input').first.is_editable()
             p.locator('.date-row button').click()
             controls=p.locator('#picker .calendar-nav [role=combobox]')
             zh=start.startswith('周')

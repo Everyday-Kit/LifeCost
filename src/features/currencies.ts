@@ -133,7 +133,6 @@ function editRate(port: Port, trigger: HTMLElement, existing?: Manual) {
     today: port.today,
     value: existing?.date ?? port.today(),
     max: port.today(),
-    triggerOnly: true,
   });
   const input = textInput(existing?.rate);
   input.inputMode = "decimal";

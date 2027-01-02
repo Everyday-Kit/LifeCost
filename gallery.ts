@@ -79,7 +79,10 @@ function show() {
     d.body.append(
       field(title, name).root,
       date.root,
-      moneyInput("KWD", "19.901").root,
+      ...(() => {
+        const money = moneyInput("KWD", "19.901");
+        return [money.root, money.linked(t("deposit"), "1.123").root];
+      })(),
     );
     if (level < 3) d.body.append(nested);
     d.body.append(exampleCombo(true));
@@ -295,8 +298,7 @@ function show() {
         ),
         ro,
       ).root,
-      dateInput({ today: "2027-01-01", value: "2024-02-29", triggerOnly: true })
-        .root,
+      dateInput({ today: "2027-01-01", value: "2024-02-29" }).root,
     ),
     section(
       local("Select and ComboBox", "下拉框与组合输入框"),

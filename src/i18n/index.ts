@@ -2,6 +2,9 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  optional: ["Optional", "可选"],
+  deposit: ["Refundable Deposit", "可退押金"],
+
   general: ["General", "常规"],
   preferences: ["Preferences", "业务"],
   manage: ["Manage Currencies", "管理货币"],
@@ -223,15 +226,12 @@ const copy = {
   ],
   change: ["Change Currency?", "更改币种？"],
   reenter: [
-    "The current amount will be cleared. Enter the new amount separately.",
-    "当前金额将清空，请重新输入新币种的金额。",
+    "All amounts on this record will be cleared. Enter the new amount separately.",
+    "此记录的所有金额将清空，请重新输入新币种的金额。",
   ],
   pick: ["Choose Date", "选择日期"],
   date: ["Billing Anchor", "计费起始日"],
-  invalidDate: [
-    "Enter an available date (YYYY-MM-DD).",
-    "请输入有效且可选的日期（YYYY-MM-DD）。",
-  ],
+  invalidDate: ["Choose an available date.", "请选择有效日期。"],
   month: ["Month", "月份"],
   year: ["Year", "年份"],
   prev: ["Previous Month", "上个月"],

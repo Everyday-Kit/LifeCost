@@ -2,3 +2,4 @@
 main 4895b0183dc9ac519e5bb4d754d9b35a47cb652f · 270102-023. Owner requested full P0 release. Latest main verified via GitHub and git. Push staged commits together after release checks, no interim production builds.
 - In progress: shared prerequisites. FX and two Settings sections shipped. Remove manual date entry, support related same-currency amounts. Preserve validated JSON v2 and DB v2 where possible.
 - Queue: .3 categories/preferences & migration, .5 recurring, .6 items, .7 overview/insights, .8 portability, .9 installation/upgrades, .10 release/docs. Check git log and next entry after interruption. Physical hardware unavailable in this workspace.
+- 024 shared UI passed check, 21 tests, build/inventory, smoke, both engines Gallery, calendar, FX and offline KRW/KWD round-trip. Picker-only and linked money in src/ui and Gallery. Next .3.

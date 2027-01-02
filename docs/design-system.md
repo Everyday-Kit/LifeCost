@@ -37,3 +37,4 @@ the same minimum for the money grid. Use codes on records and the toolbar,
 full bilingual names in Preferences, and place the selector before language
 and Settings. The stable Settings body shares the wide dialog token as its
 height cap. No estimated value replaces the original in an input.
+Business dates always use the read-only dateInput. Display a localized hint, return canonical civil strings. The set method is reserved for validated calendar steps. Use moneyInput.linked for optional deposits and recoveries with the same currency.

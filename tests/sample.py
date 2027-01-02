@@ -28,7 +28,18 @@ def fill(p):
     choose(p,p.locator('#expense button[role=combobox]').first,'home')
     p.locator('.money').fill('10800')
     p.locator('.segments label').last.click()
-    p.locator('.date-row input').fill('2027-01-31')
+    anchor=p.locator('.date-row input').first
+    assert not anchor.is_editable()
+    anchor.click()
+    if not p.locator('[data-day="2027-01-31"]').count():
+        year=p.locator('#picker [role=combobox]').last
+        year.click()
+        p.keyboard.type('2027')
+        p.keyboard.press('Enter')
+        choose(p,p.locator('#picker [role=combobox]').first,'1')
+    p.locator('[data-day="2027-01-31"]').click()
+    p.locator('#picker footer .primary').click()
+    assert anchor.evaluate('e=>e===document.activeElement')
 def save(p):
     p.locator('#expense button[type=submit]').click()
     p.wait_for_selector('#expense',state='detached')
@@ -59,9 +70,13 @@ def sample(p):
         p.locator('[data-day="2027-02-28"]').click()
         p.locator('#picker footer .primary').click()
         assert p.locator('.date-row input').input_value()=='2027-02-28'
-        p.locator('.date-row input').fill('2027-02-29')
+        day=p.locator('.date-row input').first
+        day.focus()
+        p.keyboard.type("2027-02-29")
+        assert day.input_value()=="2027-02-28"
+        # Fault-inject a malformed value to exercise defensive submit validation.
+        day.evaluate("e=>e.value='2027-02-29'")
         p.locator('#expense button[type=submit]').click()
-        day=p.locator('.date-row input')
         assert day.evaluate("""e=>{
             const s=getComputedStyle(e)
             return e===document.activeElement && e.getAttribute('aria-invalid')==='true'
@@ -70,7 +85,9 @@ def sample(p):
               && s.outlineColor==='rgb(167, 39, 53)'
               && e.getBoundingClientRect().height===34
         }""")
-        day.fill('2027-01-31')
+        day.press("Enter")
+        p.locator('[data-day="2027-01-31"]').click()
+        p.locator('#picker footer .primary').click()
         assert day.evaluate("""e=>{
             // Resolve the semantic focus token to a computed color. The palette
             // contract independently tests the exact theme values.

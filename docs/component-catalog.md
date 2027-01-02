@@ -20,7 +20,7 @@ Import named factories from the listed modules under `src/ui/`. Pass localized t
 | popup.ts | `popup(anchor,owner,closed,onLayout)` | Internal listbox placement and cleanup for both selects. No extra modal history. Only fixed-height ranges use virtualization. |
 | elements.ts | `toggle(t("confirm"),true)`, `toggle(t("dark"),false,true)` | Labeled native checkbox. Third flag gives switch semantics. Listen for change and read checked. |
 | elements.ts | `radios(t("theme"),labels("light","dark"),theme,setTheme)` | Native exclusive group with segments by default. Fifth argument false gives radio rows. Sixth true also reports a repeated click to pin defaults. Use group(label,...children) for a fieldset. |
-| date.ts | `dateInput({today,value:null,optional:true})` | Civil dates. Inject today or a getter. Optional label, min, max, disabled(day), triggerOnly. Use root, control, open button, check(report), value(). Confirm commits and Cancel preserves the draft. |
+| date.ts | `dateInput({today,value:null,optional:true})` | Civil dates. Inject today or a getter. Optional label, min, max, disabled(day). Picker-only, including keyboard activation. Use root, control, open button, check(report), value(). Confirm commits and Cancel preserves the draft. |
 
 ## Dialogs and display
 
@@ -54,5 +54,6 @@ Pass `"toolbar"` as Pure Select argument five for compact code selectors.
 Use `replace(options, value)` to synchronize membership without replacing
 the focused trigger. No command rows. Manage codes in Preferences. Pass
 enabled codes to moneyInput argument four. The current record code is
-retained, even when disabled. Date triggerOnly accepts click, Space or Enter.
+retained, even when disabled. Date input accepts click, Space or Enter.
 Use dialog.stable for tabbed preferences, with a single scrolling body.
+Use money.linked(label, raw) for an optional same-code amount. value(true) returns a minor string, null for empty or undefined for invalid. A confirmed currency change clears all linked drafts.

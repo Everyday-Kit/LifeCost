@@ -20,26 +20,26 @@ type Options = {
   max?: string;
   optional?: boolean;
   disabled?: (date: string) => boolean;
-  triggerOnly?: boolean;
 };
 export function dateInput(o: Options) {
   const a = textInput(o.value ?? ""),
     hint = el("small"),
-    open = iconButton("calendar", t("pick"), picker);
-  a.readOnly = !!o.triggerOnly;
-  if (o.triggerOnly) {
-    a.onclick = picker;
-    a.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        picker();
-      }
-    };
-  }
+    open = iconButton("calendar", t("pick"), () => picker());
+  // One canonical value. Never parse a localized draft or open a software keyboard.
+  a.readOnly = true;
+  a.inputMode = "none";
+  a.setAttribute("aria-haspopup", "dialog");
+  a.onclick = () => picker(a);
+  a.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      picker(a);
+    }
+  };
   a.required = !o.optional;
-  a.placeholder = "YYYY-MM-DD";
+  a.placeholder = t("pick");
   const f = field(
-    o.label ?? t("date"),
+    (o.label ?? t("date")) + (o.optional ? " · " + t("optional") : ""),
     a,
     "",
     el("div", "field", el("div", "date-row", a, open), hint),
@@ -57,9 +57,9 @@ export function dateInput(o: Options) {
   a.addEventListener("input", () => check());
   a.onblur = () => check(true);
   check();
-  function picker() {
+  function picker(trigger: HTMLElement = open) {
     const current = typeof o.today === "string" ? o.today : o.today();
-    const d = dialog({ id: "picker", title: t("pick"), trigger: open });
+    const d = dialog({ id: "picker", title: t("pick"), trigger });
     let selected = allowed(a.value) ? a.value : "",
       cursor =
         selected || (current < min ? min : current > max ? max : current);
@@ -107,9 +107,7 @@ export function dateInput(o: Options) {
       d.left.append(button(t("clear"), () => commit(""), "quiet"));
     d.right.append(d.cancel, ok);
     function commit(value: string) {
-      a.value = value;
-      a.dispatchEvent(new Event("input", { bubbles: true }));
-      check(true);
+      set(value || null);
       d.done();
     }
     function jump() {
@@ -211,7 +209,14 @@ export function dateInput(o: Options) {
     }
     render();
   }
+  function set(v: string | null) {
+    if (v === null ? !o.optional : !allowed(v)) throw RangeError("date");
+    a.value = v ?? "";
+    a.dispatchEvent(new Event("input", { bubbles: true }));
+    check(true);
+  }
   return {
+    set,
     root: f.root,
     control: a,
     open,
