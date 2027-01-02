@@ -1,0 +1,5 @@
+# P2 release log
+Base main 3982235 · 270102-045. No unrelated changes. Publish once, after sequential local stages. Rebuild from the last verified stage on interruption. Keep P0.9 separate.
+
+## P2.0
+Read contracts, P1 report, four routes, Gallery and persistence. Reuse existing forms, modal guards, read-only calendars and bounded lists. Current records carry children in revision-checked DB v2. Keep core, history and total byte ceilings. V7 only for added fields. Price-only Change must preserve recurrence origin across a February clamp. Use explicit service start for a free interval. Independent overlapping warranty IDs, compact usage tuples keyed by parent/mode/day, separate template collection and optional category default. No data rewrite on startup. Audit lockfile clean. Baseline dist saved outside build. Next measure and validate storage before authoring workflows.
