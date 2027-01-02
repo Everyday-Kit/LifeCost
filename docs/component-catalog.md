@@ -68,3 +68,5 @@ The shared field binding exposes caption, the associated label node. Use it to u
 Unavailable picker dates use --day-disabled with regular weight and no decoration. Selectable neighbors use --muted. Increased contrast adds a dashed boundary and forced colors use GrayText. Retain aria-disabled with guarded activation and keyboard exploration.
 
 chart(title, points, format, target) uses plotSurface, max 128 points, gaps for unknowns, a signed axis, dots, optional observed diamond and dashed target. Use an accessible title and expandable exact text alternatives. No animation or inferred data from pixels.
+
+eventCalendar(day, view) reuses picker grid, roving focus, month/year selectors and week preference. Only the event variant underlines marked days and includes the count in the accessible name. All visible days remain actionable. Provide selected-day text and month list.

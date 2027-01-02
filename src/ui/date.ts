@@ -12,6 +12,13 @@ import { lang, formatDate, t } from "../i18n";
 import { dialog } from "./dialog";
 import { button, el, field, iconButton, textInput } from "./elements";
 import { pureSelect, type Option } from "./select";
+type EventView = {
+  trigger: HTMLElement;
+  content: HTMLElement;
+  action: HTMLElement;
+  render: (day: string) => Map<string, string>;
+  mount?: (signal: AbortSignal, redraw: () => void) => void;
+};
 type Options = {
   today: string | (() => string);
   label?: string;
@@ -57,9 +64,13 @@ export function dateInput(o: Options) {
   a.addEventListener("input", () => check());
   a.onblur = () => check(true);
   check();
-  function picker(trigger: HTMLElement = open) {
+  function picker(trigger: HTMLElement = open, view?: EventView) {
     const current = typeof o.today === "string" ? o.today : o.today();
-    const d = dialog({ id: "picker", title: t("pick"), trigger });
+    const d = dialog({
+      id: view ? "events" : "picker",
+      title: t(view ? "calendar" : "pick"),
+      trigger,
+    });
     let selected = allowed(a.value) ? a.value : "",
       cursor =
         selected || (current < min ? min : current > max ? max : current);
@@ -105,7 +116,11 @@ export function dateInput(o: Options) {
     d.left.append(today);
     if (o.optional)
       d.left.append(button(t("clear"), () => commit(""), "quiet"));
-    d.right.append(d.cancel, ok);
+    if (view) {
+      d.body.append(view.content);
+      d.right.append(view.action, button(t("close"), d.done));
+      view.mount?.(d.signal, () => render());
+    } else d.right.append(d.cancel, ok);
     function commit(value: string) {
       set(value || null);
       d.done();
@@ -130,6 +145,8 @@ export function dateInput(o: Options) {
       render(focus);
     }
     function render(focus = false) {
+      if (view) selected = cursor;
+      const marks = view?.render(cursor);
       const [y, m] = parts(cursor),
         start = date(y, m, 1),
         weekStart = getWeekStart(lang);
@@ -178,7 +195,12 @@ export function dateInput(o: Options) {
         b.classList.add("day");
         b.dataset.day = v;
         if (parts(v)[1] !== m) b.classList.add("outside");
-        b.setAttribute("aria-label", formatDate(v));
+        const mark = marks?.get(v);
+        if (mark) b.classList.add("event-day");
+        b.setAttribute(
+          "aria-label",
+          formatDate(v) + (mark ? " · " + mark : ""),
+        );
         b.setAttribute("aria-pressed", String(v === selected));
         if (v === current) b.setAttribute("aria-current", "date");
         b.setAttribute("aria-disabled", String(!allowed(v)));
@@ -216,6 +238,7 @@ export function dateInput(o: Options) {
     check(true);
   }
   return {
+    showEvents: (view: EventView) => picker(view.trigger, view),
     set,
     root: f.root,
     control: a,
@@ -223,4 +246,8 @@ export function dateInput(o: Options) {
     check,
     value: () => a.value || null,
   };
+}
+
+export function eventCalendar(day: string, view: EventView) {
+  dateInput({ today: day, value: day }).showEvents(view);
 }

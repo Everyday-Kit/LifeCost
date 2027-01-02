@@ -10,3 +10,5 @@ P1.2 — 36 tests pass, including deterministic v5 recovery conversion, post-dis
 P1.4 — Historical API and license audit in docs/fx. Separate immutable daily cache, opt-in GET, dated manual and settlement evidence for all three movement sources. 37 unit checks, typecheck and build passed. Product checks running. Next P1.3.
 
 P1.3 — Read-only simulator, isolated comparison, exact ceiling and signed chart. 38 tests, typecheck, build and inventory pass. Vite must preserve the version banner in deferred modules too. Kept every JS chunk in the 150 KiB check. Next P1.5.
+
+P1.5 — Month/list and private civil-day ICS, 367 inclusive days and 2,000 events max. 39 checks and typecheck passed. Both browser engines passed disposal flow after retaining the final disposal fields in their existing order. Next P1.6.

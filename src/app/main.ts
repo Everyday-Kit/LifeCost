@@ -104,6 +104,7 @@ function current(): Port {
   const base = snapshot!;
   return {
     data: base.data,
+    latest: current,
     today,
     async commit(data) {
       if (!repo || failed) throw Error("storage");

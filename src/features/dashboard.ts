@@ -211,6 +211,20 @@ export function dashboard(
         )
       : horizon,
   );
+  if (!insights) {
+    const openCalendar = button(
+      t("calendar"),
+      () =>
+        void import("./calendar")
+          .then((m) => {
+            if (!signal.aborted) m.calendar(port, service, openCalendar);
+          })
+          .catch(() => (openCalendar.textContent = t("error"))),
+      "secondary",
+      "calendar",
+    );
+    root.append(openCalendar);
+  }
   root.append(body);
   draw();
   window.addEventListener(

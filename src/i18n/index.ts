@@ -3,6 +3,23 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  ics: ["Export ICS", "导出 ICS"],
+  includeAmount: ["Include Original Amounts", "包含原币金额"],
+  icsHelp: [
+    "Names are private. Importing again can create duplicates. Files do not sync. Leave lead days blank for no alarm. Alerts depend on the calendar client. The closed app cannot guarantee alerts.",
+    "文件含私人名称，不会同步更新，重复导入可能产生重复事件。提前天数留空则不提醒，闹钟取决于日历客户端，应用关闭后不能保证提醒。",
+  ],
+  icsError: [
+    "Select 1–367 days and 1–2,000 scheduled events with valid end dates. Optional lead is 0–365 days.",
+    "请选择 1–367 天且含 1–2,000 个有有效结束日期的计划事件。可选提前天数为 0–365。",
+  ],
+  reminder: ["Reminder", "提醒"],
+  eventCount: ["Events", "事件数"],
+  legend: [
+    "Underlined days have events. Select a name for details.",
+    "带下划线的日期有事件。点击名称查看详情。",
+  ],
+  monthList: ["Month List", "本月列表"],
   values: ["Data Table", "数据表"],
   simulate: ["Cost Simulator", "成本模拟"],
   currentFX: ["Current Rate Estimate", "当前汇率估算"],

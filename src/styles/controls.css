@@ -318,3 +318,8 @@ button.square {
   font-size: var(--body);
   line-height: var(--tight);
 }
+.day.event-day {
+  text-decoration: underline;
+  text-decoration-thickness: var(--marker);
+  text-underline-offset: var(--s1);
+}

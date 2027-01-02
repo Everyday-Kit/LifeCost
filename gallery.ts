@@ -1,3 +1,4 @@
+import { eventCalendar } from "./src/ui/date";
 import { chart } from "./src/ui/chart";
 import "./src/styles/base.css";
 import "./src/gallery.css";
@@ -56,6 +57,14 @@ function show() {
     "add",
   );
   launch.dataset.testid = "nested";
+  const events = button(t("calendar"), () =>
+    eventCalendar("2027-01-02", {
+      trigger: events,
+      content: el("small", "", t("legend")),
+      action: button(t("today"), () => {}),
+      render: () => new Map([["2027-01-02", t("paid")]]),
+    }),
+  );
   function example(level: number, trigger: HTMLElement) {
     const title = local("Edit Example", "编辑示例");
     const d = dialog({
@@ -288,6 +297,7 @@ function show() {
     ),
     section(
       local("Money and Dates", "金额与日期"),
+      events,
       chart(
         t("curve"),
         [-1n, 0n, 2n].map((n, i) => ({
@@ -311,6 +321,7 @@ function show() {
       dateInput({ today: "2027-01-01", value: "2024-02-29" }).root,
       el(
         "div",
+
         "past-calendar",
         button(
           t("acquired"),

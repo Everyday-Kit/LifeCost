@@ -255,3 +255,36 @@ test("target uses exact net even when display rounds it down", () => {
   assert.throws(() => project({ n: 0n, d: 1n }, 1, 2, 0n, 0n, 1n));
   assert.throws(() => project({ n: 0n, d: 1n }, 1, 1, 0n, 0n, 0n));
 });
+import { events, ics } from "../src/domain/calendar.ts";
+test("calendar UIDs survive shifts, UTF8 unfolding, injection and all-day leap dates", () => {
+  const x = {
+    ...expense,
+    name: "汉字".repeat(40) + ",;\\\r\nBEGIN:VEVENT",
+    unit: "month",
+    anchor: "2024-02-29",
+  };
+  const get = (x) => events([x], "2024-02-01", "2024-03-31", today, true);
+  const out = ics(
+    get(x),
+    stamp,
+    (k) => k,
+    () => "CNY 20",
+    1,
+  );
+  assert.ok(out.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
+  const raw = out.replaceAll("\r\n ", "");
+  assert.ok(raw.includes("DTEND;VALUE=DATE:20240301"));
+  assert.equal(raw.split("\r\nBEGIN:VEVENT").length, 3);
+  assert.ok(raw.includes("汉字".repeat(40) + "\\,\\;"));
+  assert.ok(raw.includes("TRIGGER:-P1D"));
+  assert.equal(
+    get(x)[0].uid,
+    get(correct(x, 0, { scope: "single", date: "2024-02-28" }).expense)[0].uid,
+  );
+  assert.equal(
+    get(resolveBill(x, 0, { state: "skipped", notes: "" }, today, stamp))
+      .length,
+    1,
+  );
+  assert.throws(() => events([x], "2024-01-01", "2026-01-01", today));
+});
