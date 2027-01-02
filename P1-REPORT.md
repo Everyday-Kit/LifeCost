@@ -66,4 +66,23 @@ Local five-run medians at 390 × 844 using tests/audit.py. Cold measures the ini
 
 ## Release evidence
 
-Local candidate passed. Awaiting GitHub Actions, Pages deployment and independent online checks before cleanup.
+[Release commit f508338](https://github.com/Everyday-Kit/LifeCost/commit/f508338a88e4edd8b532a998f64170864fb2abd8) · [GitHub Actions 53291881499](https://github.com/Everyday-Kit/LifeCost/actions/runs/53291881499) · [Verify](https://github.com/Everyday-Kit/LifeCost/actions/runs/53291881499/job/165037962077) · [Pages](https://github.com/Everyday-Kit/LifeCost/actions/runs/53291881499/job/165038102940)
+
+Both jobs succeeded. Push used the quick Chromium gate. The complete dual-engine regression ran locally. Pages compared each artifact digest with its public URL. Independent checks on 2027-01-02 also matched every one of the twelve deployed files byte for byte. The isolated live browser and local HTTP client used a certificate exception for the execution proxy. GitHub's HTTPS comparison used normal certificate validation. No application TLS settings changed.
+
+Fresh Chromium loaded the public root with HTTP 200 and version 270102-045. Settings reached Offline Ready. The active scope was https://everyday-kit.github.io/LifeCost/ with the single matching version cache. After disabling networking, reload restored the same version and the Add action. A separate offline browser fixture retained a USD 1.23 settlement on a CNY 8.20 payment after CSV and JSON export, replacement and reload in both engines.
+
+| Resource | Bytes | SHA-256 |
+| --- | ---: | --- |
+| assets/analysis-C2mwx0CN.js | 3326 | 14f5fdf72aaae346aa7e6a8c7b94fbcb8652e19dd201f741f7fb29173345020e |
+| assets/calendar-htQLQnk2.js | 4050 | 73f905f643cea0b7b9119aac7c41e5fb7257b9f0c4942ed3b181630353db8236 |
+| assets/chart-DrMXbQyR.js | 1289 | 4926af6634a0901e2e2cad684f0f67aba1c5b8405b7f0a55f2304a07c43fd483 |
+| assets/index-BTeAI1ez.css | 18033 | cb7238837ce653728234b4ca11e460e5aab3cd257282e546998bd22508eca85e |
+| assets/index-Bsb-ffQr.js | 154222 | 994d58a939c0a97f278a8c060bc3ae404151848a710630dde6e40e260d340600 |
+| assets/simulator-Bcffvdo4.js | 2872 | 476066b661df24ceee354e7af24d43ff09bf8c8d41e0254f1c68b9482ba14717 |
+| icon-192.png | 6605 | 4ea07994168085c2d83e37d1b58ce2b77d2bea5e4c8e979951fe0bceb5a85437 |
+| icon-512.png | 18538 | 2ec0cbf089675a379c2f574f74ea6085481952468b881f203547eddb9983e5f2 |
+| icon.svg | 444 | b204826e0b0dc80ea5859e41d77504d6dd54cd58e5791b99188c9d00347045b0 |
+| index.html | 916 | f7dcf6b045a59b0914c45ef003c6da30e59622cfc936da9b234c6c42679eabb2 |
+| manifest.webmanifest | 374 | 4a5234a46a712b933061714cb3c9c1683f045cfd2ab3e456432abce9fbc2a834 |
+| sw.js | 3274 | a64c213e5f6c5539df7c337f6e849f34e4f157dbdd7719c3b76451be5cf85455 |

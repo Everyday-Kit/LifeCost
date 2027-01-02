@@ -169,16 +169,9 @@ Development and Pages release 270102-031 are recorded in [P0 acceptance](P0-REPO
 
 ### P1 — Analysis, lifecycle and calendar
 
-Detailed approved scope, execution order, shared UI prerequisites and acceptance: [P1-TODO.md](P1-TODO.md). Use PROGRESS-P1.md while implementing; keep this summary synchronized. P1.0 is new; P1.4 precedes P1.3 intentionally while preserving existing task IDs.
+[P1 acceptance · 270102-045](P1-REPORT.md) covers shared disabled dates, payment and price history, independent item entries, historical FX and settlement, cost scenarios, calendar and ICS, Insights, CSV and publication. See the [approved checklist](https://github.com/Everyday-Kit/LifeCost/blob/f7d40e294bc9c5ae859ae282300d7b04ec64cd7a/P1-TODO.md) for original scope and sequence.
 
-- [ ] P1.0 Shared calendar disabled-date styling (very light gray, no strike-through) and data architecture/size/migration audit.
-- [ ] P1.1 Actual payment ledger, effective-dated price/interval revisions, confirm/skip/correct/undo, bounded 12-month projection; distinct actual, forecast, annualized costs.
-- [ ] P1.2 Item expense/refund adjustment ledger in original currencies, resale migration once, historical cost detail.
-- [ ] P1.4 Historical/transaction-date FX, actual settlement-rate evidence, on-demand historical cache and reproducible valuations within licensing limits; extend P0 FX with narrowly scoped optional endpoint, never rewrite originals.
-- [ ] P1.3 Interactive cost simulator, target daily cost, SVG curve and scenario comparisons after P1.4.
-- [ ] P1.5 Overview month/list calendar and ICS export for payment/contract/service expiry; stable UID, escaping, all-day dates, optional VALARM, bounded occurrences.
-- [ ] P1.6 Insights Recurring/Items tabs, category/type composition, actual payment totals, future bills, item rankings, disposal summaries, payment and item-entry CSV.
-- [ ] P1.7 Verify domain/migration/offline/ICS/UI flows, full regression and performance audit; publish and verify live Pages, archive acceptance report.
+- [ ] Include P1 in P0.9 hardware acceptance. Exercise payment and item history, nested date dialogs, scenario charts, private ICS import and reminder behavior on native calendar clients. Confirm large backup recovery and offline relaunch on installed devices. Hardware and calendar-client results are still pending.
 
 Reminder limitation: pure static offline PWA cannot guarantee alarms while closed. Use in-app reminders and user-imported system calendar alarms where supported; never present a background timer as reliable.
 
