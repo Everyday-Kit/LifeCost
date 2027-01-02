@@ -2,6 +2,38 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+
+  install: ["Installation and Storage", "安装与存储"],
+  installInfo: [
+    "First open online and wait for Offline Ready. Reopen from your chosen browser or installed app and check your records before going offline. Installation options and storage sharing vary by browser.",
+    "请先联网打开，等到显示“可离线使用”。断网前，请从要使用的浏览器或已安装应用重新打开并核对记录。安装选项与存储共享因浏览器而异。",
+  ],
+  apple: [
+    "On iPhone or iPad, open Safari, tap Share and choose Add to Home Screen if available.",
+    "iPhone 或 iPad 请在 Safari 点“分享”，如有“添加到主屏幕”选项即可使用。",
+  ],
+  android: [
+    "On Android, look for Install App or Add to Home Screen in the browser menu.",
+    "Android 可在浏览器菜单中查找“安装应用”或“添加到主屏幕”。",
+  ],
+  desktop: [
+    "On desktop, look for an install action in the address bar or browser menu. A bookmark also works.",
+    "桌面端可在地址栏或浏览器菜单查找安装选项，也可添加书签。",
+  ],
+  persist: ["Request Persistent Storage", "申请持久存储"],
+  kept: [
+    "Persistent storage granted. Keep separate backups even with persistence.",
+    "已获持久存储权限。仍需另存备份。",
+  ],
+  temporary: [
+    "Storage is best effort. Your browser may remove records when space is low.",
+    "当前为尽力保留模式。空间不足时，浏览器可能移除记录。",
+  ],
+  noPersist: [
+    "Storage persistence is unavailable here. Keep independent backups.",
+    "此环境无法申请持久存储。请另存备份。",
+  ],
+
   id: ["ID", "标识"],
 
   csv: ["Export CSV", "导出 CSV"],

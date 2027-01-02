@@ -1,3 +1,4 @@
+import { installation } from "../features/install";
 import { dashboard } from "../features/dashboard";
 import { items } from "../features/items";
 import { preferences } from "../features/currencies";
@@ -294,6 +295,7 @@ function settings() {
       error,
       ...(snapshot && !failed ? [backups(current, session.signal, d)] : []),
       storage,
+      installation(),
       version.root,
     );
     version.update(offline);
