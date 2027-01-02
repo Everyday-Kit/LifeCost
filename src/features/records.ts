@@ -1,3 +1,4 @@
+import { selection } from "./bulk";
 import { fromRecord } from "./presets";
 import type { Scope } from "../domain/categories";
 import type { Port } from "../data/port";
@@ -241,16 +242,17 @@ export function compareCost(
   return delta > 0n ? 1 : delta < 0n ? -1 : 0;
 }
 export function filters<T extends RecordValue>(
-  data: Data,
+  port: Port,
   rows: T[],
   scope: Scope,
   states: Key[],
   sorts: Key[],
   match: (x: T, v: string) => boolean,
   compare: (a: T, b: T, sort: string) => number,
-  show: (rows: T[]) => void,
+  show: (rows: T[], pick: false | ((x: T) => HTMLElement)) => void,
   types: Key[] = [],
 ) {
+  const data = port.data;
   const search = searchInput(),
     input = search.input as HTMLInputElement;
   const any = { value: "*", label: t("all") };
@@ -293,7 +295,8 @@ export function filters<T extends RecordValue>(
     limit += 40;
     update();
   });
-  const container = el("div", "field", root);
+  const bulk = selection(port, scope, update);
+  const container = el("div", "field", root, bulk.root);
   function update() {
     const q = input.value.trim().toLowerCase();
     const selected = rows
@@ -318,16 +321,22 @@ export function filters<T extends RecordValue>(
           ? a.name.localeCompare(b.name)
           : compare(a, b, sort.value()),
       );
-    show(selected.slice(0, limit));
+    const loaded = selected.slice(0, limit);
+    show(loaded, bulk.show(loaded));
     more.hidden = selected.length <= limit;
   }
   root.oninput = (e) => {
     if (!(e as InputEvent).isComposing) {
+      bulk.clear();
       limit = 40;
       update();
     }
   };
-  input.addEventListener("compositionend", update);
+  input.addEventListener("compositionend", () => {
+    bulk.clear();
+    limit = 40;
+    update();
+  });
   update();
   return { container, more };
 }

@@ -328,11 +328,26 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
           : t("dateAhead"),
       );
   }
-  function show(selected: Item[]) {
+  function show(selected: Item[], pick: false | ((x: Item) => HTMLElement)) {
     cards.replaceChildren();
     amounts.clear();
     if (!selected.length) cards.append(state("empty", t("noOptions")));
     for (const x of selected) {
+      if (pick) {
+        cards.append(
+          card(
+            "article",
+            pick(x),
+            infoRow(
+              category(
+                port.data.categories.find((c) => c.id === x.categoryId)!,
+              ),
+              t(x.archived ? "archived" : "unarchived"),
+            ),
+          ),
+        );
+        continue;
+      }
       const edit = iconButton("edit", t("editItem") + " · " + x.name, () =>
         itemEditor(port, service, edit, x),
       );
@@ -367,7 +382,7 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
   }
   window.addEventListener("lc-fx", update, { signal });
   const tools = filters(
-    data,
+    port,
     rows,
     "items",
     ["owned", "disposed", "all", "archived"],

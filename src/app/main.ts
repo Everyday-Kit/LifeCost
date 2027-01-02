@@ -106,7 +106,7 @@ function current(): Port {
     data: base.data,
     latest: current,
     today,
-    async commit(data) {
+    async commit(data, strict = false) {
       if (!repo || failed) throw Error("storage");
       // A toolbar change in another tab must not invalidate a record draft.
       // Rebase only over an isolated base change. The repository still checks
@@ -114,6 +114,7 @@ function current(): Port {
       const latest = snapshot!;
       let revision = base.revision;
       if (
+        !strict &&
         latest.revision !== revision &&
         data.fx === base.data.fx &&
         JSON.stringify({

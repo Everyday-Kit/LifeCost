@@ -5,5 +5,5 @@ export type Port = {
   latest?: () => Port;
   data: Data;
   today: () => string;
-  commit: (data: Data) => Promise<void>;
+  commit: (data: Data, strict?: boolean) => Promise<void>;
 };

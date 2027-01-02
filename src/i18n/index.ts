@@ -3,6 +3,16 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  selectRecords: ["Select Records", "批量选择"],
+  exitSelection: ["Exit Selection", "退出选择"],
+  reviewSelected: ["Review Selection", "核对所选记录"],
+  selectVisible: ["Select Loaded Records", "选择已加载记录"],
+  selectedCount: ["Selected / Loaded", "已选 / 已加载"],
+  selectionHelp: [
+    "Only checked records are affected. Show More keeps your selection. Changing filters or sort clears it.",
+    "仅操作已勾选记录。加载更多会保留选择，修改筛选或排序将清空选择。",
+  ],
+
   choosePreset: ["Choose Preset", "选择预设"],
   savePreset: ["Save as Preset", "存为预设"],
   editPreset: ["Edit Preset", "编辑预设"],

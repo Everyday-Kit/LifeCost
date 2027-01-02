@@ -219,11 +219,26 @@ export function recurring(
       );
     }
   }
-  function show(rows: Expense[]) {
+  function show(rows: Expense[], pick: false | ((x: Expense) => HTMLElement)) {
     amounts.clear();
     cards.replaceChildren();
     if (!rows.length) cards.append(state("empty", t("noOptions")));
     for (const x of rows) {
+      if (pick) {
+        cards.append(
+          card(
+            "article",
+            pick(x),
+            infoRow(
+              category(
+                port.data.categories.find((c) => c.id === x.categoryId)!,
+              ),
+              t(x.archived ? "archived" : "unarchived"),
+            ),
+          ),
+        );
+        continue;
+      }
       const { bill, state: kind } = lookup.get(x)!;
       const edit = iconButton("edit", t("edit") + " · " + x.name, () =>
         editor(port, service, preferences, edit, x),
@@ -271,7 +286,7 @@ export function recurring(
     update();
   }
   const tools = filters(
-    port.data,
+    port,
     records,
     "expenses",
     [

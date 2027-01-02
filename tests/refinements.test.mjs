@@ -357,3 +357,32 @@ test("preset isolation, retained deletions, default recommendations and conflict
     assert.throws(() => encode({ ...data, presets: [value, q] }, today));
   assert.deepEqual(replacePreset(data, p, true).expenses, data.expenses);
 });
+import { bulk } from "../src/domain/bulk.ts";
+test("reject a whole stale or mixed batch, preserve history and independent type", () => {
+  const data = {
+    ...empty(),
+    expenses: [plan, { ...plan, id: "s", archived: true }],
+    items: [{ ...item, warranties: [w] }],
+  };
+  for (const ids of [["r", "s"], ["r", "missing"], ["r", "r"], []])
+    assert.throws(() => bulk(data, "expenses", ids, "archive", stamp));
+  const changed = bulk(
+    data,
+    "expenses",
+    ["r", "s"],
+    "category",
+    stamp,
+    "housing",
+  );
+  assert.equal(changed.expenses[0].type, plan.type);
+  assert.throws(() =>
+    bulk(data, "items", ["thing"], "category", stamp, "housing"),
+  );
+  const archived = bulk(data, "items", ["thing"], "archive", stamp);
+  assert.deepEqual(
+    bulk(archived, "items", ["thing"], "unarchive", stamp),
+    data,
+  );
+  assert.deepEqual(bulk(data, "items", ["thing"], "remove", stamp).items, []);
+  assert.equal(data.items[0].warranties.length, 1);
+});
