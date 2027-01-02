@@ -252,6 +252,20 @@ export function itemDetail(
       ),
     );
   entries(port, x, d, service);
+  if (!ahead(x, port.today())) {
+    const sim = button(
+      t("simulate"),
+      () =>
+        void import("./simulator")
+          .then((m) => {
+            if (!d.signal.aborted) m.simulate(port, service, x, sim);
+          })
+          .catch(() => {
+            sim.textContent = t("error");
+          }),
+    );
+    d.body.append(sim);
+  }
   if (x.notes) d.body.append(el("p", "", x.notes));
   actions(port, d, x, (b) => itemEditor(port, service, b, x, d.done));
 }

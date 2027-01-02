@@ -8,3 +8,5 @@ P1.1 — One occurrence generator for revision boundaries, forecast, unpaid and 
 P1.2 — 36 tests pass, including deterministic v5 recovery conversion, post-disposal ETH refund, frozen days, zero and negative net. Group per code before any reference conversion. Next P1.4.
 
 P1.4 — Historical API and license audit in docs/fx. Separate immutable daily cache, opt-in GET, dated manual and settlement evidence for all three movement sources. 37 unit checks, typecheck and build passed. Product checks running. Next P1.3.
+
+P1.3 — Read-only simulator, isolated comparison, exact ceiling and signed chart. 38 tests, typecheck, build and inventory pass. Vite must preserve the version banner in deferred modules too. Kept every JS chunk in the 150 KiB check. Next P1.5.

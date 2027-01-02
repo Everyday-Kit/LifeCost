@@ -237,3 +237,21 @@ test("dated directed history never consults latest rates or implies parity", () 
     "6.012345678901234567",
   );
 });
+import { project } from "../src/domain/projection.ts";
+test("target uses exact net even when display rounds it down", () => {
+  assert.equal(
+    project({ n: 799900n, d: 1n }, 1, 1, 0n, 0n, 500n).required,
+    1600n,
+  );
+  assert.equal(
+    project({ n: 1001n, d: 100n }, 100, 10, 0n, 0n, 1n).remaining,
+    1n,
+  );
+  assert.equal(project({ n: -1n, d: 1n }, 1, 1, 0n, 0n, 1n).required, 1n);
+  assert.equal(
+    project({ n: 10n ** 42n, d: 3n }, 1, 1, 0n, 0n, 1n).required,
+    (10n ** 42n + 2n) / 3n,
+  );
+  assert.throws(() => project({ n: 0n, d: 1n }, 1, 2, 0n, 0n, 1n));
+  assert.throws(() => project({ n: 0n, d: 1n }, 1, 1, 0n, 0n, 0n));
+});

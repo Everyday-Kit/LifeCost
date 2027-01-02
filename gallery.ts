@@ -1,3 +1,4 @@
+import { chart } from "./src/ui/chart";
 import "./src/styles/base.css";
 import "./src/gallery.css";
 import {
@@ -287,6 +288,14 @@ function show() {
     ),
     section(
       local("Money and Dates", "金额与日期"),
+      chart(
+        t("curve"),
+        [-1n, 0n, 2n].map((n, i) => ({
+          label: String(i),
+          value: { n, d: 1n },
+        })),
+        (v) => String(v.n),
+      ),
       el("div", "metric", "CNY 999,999,999.99"),
       el("div", "amount", "KWD −999,999,999,999,999,999,999.999"),
       moneyInput("CNY", "999999999.99").root,

@@ -255,3 +255,12 @@ export function radios(
 export function labels(...keys: Key[]) {
   return Object.fromEntries(keys.map((k) => [k, t(k)]));
 }
+// SVG layout uses dimensionless viewBox coordinates. Money never flows back from pixels.
+export function plotSurface(label: string) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 320 132");
+  svg.classList.add("chart");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  return svg;
+}

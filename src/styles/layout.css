@@ -77,5 +77,29 @@
   flex: 1 1 var(--group-basis);
 }
 .metric-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--group-basis)), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--group-basis)), 1fr)
+  );
+}
+/* Coordinates belong to the SVG. The surrounding text is normal selectable data. */
+.chart {
+  width: 100%;
+  height: auto;
+  color: var(--primary);
+}
+.chart .axis {
+  stroke: var(--contrast-border);
+  stroke-width: var(--stroke);
+}
+.chart .goal {
+  stroke: var(--warning);
+  stroke-dasharray: var(--s1) var(--s1);
+}
+.chart .dot {
+  stroke-width: var(--s1);
+}
+.chart .observed {
+  stroke: var(--success);
+  fill: var(--surface);
 }

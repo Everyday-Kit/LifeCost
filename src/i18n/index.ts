@@ -3,7 +3,29 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
-deleteEntry:["Delete Entry","删除明细"],
+  values: ["Data Table", "数据表"],
+  simulate: ["Cost Simulator", "成本模拟"],
+  currentFX: ["Current Rate Estimate", "当前汇率估算"],
+  incomplete: [
+    "Incomplete coverage. No combined projection or target for",
+    "汇率不完整，无法计算合计和目标",
+  ],
+  extra: ["Future Additional Cost", "未来额外费用"],
+  saleGoal: ["Estimated Future Recovery", "预计未来回收"],
+  target: ["Target Daily Cost", "目标日均成本"],
+  horizon: ["Projected End Date", "预计持有至"],
+  compare: ["Keep for Comparison", "保留本方案对比"],
+  baseline: ["Actual Baseline", "实际基准"],
+  requiredDays: ["Total Days Required", "所需总天数"],
+  remaining: ["Days Remaining", "剩余天数"],
+  achieved: ["Already Reached", "已达到目标"],
+  curve: ["Daily Cost by Total Days", "总持有天数与日均成本"],
+  hypothesis: [
+    "Hypothetical only, including disposed items. Presets use acquisition anniversaries. Diamond marks actual cost. The line spreads projected net over total days. Dashed line marks the target. Changing basis clears comparisons.",
+    "仅供模拟，已处置物品也不会重新持有。预设为购入周年日。菱形为实际值，实线为预计净成本按总天数分摊，虚线为目标。切换估值口径将清空对比。",
+  ],
+  entryDay: ["Entry Date", "明细日期"],
+  deleteEntry: ["Delete Entry", "删除明细"],
   evict: ["Replaces oldest cached day", "将移除最早缓存的日期"],
   historyPrivacy: [
     "Frankfurter receives the selected date, IP and site origin. Dates can reveal timing. One USD batch per minute, last 30 requested days only. Backups include your manual rates and settlements, not these public quotes.",

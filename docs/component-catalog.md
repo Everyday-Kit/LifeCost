@@ -66,3 +66,5 @@ The toolbar variant is for 3–4 letter codes without leading glyphs. List width
 The shared field binding exposes caption, the associated label node. Use it to update labels even before attachment. The record choice helper relabels the same Pure Select using replace and preserves its value. For category recommendations call set silently and reserve the input event for the user's change. Move dateInput and linked money roots with their validation and draft state.
 
 Unavailable picker dates use --day-disabled with regular weight and no decoration. Selectable neighbors use --muted. Increased contrast adds a dashed boundary and forced colors use GrayText. Retain aria-disabled with guarded activation and keyboard exploration.
+
+chart(title, points, format, target) uses plotSurface, max 128 points, gaps for unknowns, a signed axis, dots, optional observed diamond and dashed target. Use an accessible title and expandable exact text alternatives. No animation or inferred data from pixels.

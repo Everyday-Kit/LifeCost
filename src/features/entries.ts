@@ -22,7 +22,7 @@ export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
     const when = dateInput({
       today,
       value: old?.date ?? x.end ?? today,
-      label: t("date"),
+      label: t("entryDay"),
       min: x.acquired,
       max: today,
       disabled: (v) =>
