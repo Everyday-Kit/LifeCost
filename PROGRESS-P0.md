@@ -5,3 +5,4 @@ main 4895b0183dc9ac519e5bb4d754d9b35a47cb652f · 270102-023. Owner requested ful
 - 024 shared UI passed check, 21 tests, build/inventory, smoke, both engines Gallery, calendar, FX and offline KRW/KWD round-trip. Picker-only and linked money in src/ui and Gallery. Next .3.
 - 025 .3 passed check/unit/build/verify and Chromium/WebKit storage, settings, precision and category reassignment including cancel. No upgrade required for categories. Next .5 recurring.
 - 026 .5 recurring CRUD, filtering, editor and corrections in features. Explicit manual marker uses v3 only when present. 22 tests, smoke, gate, billing and audit in both engines passed after correcting the re-anchor fixture. Next .6 items.
+- 027 .6 shared forms/actions and items with disposal, frozen inclusive days, archive and deletion. Type/unit/build/verify, smoke and both engines offline item lifecycle passed (negative net included). Next .7.

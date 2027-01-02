@@ -2,6 +2,33 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  addItem: ["Add Item", "新增物品"],
+  noItems: [
+    "Track purchase and recovery to see your cost per day of ownership.",
+    "记录购买与回收金额，查看持有期间的日均成本。",
+  ],
+  purchase: ["Purchase Price", "购买价格"],
+  acquired: ["Acquired", "购入日期"],
+  firstUse: ["First Used", "首次使用"],
+  end: ["Disposal Date", "处置日期"],
+  recovery: ["Actual Proceeds", "实际回收金额"],
+  holding: ["Ownership Days", "持有天数"],
+  itemDaily: ["Cost per Day Owned", "持有日均成本"],
+  net: ["Net Cost", "净成本"],
+  disposed: ["Sold or Retired", "已出售或停用"],
+  ownershipHelp: [
+    "Includes purchase and disposal days. This measures calendar ownership, independent of use.",
+    "含购入和处置当天，按自然日计算，与实际使用次数无关。",
+  ],
+  disposalHelp: [
+    "Choose a disposal date and enter actual proceeds only. Clear both before returning to Owned.",
+    "请选择处置日期，仅填写实际回收款。改回持有中前，请先清空这两项。",
+  ],
+  dateAhead: [
+    "This record is ahead of the local date. Check the device date. Original data retained.",
+    "记录晚于当地日期，请检查设备日期。原始数据已保留。",
+  ],
+
   editItem: ["Edit Item", "编辑物品"],
 
   subscription: ["Subscription", "订阅"],

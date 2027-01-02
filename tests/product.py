@@ -134,4 +134,46 @@ def billing(p):
         p.get_by_text("Unarchive",exact=True).click()
         p.locator('#expense-detail').wait_for(state='detached')
         assert not records(p)['expenses'][0]['archived']
-if __name__=='__main__':run([billing])
+
+def possessions(p):
+    fixed(p)
+    with server() as origin:
+        p.set_viewport_size(dict(width=320,height=720))
+        p.goto(origin.url)
+        wait_ready(p)
+        origin.down=True
+        p.goto(origin.url+"#items")
+        p.get_by_text("Add Item").click()
+        d=p.locator("#item")
+        d.get_by_test_id("name").fill("Bike")
+        d.locator(".money").first.fill("7999")
+        d.locator(".date-row input").first.click()
+        assert p.locator('[data-day="2027-01-02"]').get_attribute('aria-disabled')=='true'
+        p.keyboard.press('Escape')
+        assert "CNY 7,999.00" in d.inner_text()
+        fit(p)
+        d.locator("button[type=submit]").click()
+        p.get_by_role("button",name="Edit Item · Bike").click()
+        choose(p,d.get_by_test_id("status"),"sold")
+        pick(p,d.locator('.date-row input').last,'2027-01-01')
+        d.locator(".money").last.fill("8000")
+        assert "CNY −1.00" in d.inner_text()
+        d.locator("button[type=submit]").click()
+        d.wait_for(state="detached")
+        p.reload()
+        p.get_by_text("Search and Filters").click()
+        choose(p,p.locator('main').get_by_test_id('status'),'disposed')
+        p.locator("article").get_by_text("Details").click()
+        assert 'CNY −1.00' in p.locator('#item-detail').inner_text()
+        p.get_by_text("Archive",exact=True).click()
+        p.locator('#item-detail').wait_for(state="detached")
+        x=records(p)['items'][0]
+        assert x['archived'] and x['status']=='sold' and x['recoveryMinor']=='800000'
+        p.get_by_text("Search and Filters").click()
+        choose(p,p.locator('main').get_by_test_id('status'),'archived')
+        p.locator("article").get_by_text("Details").click()
+        p.get_by_text("Delete",exact=True).click()
+        p.locator("#confirmation .danger").click()
+        p.locator('#item-detail').wait_for(state="detached")
+        assert not records(p)['items']
+if __name__=='__main__':run([possessions])

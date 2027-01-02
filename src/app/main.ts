@@ -1,3 +1,4 @@
+import { items } from "../features/items";
 import { preferences } from "../features/currencies";
 import { pureSelect } from "../ui/select";
 import { exchange } from "../data/fx-cache";
@@ -172,6 +173,8 @@ function render() {
       recurring(current(), service, view.signal, () => current().data.fx),
       toast,
     );
+  else if (route === "items")
+    main.append(items(current(), service, view.signal), toast);
   else main.append(card("section", t("soon")));
   window.dispatchEvent(new Event("lc-data"));
 }

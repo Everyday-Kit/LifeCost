@@ -1,0 +1,286 @@
+import type { Item } from "../domain/model";
+import type { Port } from "../data/port";
+import type { Exchange } from "../data/fx-cache";
+import { t, formatDate } from "../i18n";
+import { ownership } from "../domain/cost";
+import { moneyInput } from "../ui/money";
+import { dateInput } from "../ui/date";
+import { el, button, state, iconButton } from "../ui/elements";
+import { card, badge, panel, list, infoRow, moneyDisplay } from "../ui/display";
+import { dialog } from "../ui/dialog";
+import {
+  actions,
+  choice,
+  compareCost,
+  editorForm,
+  filters,
+  raw,
+  recordFields,
+} from "./records";
+import { valued } from "./valuation";
+import { category } from "./categories";
+function itemCost(x: Item, port: Port, service: Exchange) {
+  const today = port.today(),
+    c = x.currency,
+    p = port.data.fx;
+  const { days, daily, net } = ownership(x, today);
+  return panel(
+    "stack",
+    infoRow(t("itemDaily"), valued(c, daily, p, service, today)),
+    infoRow(t("holding"), String(days)),
+    infoRow(t("net"), valued(c, { n: net, d: 1n }, p, service, today)),
+    el("small", "", t("ownershipHelp")),
+  );
+}
+export function itemEditor(
+  port: Port,
+  service: Exchange,
+  trigger: HTMLElement,
+  existing?: Item,
+  onSave?: () => void,
+) {
+  const today = port.today(),
+    stamp = new Date().toISOString();
+  const x: Item = existing ?? {
+    id: crypto.randomUUID(),
+    name: "",
+    currency: port.data.fx.entry,
+    categoryId: "other",
+    created: stamp,
+    updated: stamp,
+    notes: "",
+    archived: false,
+    icon: "items",
+    acquired: today,
+    firstUse: null,
+    status: "owned",
+    end: null,
+    purchaseMinor: "",
+    recoveryMinor: null,
+    expectedDays: null,
+    targetMinor: null,
+  };
+  const fields = recordFields(port.data, x),
+    price = moneyInput(
+      x.currency,
+      x.purchaseMinor ? raw(x.purchaseMinor, x.currency) : "",
+      0n,
+      port.data.fx.enabled,
+      t("purchase"),
+    );
+  price.amount.required = true;
+  // Preserve imported future-goal metadata in its original unit.
+  price.choice.disabled = x.targetMinor !== null;
+  const recovery = price.linked(
+    t("recovery"),
+    raw(x.recoveryMinor, x.currency),
+  );
+  const acquired = dateInput({
+    today: port.today,
+    label: t("acquired"),
+    value: x.acquired,
+    max: today,
+  });
+  const start: ReturnType<typeof dateInput> = dateInput({
+    today: port.today,
+    label: t("firstUse"),
+    value: x.firstUse,
+    optional: true,
+    max: today,
+    disabled: (d) =>
+      d < acquired.control.value || (!!end.value() && d > end.control.value),
+  });
+  const end: ReturnType<typeof dateInput> = dateInput({
+    today: port.today,
+    label: t("end"),
+    value: x.end,
+    optional: true,
+    max: today,
+    disabled: (d) => d < acquired.control.value || d < start.control.value,
+  });
+  const status = choice(
+    "status",
+    ["owned", "sold", "retired"] as const,
+    x.status,
+  );
+  const disposal = list(
+    end.root,
+    recovery.root,
+    el("small", "", t("disposalHelp")),
+  );
+  const preview = list();
+  const { d, form, error, finish } = editorForm(
+    port,
+    "item",
+    existing ? "editItem" : "addItem",
+    trigger,
+    read,
+    onSave,
+  );
+  function read(report: boolean): Item | null {
+    const values = fields.read(report),
+      purchase = price.value(report),
+      proceeds = recovery.value(report);
+    const owned = status.value() === "owned";
+    disposal.hidden = owned && !end.value() && !recovery.control.value;
+    if (
+      !acquired.check(report) ||
+      !start.check(report) ||
+      !end.check(report) ||
+      !purchase ||
+      proceeds === undefined
+    )
+      return null;
+    if (owned ? !!end.value() || proceeds !== null : !end.value()) {
+      if (report) error.textContent = t("disposalHelp");
+      return null;
+    }
+    const item = {
+      ...x,
+      ...values,
+      currency: purchase.currency,
+      purchaseMinor: purchase.minor.toString(),
+      acquired: acquired.value()!,
+      firstUse: start.value(),
+      status: status.value(),
+      end: end.value(),
+      recoveryMinor: proceeds,
+    };
+    try {
+      ownership(item, port.today());
+      return item;
+    } catch {
+      if (report) error.textContent = t("dateAhead");
+      return null;
+    }
+  }
+  function update() {
+    const item = read(false);
+    preview.replaceChildren(...(item ? [itemCost(item, port, service)] : []));
+  }
+  form.append(
+    fields.title,
+    fields.category,
+    price.root,
+    acquired.root,
+    start.root,
+    status.root,
+    disposal,
+    preview,
+    fields.notes,
+  );
+  form.oninput = update;
+  window.addEventListener("lc-fx", update, { signal: d.signal });
+  update();
+  finish();
+}
+export function itemDetail(
+  port: Port,
+  service: Exchange,
+  x: Item,
+  trigger: HTMLElement,
+) {
+  const d = dialog({ id: "item-detail", title: x.name, trigger });
+  const cost = list();
+  function update() {
+    cost.replaceChildren(itemCost(x, port, service));
+  }
+  update();
+  window.addEventListener("lc-fx", update, { signal: d.signal });
+  d.body.append(
+    cost,
+    infoRow(
+      badge(x.status),
+      category(port.data.categories.find((c) => c.id === x.categoryId)!),
+    ),
+    infoRow(t("purchase"), moneyDisplay(BigInt(x.purchaseMinor), x.currency)),
+  );
+  for (const key of ["acquired", "firstUse", "end"] as const)
+    if (x[key]) d.body.append(infoRow(t(key), formatDate(x[key]!)));
+  if (x.recoveryMinor !== null)
+    d.body.append(
+      infoRow(t("recovery"), moneyDisplay(BigInt(x.recoveryMinor), x.currency)),
+    );
+  if (x.notes) d.body.append(el("p", "", x.notes));
+  actions(port, d, x, (b) => itemEditor(port, service, b, x, d.done));
+}
+export function items(port: Port, service: Exchange, signal: AbortSignal) {
+  const add = button(
+    t("addItem"),
+    () => itemEditor(port, service, add),
+    "primary",
+    "add",
+  );
+  const data = port.data,
+    rows = data.items,
+    today = port.today();
+  if (!rows.length)
+    return card("section", state("empty", [el("p", "", t("noItems")), add]));
+  const metrics = new Map(rows.map((x) => [x, ownership(x, today)]));
+  const cards = list(),
+    amounts = new Map<Item, HTMLElement>();
+  function update() {
+    for (const [x, a] of amounts)
+      a.replaceChildren(
+        valued(x.currency, metrics.get(x)!.daily, data.fx, service, today),
+      );
+  }
+  function show(selected: Item[]) {
+    cards.replaceChildren();
+    amounts.clear();
+    if (!selected.length) cards.append(state("empty", t("noOptions")));
+    for (const x of selected) {
+      const edit = iconButton("edit", t("editItem") + " · " + x.name, () =>
+        itemEditor(port, service, edit, x),
+      );
+      const detail = button(t("details"), () =>
+        itemDetail(port, service, x, detail),
+      );
+      const amount = list();
+      amounts.set(x, amount);
+      cards.append(
+        card(
+          "article",
+          infoRow(
+            el("h3", "grow", x.name),
+            badge(x.archived ? "archived" : x.status),
+            edit,
+          ),
+          infoRow(t("itemDaily"), amount),
+          infoRow(
+            t("holding") + " · " + metrics.get(x)!.days,
+            moneyDisplay(BigInt(x.purchaseMinor), x.currency, "numeric"),
+            detail,
+          ),
+        ),
+      );
+    }
+    update();
+  }
+  window.addEventListener("lc-fx", update, { signal });
+  const tools = filters(
+    data,
+    rows,
+    ["owned", "disposed", "all", "archived"],
+    ["itemDaily", "name", "price", "acquired", "holding"],
+    (x, v) =>
+      v === "all" ||
+      (v === "archived"
+        ? x.archived
+        : !x.archived && (v === "owned") === (x.status === "owned")),
+    (a, b, s) =>
+      s === "acquired"
+        ? b.acquired.localeCompare(a.acquired)
+        : s === "holding"
+          ? metrics.get(b)!.days - metrics.get(a)!.days
+          : compareCost(a, b, (v) =>
+              "purchaseMinor" in v
+                ? s === "price"
+                  ? { n: BigInt(v.purchaseMinor), d: 1n }
+                  : metrics.get(v)!.daily
+                : null,
+            ),
+    show,
+  );
+  return list(infoRow(el("small", "", t("ownershipHelp")), add), tools, cards);
+}
