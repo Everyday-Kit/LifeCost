@@ -27,7 +27,7 @@ function base(x: Expense): Revision {
   };
 }
 export function active(x: Expense, i: number) {
-  const change = x.changes?.findLast((c) => c.index <= i),
+  const change = x.changes?.findLast((c) => !c.offer && c.index <= i),
     rev = x.revisions.findLast((r) => r.index <= i);
   if (change && (!rev || change.index > rev.index))
     return {
@@ -62,14 +62,52 @@ export function occurrence(x: Expense, i: number): Occurrence | null {
     return null;
   } // Outside supported civil years.
 }
+export function phased(x: Expense) {
+  return !!x.freeFrom || !!x.changes?.some((c) => c.offer);
+}
+export function trialEnd(x: Expense) {
+  if (!x.freeFrom) return null;
+  const first = occurrence(x, 0)!;
+  return [move(first.due, -1), x.serviceEnd, x.billingEnd]
+    .filter((d): d is string => !!d)
+    .sort()[0];
+}
 function within(x: Expense, o: Occurrence | null): o is Occurrence {
-  return !!o && (!x.billingEnd || o.due <= x.billingEnd);
+  return (
+    !!o &&
+    (!x.billingEnd || o.due <= x.billingEnd) &&
+    (!phased(x) || !x.serviceEnd || o.due <= x.serviceEnd)
+  );
 }
 // Regular spans are strictly increasing by construction. Check both neighbors of
 // each exception and boundary, including the first occurrence after the billing end.
 export function validateSchedule(x: Expense) {
   if (!Number.isInteger(x.count) || x.count < 1 || x.count > 10000)
     conflict("interval");
+  if (x.freeFrom !== undefined) {
+    const o = occurrence(x, 0);
+    if (
+      !o ||
+      civil(x.freeFrom) >= o.due ||
+      x.unit === "once" ||
+      x.freeFrom > trialEnd(x)! ||
+      (x.serviceStart && x.serviceStart !== x.freeFrom)
+    )
+      conflict("trial");
+  }
+  for (const c of x.changes ?? [])
+    if (c.offer) {
+      const o = occurrence(x, c.index),
+        p = terms(x, c.index - 1);
+      if (
+        !o ||
+        c.anchor !== o.nominal ||
+        c.unit !== p.unit ||
+        c.count !== p.count ||
+        c.rule !== active(x, c.index).rule
+      )
+        conflict("phase");
+    }
   const indexes = new Set([0]),
     seen = new Set<string>();
   let prior = -1;
@@ -86,7 +124,7 @@ export function validateSchedule(x: Expense) {
   const boundaries = [
     ...x.revisions,
     ...(x.changes ?? [])
-      .filter((c) => c.index > 0)
+      .filter((c) => !c.offer && c.index > 0)
       .map((c) => ({
         index: c.index,
         origin: c.index,
@@ -97,7 +135,10 @@ export function validateSchedule(x: Expense) {
   ].sort((a, b) => a.index - b.index);
   for (const r of [active(x, 0), ...boundaries]) {
     const { unit, count } = terms(x, r.index);
-    if (r.origin < (x.changes?.findLast((c) => c.index <= r.index)?.index ?? 0))
+    if (
+      r.origin <
+      (x.changes?.findLast((c) => !c.offer && c.index <= r.index)?.index ?? 0)
+    )
       conflict("origin");
     civil(r.anchor);
     if (
@@ -135,7 +176,18 @@ export function validateSchedule(x: Expense) {
     const here = occurrence(x, i),
       before = occurrence(x, i - 1),
       after = occurrence(x, i + 1);
-    if (!within(x, here)) throw RangeError("termination");
+    if (
+      !within(x, here) &&
+      !(
+        x.freeFrom &&
+        i === 0 &&
+        here &&
+        !x.payments &&
+        !x.overrides.length &&
+        !x.revisions.length
+      )
+    )
+      throw RangeError("termination");
     if (
       (i > 0 && (!before || before.due >= here.due)) ||
       (after && after.due <= here.due)
@@ -258,7 +310,10 @@ export function status(
     )
   )
     return "ending";
-  if (x.status === "trial") return "trial";
+  if (x.freeFrom) {
+    if (x.billingEnd && x.billingEnd < today) return "expired";
+    if (today >= x.freeFrom && today <= trialEnd(x)!) return "trial";
+  } else if (x.status === "trial") return "trial";
   return due && diff(today, due.due) <= x.reminderDays ? "upcoming" : "active";
 }
 
@@ -299,10 +354,15 @@ export function terms(x: Expense, index: number): Price {
   return { currency, amountMinor, unit, count };
 }
 export function effective(x: Expense, day: Civil) {
-  const c = x.changes?.findLast((v) => v.anchor <= day);
+  if (x.freeFrom && day < occurrence(x, 0)!.due)
+    return { ...x, amountMinor: "0" };
+  const c = x.changes?.findLast(
+    (v) => (v.offer ? occurrence(x, v.index)!.due : v.anchor) <= day,
+  );
   return c ? { ...x, ...terms(x, c.index) } : x;
 }
 export function nextDue(x: Expense, today: Civil) {
+  if (x.archived && phased(x)) return null;
   let o = firstBill(x, today);
   if (!x.payments) return o;
   const done = new Set(x.payments.map((p) => p.index));
@@ -322,13 +382,13 @@ export function revise(x: Expense, c: Change, today: Civil) {
   if (
     !within(x, o) ||
     o.due < today ||
-    c.anchor < today ||
+    (!c.offer && c.anchor < today) ||
     c.unit === "once" ||
     x.unit === "once" ||
     !Number.isInteger(c.count) ||
     c.count < 1 ||
     c.count > 10000 ||
-    c.amountMinor === null ||
+    (!c.offer && c.amountMinor === null) ||
     x.payments?.some((p) => p.index >= c.index) ||
     x.changes?.some((r) => r.index >= c.index) ||
     x.revisions.some((r) => r.index >= c.index) ||

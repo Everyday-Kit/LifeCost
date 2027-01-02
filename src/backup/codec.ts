@@ -72,7 +72,8 @@ function expense(x: Expense) {
       ["active", "trial"].includes(x.status),
   );
   ensure(
-    minor(x.amountMinor, x) || (x.amountMinor === null && x.status === "trial"),
+    minor(x.amountMinor, x) ||
+      (x.amountMinor === null && (x.status === "trial" || !!x.freeFrom)),
   );
   ensure(x.depositMinor === null || minor(x.depositMinor, x));
   ensure(integer(x.reminderDays) && (x.url === "" || safeUrl(x.url)));
@@ -104,6 +105,7 @@ function expense(x: Expense) {
   for (const r of [x, ...x.revisions])
     ensure(["anchor", "last", "quarter"].includes(r.rule));
   for (const o of x.overrides) shape(o, "id date");
+  if ("freeFrom" in x) ensure(valid(x.freeFrom));
   validateSchedule(x);
   if (Object.hasOwn(x, "outstandingIndex")) {
     const bill = outstanding(x);

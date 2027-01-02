@@ -1,7 +1,11 @@
+import { transitions } from "./phases.ts";
 import { civil, diff, first, last, move } from "./dates.ts";
 import { forecast } from "./schedule.ts";
 import type { Expense } from "./model.ts";
 type Kind =
+  | "trialEnd"
+  | "promoEnd"
+  | "phaseReminder"
   | "payments"
   | "paid"
   | "skipped"
@@ -28,7 +32,7 @@ export function events(
   if (diff(from, to) < 0 || diff(from, to) > 366) throw RangeError("range");
   const result: EventRow[] = [];
   for (const x of rows) {
-    function add(date: string, kind: Kind, index?: number) {
+    function add(date: string, kind: Kind, index?: number, marker = "end") {
       if (date < from || date > to) return;
       if (exporting && result.length >= 2000) throw RangeError("limit");
       result.push({
@@ -36,13 +40,23 @@ export function events(
         date,
         kind,
         index,
-        uid: [x.id, kind, index ?? "end"].join(".") + "@lifecost.local",
+        uid: [x.id, kind, index ?? marker].join(".") + "@lifecost.local",
       });
     }
     if (!exporting)
       for (const p of x.payments ?? [])
         add(p.state === "paid" ? p.actual.date : p.due, p.state, p.index);
     if (x.archived) continue;
+    for (const e of transitions(x)) {
+      add(e.date, e.kind, undefined, e.id);
+      if (
+        !exporting &&
+        e.date >= today &&
+        e.lead &&
+        diff(first, e.date) >= e.lead
+      )
+        add(move(e.date, -e.lead), "phaseReminder", undefined, e.id);
+    }
     for (const k of ["contractEnd", "serviceEnd", "billingEnd"] as const)
       if (x[k]) add(x[k]!, k);
     for (const o of forecast(x, from, to))
@@ -123,9 +137,14 @@ export function ics(
   ];
   for (const e of rows) {
     if (
-      !["payments", "serviceEnd", "billingEnd", "contractEnd"].includes(
-        e.kind,
-      ) ||
+      ![
+        "trialEnd",
+        "promoEnd",
+        "payments",
+        "serviceEnd",
+        "billingEnd",
+        "contractEnd",
+      ].includes(e.kind) ||
       !/^[\w.@-]+$/.test(e.uid)
     )
       throw RangeError("event");

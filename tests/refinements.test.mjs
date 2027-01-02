@@ -115,3 +115,75 @@ test("P2 combined daily usage plus 40 monthly plans and 20 items with annual ser
     );
   }
 });
+import { boundary, withOffers, transitions } from "../src/domain/phases.ts";
+import {
+  effective,
+  terms,
+  forecast,
+  occurrence,
+  correct,
+  resolveBill,
+} from "../src/domain/schedule.ts";
+import { events, ics } from "../src/domain/calendar.ts";
+const plan = {
+  ...expense,
+  anchor: "2027-01-09",
+  unit: "month",
+  freeFrom: today,
+  amountMinor: "999",
+};
+const offer = (index, amountMinor) => ({
+  index,
+  price: { currency: "CNY", amountMinor },
+});
+test("trial is not ordinal zero, unknown does not create cash, boundaries retain offsets", () => {
+  const x = withOffers(plan, [offer(1, "1999"), offer(4, null)], today);
+  assert.equal(boundary(x, 0, { unit: "day", length: 31 }), 1);
+  assert.throws(() => boundary(x, 0, { unit: "day", length: 30 }));
+  assert.equal(effective(x, today).amountMinor, "0");
+  assert.equal(terms(x, 4).amountMinor, null);
+  assert.equal(effective(x, "2027-02-09").amountMinor, "1999");
+  assert.equal(forecast(x, today, "2027-01-08").length, 0);
+  assert.equal(occurrence(x, 0).id, "r:0");
+  assert.equal(transitions(x)[0].date, "2027-01-08");
+  assert.equal(x.payments, undefined);
+  const stop = { ...x, billingEnd: "2027-01-05", renewal: "none" };
+  assert.equal(forecast(stop, today, "2027-05-09").length, 0);
+  assert.equal(transitions(stop).length, 1);
+  for (const value of [x, stop])
+    assert.deepEqual(
+      decode(encode({ ...empty(), expenses: [value] }, today), today)
+        .expenses[0],
+      value,
+    );
+  const y = withOffers(
+    { ...plan, anchor: "2027-01-31", billingDateOffsetDays: -1 },
+    [offer(1, "0"), offer(3, "500"), offer(6, "2000")],
+    today,
+  );
+  assert.equal(occurrence(y, 2).due, "2027-03-30");
+  assert.equal(terms(y, 1).amountMinor, "0");
+  const corrected = correct(y, 1, {
+    scope: "single",
+    date: "2027-02-26",
+  }).expense;
+  assert.equal(transitions(corrected)[1].date, "2027-02-25");
+  const paid = resolveBill(
+    y,
+    1,
+    {
+      state: "paid",
+      notes: "",
+      actual: { currency: "CNY", minor: "0", date: today },
+    },
+    today,
+    stamp,
+  );
+  assert.throws(() => withOffers(paid, [], today));
+  assert.throws(() => withOffers(y, [], "2027-04-01"));
+  assert.throws(() => correct(y, 0, { scope: "single", date: today }));
+  assert.match(
+    ics(events([y], today, "2027-12-31", today, true), stamp, (k) => k),
+    /UID:r.promoEnd.1@/,
+  );
+});

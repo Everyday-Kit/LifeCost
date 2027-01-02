@@ -1,3 +1,4 @@
+import { phasePanel } from "./phases";
 import { effective, terms } from "../domain/schedule";
 import { ledger } from "./ledger";
 import { expenseTypes } from "../domain/expense-types";
@@ -134,6 +135,8 @@ export function expenseDetail(
     }
     d.body.append(details);
   }
+  if (x.freeFrom || x.changes?.some((c) => c.offer))
+    d.body.append(phasePanel(x, today, period));
   ledger(port, service, d, x);
   const error = actions(port, d, x, (b) =>
     editor(port, service, preferences, b, x, d.done),
@@ -289,7 +292,8 @@ export function recurring(
       (v === "unarchived"
         ? !x.archived
         : v === "trial"
-          ? !x.archived && x.status === v
+          ? !x.archived &&
+            (x.freeFrom ? lookup.get(x)!.state === v : x.status === v)
           : lookup.get(x)!.state === v),
     (a, b, s) => {
       if (s === "price")

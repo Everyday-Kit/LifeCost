@@ -1,3 +1,4 @@
+import { transitions } from "./phases.ts";
 import { grouped } from "./entries.ts";
 import { diff, last, move } from "./dates.ts";
 import { plus, type Fraction, type Currency } from "./money.ts";
@@ -9,7 +10,15 @@ export type Entry = {
   record: Expense;
   index?: number;
   date: string;
-  kind: "payments" | "serviceEnd" | "contractEnd" | "billingEnd" | "overdue";
+  kind:
+    | "trialEnd"
+    | "promoEnd"
+    | "phaseReminder"
+    | "payments"
+    | "serviceEnd"
+    | "contractEnd"
+    | "billingEnd"
+    | "overdue";
 };
 function add(map: Totals, c: Currency, v: Fraction) {
   const prev = map.get(c);
@@ -60,6 +69,20 @@ export function overview(data: Data, today: string, days: 7 | 30) {
       const date = record[kind];
       if (date && date >= today && date <= end)
         expires.push({ record, date, kind });
+    }
+    for (const e of transitions(record)) {
+      if (e.date >= today && e.date <= end)
+        expires.push({ record, date: e.date, kind: e.kind });
+      if (
+        e.lead &&
+        diff(today, e.date) >= e.lead &&
+        diff(end, e.date) <= e.lead
+      )
+        expires.push({
+          record,
+          date: move(e.date, -e.lead),
+          kind: "phaseReminder",
+        });
     }
     const events = forecast(record, today, end);
     for (const o of events) {

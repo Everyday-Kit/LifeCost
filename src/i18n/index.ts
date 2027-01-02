@@ -3,6 +3,40 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  phaseReminder: ["Pricing Reminder", "价格阶段提醒"],
+
+  addTrial: ["Add Free Trial", "添加免费试用"],
+  freeFrom: ["Free Access Starts", "免费试用开始日"],
+  freeTrial: ["Free Trial", "免费试用"],
+  trialEnd: ["Free Trial Ends", "免费试用结束"],
+  promoEnd: ["Offer Ends", "优惠结束"],
+  trialDays: ["Free Days", "免费天数"],
+  setCharge: ["Set First Bill from Free Days", "按免费天数设置首期扣款日"],
+  phaseHelp: [
+    "The main price applies from the first bill. Free access ends the day before it. Each new price starts on the next charge after the specified duration. Leave a future amount blank only if unknown.",
+    "主金额从首期扣款日起生效，免费试用截至前一天。下阶段在指定时长后的扣款日生效。未来金额未知时才留空。",
+  ],
+  newPrice: ["Add Price Change", "添加价格变更"],
+  nextPrice: ["Next Price", "下一阶段金额"],
+  durationBy: ["Previous Phase Length", "上一阶段时长"],
+  cycles: ["Billing Cycles", "计费周期数"],
+  byDate: ["Next Charge Date", "下阶段扣款日"],
+  phaseLength: ["Duration", "时长"],
+  phaseConflict: [
+    "Check phase order, history and dates. Each boundary must match an existing bill. Resolve later corrections or decisions first.",
+    "请检查阶段顺序、历史与日期。分界日必须是已有扣款日，请先处理后续日期修正或付款决定。",
+  ],
+  regularPrice: ["Regular Monthly Rate", "常规折合月成本"],
+  nowPrice: ["Current Monthly Rate", "当前折合月成本"],
+  intro: ["Introductory Price", "首期优惠"],
+  promo: ["Promotional Price", "促销价格"],
+  regular: ["Regular Price", "常规价格"],
+  phaseNow: ["Current Phase", "当前阶段"],
+  firstCharge: ["First Planned Charge", "首次计划扣款"],
+  transition: ["Next Transition", "下次价格变化"],
+  phasePreview: ["Planned Charges", "计划扣款"],
+  notStarted: ["Not Started", "未开始"],
+
   nearCap: [
     "Storage is nearing a limit. Back up now. Payments and changes share 10,000 financial rows with item entries. Usage has 80,000 separate rows. All share 6 MiB.",
     "接近容量上限，请及时备份。付款、变价和物品收支共限 10,000 条，使用记录另限 80,000 条。合计限 6 MiB。",

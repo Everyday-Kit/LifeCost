@@ -1,3 +1,4 @@
+import { priceFields, phasePanel } from "./phases";
 import { expenseTypes, recommendType } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
@@ -300,6 +301,13 @@ export function editor(
     read,
     onSave,
   );
+  const phases = priceFields(
+    port,
+    x,
+    anchor,
+    () => money.choice.value as Currency,
+    update,
+  );
   preview.dataset.testid = "preview";
   preview.setAttribute("aria-live", "polite");
   function read(report: boolean): Expense | null {
@@ -351,7 +359,10 @@ export function editor(
         return null;
       if (!anchor.check(true) || !dates.every((k) => dateFields[k].check(true)))
         return null;
-      if (!price && (money.amount.value || record.status !== "trial")) {
+      if (
+        !price &&
+        (money.amount.value || (record.status !== "trial" && !phases.trial()))
+      ) {
         if (!money.amount.value) money.report(t("invalid"));
         return fail("invalid");
       }
@@ -389,17 +400,23 @@ export function editor(
       return fail("badRange");
     }
     try {
-      validateSchedule(record);
+      const result = phases.read(record, report);
+      validateSchedule(result);
+      return result;
     } catch {
+      if (phases.trial() || x.changes || phases.root.open) {
+        if (report) phases.root.open = true;
+        return fail("phaseConflict");
+      }
       return fail("badSchedule");
     }
-    return record;
   }
   function update() {
     preview.replaceChildren();
     const v = read(false);
     if (v)
       preview.append(
+        phasePanel(v, port.today(), period),
         ratePanel(
           effective(v, port.today()),
           preferences(),
@@ -423,6 +440,7 @@ export function editor(
     warning,
     preview,
     options,
+    phases.root,
   );
   form.oninput = (event) => {
     if (
