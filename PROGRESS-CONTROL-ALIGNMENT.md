@@ -6,3 +6,5 @@
 - Default borders match TimeAtlas and intentionally fall below 3:1. Higher-contrast preference retains the previous boundary colors; preserve danger and focus behavior.
 
 - Security follow-up: 270102-011 CI installed dependencies, then stopped on esbuild 0.27.7 (one low finding; critical finding resolved). Updated esbuild and 26 optional platform packages to 0.28.1 in 270102-012; maintain full npm audit gate. Await actual CI results before retiring this log.
+
+- Follow-up verification on 270102-017 completed. See [UI acceptance](UI-REPORT.md) for full browser, contrast, dependency, build and live release results. Physical iOS verification remains separate.
