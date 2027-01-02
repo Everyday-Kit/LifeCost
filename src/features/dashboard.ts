@@ -1,3 +1,4 @@
+import { grouped } from "../domain/entries";
 import { terms, effective } from "../domain/schedule";
 import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
@@ -184,7 +185,13 @@ export function dashboard(
           return infoRow(
             el("strong", "", x.name),
             live(() =>
-              valued(x.currency, ownership(x, today).daily, fx, service, today),
+              summary(
+                grouped(x, ownership(x, today).days),
+                fx,
+                service,
+                today,
+                "itemDaily",
+              ),
             ),
             detail,
           );

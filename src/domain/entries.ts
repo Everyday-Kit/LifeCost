@@ -35,3 +35,52 @@ export function inside(x: Item, e: CostEntry) {
       : credit(e.kind) || !x.end || e.date <= x.end)
   );
 }
+import { sum, type Currency, type Fraction } from "./money.ts";
+import type { Cash, Evidence } from "./model.ts";
+export type Movement = Cash & Evidence & { sign: 1 | -1 };
+export function movements(x: Item): Movement[] {
+  return [
+    {
+      ...x.evidence,
+      date: x.acquired,
+      currency: x.currency,
+      minor: x.purchaseMinor,
+      sign: 1,
+    },
+    ...(migrateItem(x).entries ?? []).map((e) => ({
+      ...e,
+      sign: credit(e.kind) ? (-1 as const) : (1 as const),
+    })),
+  ];
+}
+export function grouped(x: Item, days = 1) {
+  const values = sum(
+    movements(x).map((e) => ({
+      currency: e.currency,
+      minor: BigInt(e.minor) * BigInt(e.sign),
+    })),
+  );
+  return new Map<Currency, Fraction>(
+    Array.from(values, ([c, n]) => [c, { n, d: BigInt(days) }]),
+  );
+}
+export function changeEntry(x: Item, id: string, next?: CostEntry) {
+  const entries = (x.entries ?? []).filter((e) => e.id !== id);
+  if (next) {
+    if (
+      next.id !== id ||
+      !inside(x, next) ||
+      (next.kind === "resale" && entries.some((e) => e.kind === "resale"))
+    )
+      throw RangeError("entry");
+    entries.push(next);
+  }
+  const result = { ...x, entries } as Item;
+  if (!entries.length) delete result.entries;
+  if (id === "disposal")
+    result.recoveryMinor =
+      next?.kind === "resale" && next.currency === x.currency
+        ? next.minor
+        : null;
+  return result;
+}

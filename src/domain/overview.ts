@@ -1,3 +1,4 @@
+import { grouped } from "./entries.ts";
 import { diff, last, move } from "./dates.ts";
 import { plus, type Fraction, type Currency } from "./money.ts";
 import { ahead, monthlyTotals, ownership } from "./cost.ts";
@@ -34,8 +35,10 @@ export function overview(data: Data, today: string, days: 7 | 30) {
   );
   for (const item of items) {
     const cost = ownership(item, today);
-    add(net, item.currency, { n: cost.net, d: 1n });
-    add(daily, item.currency, cost.daily);
+    for (const [c, v] of grouped(item)) {
+      add(net, c, v);
+      add(daily, c, { n: v.n, d: BigInt(cost.days) });
+    }
   }
   const bills: Entry[] = [],
     expires: Entry[] = [],

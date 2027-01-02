@@ -154,3 +154,46 @@ test("early zero payment, undo and skip are keyed by ordinal, revisions reset of
   assert.throws(() => revise(z, { ...c, index: 1 }, today));
   assert.equal(yearEnd("2024-02-29"), "2025-02-27");
 });
+import { changeEntry, grouped } from "../src/domain/entries.ts";
+import { ownership } from "../src/domain/cost.ts";
+test("disposal is idempotent and post-sale refunds do not extend ownership", () => {
+  for (const recoveryMinor of [null, "0", "500"]) {
+    const legacy = {
+      ...item,
+      recoveryMinor,
+      end: "2017-01-02",
+      status: "sold",
+    };
+    const d = decode(
+      JSON.stringify({
+        app: "LifeCost",
+        version: 5,
+        scaleVersion: 1,
+        data: { ...empty(), items: [legacy] },
+      }),
+      today,
+    );
+    assert.deepEqual(decode(encode(d, today), today), d);
+    assert.equal(
+      d.items[0].entries?.length ?? 0,
+      recoveryMinor === null ? 0 : 1,
+    );
+    const refund = {
+      ...audit,
+      name: "",
+      id: "a",
+      date: today,
+      kind: "refund",
+      currency: "ETH",
+      minor: "1",
+    };
+    const x = changeEntry(d.items[0], "a", refund);
+    assert.equal(ownership(x, today).days, 2);
+    assert.equal(grouped(x).get("CNY").n, 50n - BigInt(recoveryMinor ?? 0));
+    assert.equal(grouped(x).get("ETH").n, -1n);
+    assert.throws(() =>
+      changeEntry(x, "a", { ...refund, kind: "maintenance" }),
+    );
+    assert.deepEqual(changeEntry(x, "a"), d.items[0]);
+  }
+});

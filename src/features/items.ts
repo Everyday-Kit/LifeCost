@@ -1,3 +1,5 @@
+import { entries } from "./entries";
+import { grouped, inside } from "../domain/entries";
 import type { Item } from "../domain/model";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
@@ -17,7 +19,7 @@ import {
   raw,
   recordFields,
 } from "./records";
-import { valued } from "./valuation";
+import { summary, valued } from "./valuation";
 import { category } from "./categories";
 function itemCost(x: Item, port: Port, service: Exchange) {
   const today = port.today(),
@@ -25,6 +27,13 @@ function itemCost(x: Item, port: Port, service: Exchange) {
     p = port.data.fx;
   if (ahead(x, today)) return panel("field", t("dateAhead"));
   const { days, daily, net } = ownership(x, today);
+  if (grouped(x).size > 1)
+    return panel(
+      "stack",
+      summary(grouped(x), p, service, today, "net"),
+      infoRow(t("holding"), String(days)),
+      summary(grouped(x, days), p, service, today, "itemDaily"),
+    );
   return panel(
     "stack",
     infoRow(t("itemDaily"), valued(c, daily, p, service, today)),
@@ -76,6 +85,11 @@ export function itemEditor(
     t("recovery"),
     raw(x.recoveryMinor, x.currency),
   );
+  const sold = x.entries?.some((e) => e.kind === "resale");
+  if (sold) {
+    recovery.control.disabled = true;
+    price.choice.disabled = true;
+  }
   const acquired = dateInput({
     today: port.today,
     label: t("acquired"),
@@ -101,6 +115,10 @@ export function itemEditor(
     disabled: (d) => d < acquired.control.value || d < start.control.value,
   });
   end = disposalDate;
+  if (sold) {
+    disposalDate.control.disabled = true;
+    disposalDate.open.disabled = true;
+  }
   const status = choice(
     "status",
     ["owned", "sold", "retired"] as const,
@@ -108,7 +126,7 @@ export function itemEditor(
   );
   const disposal = list(
     end.root,
-    recovery.root,
+    sold ? el("small", "", t("entryHelp")) : recovery.root,
     el("small", "", t("disposalHelp")),
   );
   const preview = list();
@@ -154,6 +172,10 @@ export function itemEditor(
       recoveryMinor: proceeds,
     };
     try {
+      if (item.entries?.some((e) => !inside(item, e))) {
+        if (report) error.textContent = t("entryHelp");
+        return null;
+      }
       ownership(item, port.today());
       return item;
     } catch {
@@ -204,10 +226,7 @@ export function itemDetail(
   );
   for (const key of ["acquired", "firstUse", "end"] as const)
     if (x[key]) d.body.append(infoRow(t(key), formatDate(x[key]!)));
-  if (x.recoveryMinor !== null)
-    d.body.append(
-      infoRow(t("recovery"), moneyDisplay(BigInt(x.recoveryMinor), x.currency)),
-    );
+  entries(port, x, d);
   if (x.notes) d.body.append(el("p", "", x.notes));
   actions(port, d, x, (b) => itemEditor(port, service, b, x, d.done));
 }
@@ -232,7 +251,15 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
     for (const [x, a] of amounts)
       a.replaceChildren(
         metrics.get(x)
-          ? valued(x.currency, metrics.get(x)!.daily, data.fx, service, today)
+          ? grouped(x).size > 1
+            ? summary(
+                grouped(x, metrics.get(x)!.days),
+                data.fx,
+                service,
+                today,
+                "itemDaily",
+              )
+            : valued(x.currency, metrics.get(x)!.daily, data.fx, service, today)
           : t("dateAhead"),
       );
   }
@@ -294,7 +321,9 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
               "purchaseMinor" in v
                 ? s === "price"
                   ? { n: BigInt(v.purchaseMinor), d: 1n }
-                  : (metrics.get(v)?.daily ?? null)
+                  : grouped(v).size === 1
+                    ? (metrics.get(v)?.daily ?? null)
+                    : null
                 : null,
             ),
     show,

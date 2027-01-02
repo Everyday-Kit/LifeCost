@@ -1,3 +1,4 @@
+import { grouped } from "../domain/entries.ts";
 import type { Data } from "../domain/model.ts";
 import { decimal, type Currency } from "../domain/money.ts";
 import { payable } from "../domain/schedule.ts";
@@ -55,9 +56,12 @@ export function csv(data: Data, today: string, names: Record<string, string>) {
         firstUse: x.firstUse,
         end: x.end,
         recovery: amount(x.recoveryMinor),
-        net: value ? decimal(value.net, currency) : "",
+        net: value && grouped(x).size === 1 ? decimal(value.net, currency) : "",
         holding: value ? String(value.days) : "",
-        itemDaily: value ? decimal(round(value.daily), currency) : "",
+        itemDaily:
+          value && grouped(x).size === 1
+            ? decimal(round(value.daily), currency)
+            : "",
       });
     }
     rows.push(columns.map((k) => cell(row[k] ?? "")).join(","));

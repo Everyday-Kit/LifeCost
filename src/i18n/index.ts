@@ -3,6 +3,18 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  entryKind: ["Entry Type", "明细类型"],
+  maintenance: ["Maintenance", "维修"],
+  accessory: ["Accessory", "配件"],
+  otherCost: ["Other Cost", "其他费用"],
+  refund: ["Refund", "退款"],
+  resale: ["Resale", "出售收入"],
+  entryHelp: [
+    "Set disposal first for resale. Record one sale on that day. Edit or remove it here before changing disposal. Later refunds and recoveries are allowed.",
+    "出售前先填写处置日，出售收入只记一次。修改处置前请先在明细中处理出售收入。处置后仍可补录退款与其他回收。",
+  ],
+  costHistory: ["Costs and Recoveries", "费用与回收"],
+  addEntry: ["Add Entry", "添加明细"],
   historyLock: [
     "Resolve conflicting corrections or history first. Use a future change for new terms.",
     "请先处理冲突的修正或历史记录。调价或变更周期请使用未来变更。",

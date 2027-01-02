@@ -4,3 +4,5 @@ Base f7d40e2, 270102-044. Baseline build 47,244 JS and 4,889 CSS gzip, 162,682 r
 P1.0 — Both browser engines passed calendar_ui including Jan 2 cutoff and both themes/locales. Baseline performance median Chromium 61.5/26.6/34 ms, WebKit 240/27/196. Full dependency audit clean. Snapshot probe (daily, 40 monthly, 20 annual services) 287953/1322711/2619346 bytes in 1/5/10 years. Removed duplicate validation of identical bytes. See schema. Next P1.1.
 
 P1.1 — One occurrence generator for revision boundaries, forecast, unpaid and skipped decisions. Explicit edits and revision checks prevent duplicates. Resolution saves a plan snapshot and restores eligible manual reminders on undo. Confirmed cascade only. TypeScript and 35 tests incl. early zero ETH, skip, Jan 31, offset conflicts and version round trip. Next P1.2.
+
+P1.2 — 36 tests pass, including deterministic v5 recovery conversion, post-disposal ETH refund, frozen days, zero and negative net. Group per code before any reference conversion. Next P1.4.

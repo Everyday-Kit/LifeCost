@@ -1,3 +1,4 @@
+import { grouped } from "./entries.ts";
 import { effective } from "./schedule.ts";
 import { plus } from "./money.ts";
 import type { Expense, Item } from "./model.ts";
@@ -56,12 +57,15 @@ export function ownership(x: Item, today: string) {
   )
     throw RangeError("ownership");
   const days = inclusive(x.acquired, x.end ?? today),
-    net = BigInt(x.purchaseMinor) - BigInt(x.recoveryMinor ?? 0);
+    net = grouped(x).get(x.currency)!.n;
   return { days, net, daily: { n: net, d: BigInt(days) } };
 }
 
 // A westward timezone change can make a previously valid item look
 // future-dated. Never invent days or erase the source to repair that gap.
 export function ahead(x: Item, today: string) {
-  return [x.acquired, x.firstUse, x.end].some((d) => d !== null && d > today);
+  return (
+    !!x.entries?.some((e) => e.date > today) ||
+    [x.acquired, x.firstUse, x.end].some((d) => d !== null && d > today)
+  );
 }
