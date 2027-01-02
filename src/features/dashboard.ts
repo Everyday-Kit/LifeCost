@@ -123,19 +123,22 @@ export function dashboard(
   function draw() {
     amounts.length = 0;
     const a = overview(data, today, days);
-    const recurring = card(
-      "section",
-      el("h2", "", t("annualized")),
-      el(
-        "div",
-        "stack metric-grid",
-        total(a.monthly, "monthlyRate"),
-        total(a.annual, "yearlyRate"),
-      ),
-      unknown(a.commitments.filter((x) => x.amountMinor === null).length),
-      el("small", "", t("estimate")),
-      el("small", "", t("runHint")),
-    );
+    // Do not create detached annual totals or FX subscriptions for Insights.
+    const recurring = insights
+      ? card("section", el("h2", "", t(byType ? "typeBreakdown" : "breakdown")))
+      : card(
+          "section",
+          el("h2", "", t("annualized")),
+          el(
+            "div",
+            "stack metric-grid",
+            total(a.monthly, "monthlyRate"),
+            total(a.annual, "yearlyRate"),
+          ),
+          unknown(a.commitments.filter((x) => x.amountMinor === null).length),
+          el("small", "", t("estimate")),
+          el("small", "", t("runHint")),
+        );
     if (!a.commitments.length) recurring.append(el("small", "", t("nothing")));
     const items = card(
       "section",
@@ -151,20 +154,15 @@ export function dashboard(
     if (data.items.some((x) => !x.archived && ahead(x, today)))
       items.append(el("small", "warning", t("outOfRange")));
     const groups = partition(a.commitments, byType ? "type" : "categoryId");
-    const breakdowns = insights
-      ? card("section", el("h2", "", t(byType ? "typeBreakdown" : "breakdown")))
-      : recurring;
     const entries = byType
       ? expenseTypes.map((id) => ({ id, label: t(id) }))
       : data.categories.map((c) => ({ id: c.id, label: category(c) }));
     for (const { id, label } of entries) {
       const rows = groups.get(id);
-      if (rows) breakdowns.append(breakdown(label, rows));
+      if (rows) recurring.append(breakdown(label, rows));
     }
     if (insights) {
-      if (!a.commitments.length)
-        breakdowns.append(el("small", "", t("nothing")));
-      body.replaceChildren(breakdowns, items);
+      body.replaceChildren(recurring, items);
     } else {
       const ending = a.commitments.filter((x) =>
         [x.serviceEnd, x.contractEnd, x.billingEnd].some(

@@ -110,7 +110,7 @@ const copy = {
     "Includes ending commitments through their final billable or service day. Excludes refundable deposits and one-time charges.",
     "含即将结束的周期支出，计至计费或服务截止日。可退押金与一次性费用不计入。",
   ],
-  termTotal: ["Of Which Ending Soon", "其中即将结束"],
+  termTotal: ["Ending Soon (Included)", "其中即将结束"],
 
   addItem: ["Add Item", "新增物品"],
   noItems: [

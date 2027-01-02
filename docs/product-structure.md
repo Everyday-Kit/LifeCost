@@ -7,7 +7,7 @@ The table is a low-fidelity wireframe. Read each mobile cell from top to bottom.
 | #overview 概览      | Monthly · annual by currency / next payments / expirations / active item costs       | Paired metrics and stacked events     | Event → corresponding detail                                                              |
 | #recurring 周期支出 | Title + Add / monthly per currency / filters / amount and period rows with next date | Summary above list with actions at right     | Row → detail → Edit or pencil → Edit                                        |
 | #items 物品         | Title + Add / status filters / net daily amounts with days held                      | Filters, list and detail dialog       | Row → purchase, recovery, disposal → Edit                                                 |
-| #insights 统计      | Recurring mix / daily holding rates                              | Category and ownership sections         | Expand category → detail                                                              |
+| #insights 统计      | Recurring by category or type / daily holding rates                              | Category and ownership sections         | Expand category → detail                                                              |
 | Settings 设置       | Language and appearance / data / offline and version                                 | Centered scrollable panel                    | JSON file → review counts and conflicts → confirm or cancel                               |
 | Add or edit         | Title × / labeled fields / preview / Cancel, Save                                    | Same centered panel                          | Name, category, amount, period and date → review → save. Items use acquisition and price. |
 

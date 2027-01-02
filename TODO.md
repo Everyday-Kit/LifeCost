@@ -82,13 +82,13 @@ Editable categories with stable IDs, local icons, uncategorized fallback; confir
 
 ## UX specification and wireframes
 
-Mobile bottom tabs: Overview | Recurring | Items | Insights / 概览 | 周期支出 | 物品 | 统计. Desktop sidebar/top nav with responsive content. Settings from header. Rent is a recurring type, not separate navigation. Consistent accessible forms/dialogs, cancel/save and confirmed destructive actions; empty/loading/error states; fictional sample data opt-in.
+Mobile bottom tabs: Overview | Recurring | Items | Insights / 概览 | 周期支出 | 物品 | 统计. Desktop sidebar/top nav with responsive content. Settings from header. Use Housing and Contract for new leases under Recurring. Consistent accessible forms/dialogs, cancel/save and confirmed destructive actions; empty/loading/error states; fictional sample data opt-in.
 
 Overview:
     LifeCost                               Settings
     Monthly recurring      Annual equivalent
     CNY 4,236                 ¥50,832
-    Fixed expenses         Subscriptions
+    Contracts              Subscriptions
     ¥3,868                 ¥368
     Upcoming payments / Expirations
     Apartment rent      Jan 01    ¥10,800   1 day
@@ -102,7 +102,7 @@ All sample data illustrative. Separate upcoming payment/expiry event labels, 7/3
 Recurring:
     Recurring expenses                         [+]
     Monthly equivalent                         ¥4,236
-    All | Subscriptions | Fixed | Ending
+    All | Subscription | Contract | Recurring Bill | Other
     Search                         Sort: next due
     Apartment rent            ¥10,800 / quarter
     Next payment Jan 01 · Contract ends Jun 30

@@ -14,4 +14,17 @@ correct returns a copy, affected overrides, offset and up to four dates. Single 
 
 The 7 and 30 day event ranges are [today, today + N − 1] in local civil days, capped at the last representable date. Generate each charge once via forecast. Include known one-time charges in the event window. A service, contract or billing expiry contributes no charge. Outstanding reminders before today stay in a separate list. Never infer settlement after midnight. A confirmed override owns the effective date even when a rule also has an offset. Retaining an offset during re-anchoring subtracts that offset once from the selected effective date to recover the new nominal anchor.
 
-Group run-rates by original code before FX or display rounding. Unknown trial prices remain visible in excluded counts. Subscriptions and fixed commitments (rent and other) partition recurring totals. Ending commitments overlap that partition and are shown only for context. Archived or disposed items do not contribute to active ownership summaries. Sum individual daily fractions directly. Never divide the combined net cost by the combined or oldest duration.
+Group run-rates by original code before FX or display rounding. Unknown trial prices remain visible in excluded counts. Subscription, Contract, Recurring Bill and Other partition recurring totals. Ending commitments overlap that partition and are shown only for context. Archived or disposed items do not contribute to active ownership summaries. Sum individual daily fractions directly. Never divide the combined net cost by the combined or oldest duration.
+
+## Expense type and purpose
+
+[Expense types](../src/domain/expense-types.ts) describe the nature of the commitment. Category describes purpose. Each expense has one of each and any pairing is valid. Use Housing with Contract for a new lease. Insurance and long-term services can also be contracts. Recurring Bill allows an estimated amount which can be edited as a current assumption. There is no payment event, price history or automatic adjustment. Automatic debit and manual payment describe the existing automatic and manual modes. The none mode still requires a final billable date for repeating schedules.
+
+| Stable category IDs | Suggested type on entry |
+| --- | --- |
+| housing, insurance, education | contract |
+| utilities, telecom | bill |
+| subscriptions, software, cloud, fitness | subscription |
+| transport, health, food, pets, finance, other, legacy and custom IDs | other |
+
+The initial purpose is other. A user change of type pins it for that draft. Changing purpose during editing cannot reclassify the record. No type affects charging dates, status, deposits, corrections, renewal, FX, precision or eligibility. Partition eligible rows by type or category ID. The same record may be viewed in each partition. Never add those views together or sum rounded subtotals. Treat the ending subset as context.

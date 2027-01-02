@@ -254,12 +254,13 @@ export function editor(
     bill: [mode.root, billHelp],
     other: [mode.root],
   } satisfies Record<Expense["type"], HTMLElement[]>;
+  let displayed: Expense["type"] | undefined;
   function arrange() {
     const key = type.value();
-    mode.relabel(
-      key === "bill" ? "paymentMode" : "renewal",
-      renewalLabels(key),
-    );
+    if (displayed === key) return;
+    displayed = key;
+    const labels = renewalLabels(key);
+    mode.relabel(labels === payment ? "paymentMode" : "renewal", labels);
     const front: HTMLElement[] = promote[key];
     priority.replaceChildren(...front);
     advanced.replaceChildren(

@@ -51,3 +51,7 @@ The toolbar language action uses a 14px strong text glyph. Show EN in Chinese an
 Keep the compact rate action together with the provider in the shared footer. Use the version link typography and minimum target. Keep active feedback visible above the mobile dock. Use the shared status messages in Preferences. Keep technical details out of business content and retain coverage warnings.
 
 Category lists and their manager use the same local stroke registry and theme-adaptive primary ink. Share the four cross-family categories. Distinguish recurring entertainment subscriptions from software tools and cloud infrastructure, and owned equipment from fitness services. Preserve custom wording in both languages.
+
+## Expense editor
+
+Keep name, category and type in a stable order above linked money, interval and billing anchor. Move existing fields after the anchor. Promote renewal, service expiry and trial status for Subscription. Promote both contract dates and refundable deposit for Contract. Show payment method and an estimate explanation for Recurring Bill. Other retains the general layout. Keep optional fields in Dates and Options and reveal required terms or populated fields moving there. Never rebuild the form, clear a linked amount or accept typed dates during a switch. Use the common Category / Type segmented choice for Insights.

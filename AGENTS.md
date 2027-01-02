@@ -49,3 +49,7 @@ before changing the integration. Other endpoints require explicit approval.
 - Use the fixed code-only toolbar Pure Select, then the target-language action, then Settings. Match the listbox to the anchor. Measure both the selected and unselected text centers. Preserve focus, button dimensions and one-row placement at 320px.
 - Restrict rate provider, observation dates and fetch metadata to footer and rate preferences. Keep precise originals, approximation, exclusions, stale warnings and missing coverage in business views. Use the one exchange service and bind updates to mounted views. Never reload to refresh rates.
 - Keep category IDs, original names and references stable. Filter by record family and retain historical selections. An authoritative category snapshot must survive deletion, migration, backup and offline reload. Only extend eligible legacy files within the existing byte and count limits. Never seed defaults during merge.
+
+## Expense purpose and nature
+
+Use the shared expenseTypes, recommendType and legacyType boundary. Categories describe purpose and can be customized. Type controls field priority and independent grouping. Never infer it on edit, restore or background changes. Only suggest by stable ID in a new draft until a user changes Type. Keep all calendar, money, linked deposit and correction controls alive when rearranging fields. Use the same eligible commitments and precise aggregation for each partition. A bill is a plan and implies no payment or constant price.

@@ -1,3 +1,4 @@
+import type { Builtin } from "./categories.ts";
 // Type describes a commitment, never its price behavior or payment state.
 export const expenseTypes = [
   "subscription",
@@ -19,7 +20,6 @@ export function legacyType(value: unknown): ExpenseType {
   throw Error("Invalid legacy expense type");
 }
 
-import type { Builtin } from "./categories.ts";
 // Suggestions apply only at entry time. A custom ID or broader legacy slot
 // carries no type information, regardless of its translated label.
 const suggested = new Map<Builtin, ExpenseType>([

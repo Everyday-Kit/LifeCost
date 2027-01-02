@@ -62,3 +62,5 @@ Use `languageToggle(action)` for a square target-language toolbar action. Mount 
 
 
 The toolbar variant is for 3–4 letter codes without leading glyphs. List width equals trigger width. The checkmark is outside the text flow. Use categoryOptions with a record scope and retained IDs for record selectors. Keep the manager on the shared Pure Select and icon registry.
+
+The shared field binding exposes caption, the associated label node. Use it to update labels even before attachment. The record choice helper relabels the same Pure Select using replace and preserves its value. For category recommendations call set silently and reserve the input event for the user's change. Move dateInput and linked money roots with their validation and draft state.
