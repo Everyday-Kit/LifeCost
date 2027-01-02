@@ -48,7 +48,7 @@ def category_upgrade(p):
         upload(old)
         replace()
         migrated=download()
-        assert migrated['version']==4
+        assert migrated['version']==5
         cats=migrated['data']['categories']
         assert cats[:3]==old['data']['categories']
         assert not {'home','housing','appliances'}.intersection(c['id'] for c in cats)

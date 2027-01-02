@@ -1,3 +1,4 @@
+import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import { type Expense } from "../domain/model";
@@ -283,7 +284,7 @@ export function recurring(
       return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0;
     },
     show,
-    ["all", "subscription", "rent", "other"],
+    ["all", ...expenseTypes],
   );
   view.append(
     display,

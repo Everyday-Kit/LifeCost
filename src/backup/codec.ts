@@ -1,3 +1,4 @@
+import { isExpenseType, legacyType } from "../domain/expense-types.ts";
 import { extendLegacy } from "./categories.ts";
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
 import { valid, last } from "../domain/dates.ts";
@@ -51,7 +52,7 @@ function expense(x: Expense) {
       (Object.hasOwn(x, "outstandingIndex") ? " outstandingIndex" : ""),
   );
   ensure(
-    ["subscription", "rent", "other"].includes(x.type) &&
+    isExpenseType(x.type) &&
       ["day", "week", "month", "year", "once"].includes(x.unit),
   );
   ensure(
@@ -199,8 +200,7 @@ export function validate(data: Data, today: string, stored = false) {
 export function portable(data: Data) {
   return JSON.stringify({
     app: "LifeCost",
-    // A v4 category list is authoritative, including any intentional gaps.
-    version: 4,
+    version: 5,
     scaleVersion,
     data,
   });
@@ -224,6 +224,15 @@ export function readBackup(raw: string, today: string, stored = false) {
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   const obj = JSON.parse(raw);
   ensure(obj?.app === "LifeCost");
+  ensure([1, 2, 3, 4, 5].includes(obj.version));
+  // Normalize only the private parse result before validation and merge.
+  // Storage retains the original bytes until a revision-checked commit.
+  if (obj.version < 5) {
+    ensure(
+      Array.isArray(obj.data?.expenses) && obj.data.expenses.length <= 2500,
+    );
+    for (const row of obj.data.expenses) row.type = legacyType(row.type);
+  }
   if (obj.version === 1) {
     shape(obj, "app version data");
     shape(obj.data, "categories expenses items");
@@ -240,7 +249,7 @@ export function readBackup(raw: string, today: string, stored = false) {
   }
   shape(obj, "app version scaleVersion data");
   ensure(obj.scaleVersion === scaleVersion);
-  if (obj.version === 4) {
+  if (obj.version >= 4) {
     const original = validate(obj.data, today, stored);
     return { original, snapshot: original };
   }

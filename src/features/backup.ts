@@ -145,7 +145,7 @@ export function backups(
             name: t("exampleRent"),
             amountMinor: "1080000",
             count: 3,
-            type: "rent" as const,
+            type: "contract" as const,
             depositMinor: "720000",
           },
           {

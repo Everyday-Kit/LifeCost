@@ -5,3 +5,5 @@ Base main 3c7f2c0, 270102-038. Rebuild that revision separately for offline tran
 Category identifies purpose. Type controls presentation and grouping only. Audit found the three-code set in the domain, codec, editor and filters. A rent check opens options. The overview calls every non-subscription fixed. Details and list already read translated types, CSV writes codes, Insights groups by category, examples and browser fixtures hardcode rent. No type dependency in schedule, correction, cost, money or FX. IndexedDB stores a single revisioned portable snapshot. Introduce the v5 boundary with E1 so no intermediate writer can put new codes in legacy files. E4 handles acceptance of migration and import workflows.
 
 - E0 Baseline 46271 JS and 4889 CSS gzip, seven assets 160475 raw and 75947 gzip. Preserve SHA, IDs, v4 category membership and captured revisions.
+
+- E1 039 · Four strict codes and v1–4 input normalization before comparison. TypeScript, 28 tests, build and verify passed.

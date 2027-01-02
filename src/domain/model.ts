@@ -1,3 +1,4 @@
+import type { ExpenseType } from "./expense-types.ts";
 import { defaults } from "./categories.ts";
 import { initialFX, type Preferences } from "./fx.ts";
 import type { Civil } from "./dates.ts";
@@ -23,7 +24,7 @@ export type Revision = {
 };
 export type Expense = RecordBase & {
   outstandingIndex?: number;
-  type: "subscription" | "rent" | "other";
+  type: ExpenseType;
   amountMinor: string | null;
   unit: "day" | "week" | "month" | "year" | "once";
   count: number;

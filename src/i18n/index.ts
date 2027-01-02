@@ -131,7 +131,8 @@ const copy = {
   editItem: ["Edit Item", "编辑物品"],
 
   subscription: ["Subscription", "订阅"],
-  rent: ["Rent", "租金"],
+  contract: ["Contract", "合同支出"],
+  bill: ["Recurring Bill", "周期账单"],
   type: ["Type", "类型"],
   notes: ["Notes", "备注"],
   details: ["Details", "详情"],

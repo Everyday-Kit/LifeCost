@@ -92,7 +92,7 @@ test("quarterly rent and inclusive bounded forecast", () => {
     anchor: today,
     count: 3,
     rule: "quarter",
-    type: "rent",
+    type: "contract",
     depositMinor: "720000",
     billingEnd: "2027-04-01",
   });
@@ -198,8 +198,8 @@ test("lossless strict backups, references and merge policy", () => {
   assert.equal(compare(data, { ...data, expenses: [build()] }).merged, null);
   for (const r of [
     "{",
-    raw.replace('"version":4', '"version":3'),
-    raw.replace('"version":4', '"version":5'),
+    raw.replace('"version":5', '"version":3'),
+    raw.replace('"version":5', '"version":6'),
     "a".repeat(2100000),
   ])
     assert.throws(() => decode(r, today));
@@ -234,9 +234,9 @@ test("outstanding follows the corrected ordinal without altering unverified bill
   ]) {
     const corrected = adjust(x, change, 1);
     const raw = encode({ ...empty(), expenses: [corrected] }, today);
-    assert.equal(JSON.parse(raw).version, 4);
+    assert.equal(JSON.parse(raw).version, 5);
     assert.deepEqual(
-      decode(raw.replace('"version":4', '"version":3'), today).expenses[0],
+      decode(raw.replace('"version":5', '"version":3'), today).expenses[0],
       corrected,
     );
     const restored = decode(raw, today).expenses[0];
@@ -249,7 +249,7 @@ test("outstanding follows the corrected ordinal without altering unverified bill
     );
     assert.equal(nextDue(restored, "2027-02-14").index, 2);
     assert.throws(() =>
-      decode(raw.replace('"version":4', '"version":2'), today),
+      decode(raw.replace('"version":5', '"version":2'), today),
     );
   }
   for (const patch of [
@@ -379,7 +379,7 @@ test("legacy upgrades preserve deleted slots, customized names, corrections, ID 
   assert.ok(ids.includes("devices"));
   const deleted = reassign(snapshot, "devices");
   const raw = encode(deleted, today);
-  assert.equal(JSON.parse(raw).version, 4);
+  assert.equal(JSON.parse(raw).version, 5);
   assert.deepEqual(decode(raw, today), deleted);
   assert.deepEqual(compare(deleted, original).merged, deleted);
   assert.deepEqual(decode(old, today), snapshot);

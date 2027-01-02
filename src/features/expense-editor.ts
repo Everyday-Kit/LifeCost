@@ -1,3 +1,4 @@
+import { expenseTypes } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import type { Preferences } from "../domain/fx";
@@ -134,11 +135,7 @@ export function editor(
     currency: port.data.fx.entry,
   };
   const fields = recordFields(port.data, x);
-  const type = choice(
-    "type",
-    ["subscription", "rent", "other"] as const,
-    x.type,
-  );
+  const type = choice("type", expenseTypes, x.type);
   const state = choice("status", ["active", "trial"] as const, x.status);
   const money = moneyInput(
     x.currency,
@@ -352,12 +349,12 @@ export function editor(
     if (interval.value() === "once") options.open = true;
   };
   type.control.onchange = () => {
-    if (type.value() === "rent") options.open = true;
+    if (type.value() === "contract") options.open = true;
   };
   mode.control.onchange = () => {
     if (mode.value() === "none") options.open = true;
   };
-  if (x.status === "trial" || x.type === "rent" || x.unit === "once")
+  if (x.status === "trial" || x.type === "contract" || x.unit === "once")
     options.open = true;
   for (const event of ["lc-fx", "lc-data"])
     window.addEventListener(event, update, { signal: d.signal });

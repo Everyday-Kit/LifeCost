@@ -3,7 +3,7 @@
 Only P0 expense type work. Follow PROGRESS-EXPENSE-TYPE.md for restart points.
 
 - [x] E0 Trace category and type through the app and save a release baseline
-- [ ] E1 Define the four codes and strict wire boundary
+- [x] E1 Define the four codes and strict wire boundary
 - [ ] E2 Recommend only on new unpinned drafts
 - [ ] E3 Reorder shared fields without rebuilding drafts
 - [ ] E4 Verify old snapshots, conflict checks, exports, examples and rollback

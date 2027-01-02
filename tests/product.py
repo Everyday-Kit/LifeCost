@@ -93,7 +93,7 @@ def billing(p):
         wait_ready(p)
         p.set_viewport_size(dict(width=320,height=720))
         fill(p)
-        choose(p,p.get_by_test_id('type'),'rent')
+        choose(p,p.get_by_test_id('type'),'contract')
         p.locator('#expense .money').last.fill('7200')
         choose(p,p.get_by_test_id('rule'),'quarter')
         pick(p,p.locator('#expense .date-row input').nth(2),'2027-01-31')
