@@ -75,7 +75,7 @@ Fields: stable id, name, categoryId, icon, currency, purchasePriceMinor, acquire
 - P1 target days = ceil(netCost/positive targetDailyCost); 7,999 / 5 => 1600 days; handle already achieved/zero/negative cost; don't imply users should keep unwanted objects.
 - P1 simulator: future holding horizon, optional projected maintenance/resale, comparison with actual metric, SVG curve including short/zero/negative values, 1/2/3/5-year presets. No invented future expense.
 - Active item counts, net invested, sum of active daily rates per currency; never label as actual cash expenditure or combine with recurring costs without clear separate labeling.
-- P2 warranty, local photos, usage count and cost per use.
+- P2 warranty, usage count/day tracking and cost per recorded use. Photos and attachments are out of scope.
 
 ### Categories and security
 Editable categories with stable IDs, local icons, uncategorized fallback; confirm reassignment on deletion. Safe text rendering, http/https external management links only. No private data in URLs, logs or sample records. Validate input/import sizes, dates, IDs, currency, references and amounts.
@@ -176,11 +176,17 @@ Development and Pages release 270102-031 are recorded in [P0 acceptance](P0-REPO
 Reminder limitation: pure static offline PWA cannot guarantee alarms while closed. Use in-app reminders and user-imported system calendar alarms where supported; never present a background timer as reliable.
 
 ### P2 — Refinements
-- [ ] Trial-to-paid and promotional pricing UI built on shared schedule model.
-- [ ] Warranty expiry, actual usage count and cost per use.
-- [ ] Optional compressed local photos, size/quota safeguards, backup inclusion.
-- [ ] Editable presets, bulk operations only if useful; no mandatory network.
-- [ ] Evidence-based UX, accessibility and performance improvements.
+
+Detailed execution plan and acceptance: [P2-TODO.md](P2-TODO.md). Use PROGRESS-P2.md; execute in order and synchronize this summary. No photos, image uploads, attachments, media storage or ZIP backup; these features are cancelled, not deferred. Keep JSON and CSV.
+
+- [ ] P2.0 P1 UX/shared-control audit, new-model and capacity/migration design.
+- [ ] P2.1 Free trial, introductory/promotional and staged pricing on the existing schedule/revision engine; preserve actuals and stable ordinals.
+- [ ] P2.2 Multiple item warranties, independent expiry and reminder/calendar/ICS integration.
+- [ ] P2.3 Optional count/day usage tracking, dated history, cost per recorded use/day and recorded utilization.
+- [ ] P2.4 Editable presets, independent draft copies, configurable category default expense type.
+- [ ] P2.5 Limited atomic bulk archive/restore, category reassignment and confirmed delete; entry efficiency.
+- [ ] P2.6 Insights, shared UX/accessibility/performance and JSON/CSV integration.
+- [ ] P2.7 Complete regression, migration/offline upgrade and verified Pages publication; P2-REPORT.md.
 
 ### P3 — Evaluate only, not automatic implementation
 - [ ] Optional encrypted portable backup with vetted Web Crypto and recovery limitations.
