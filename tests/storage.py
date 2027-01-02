@@ -6,13 +6,14 @@ def storage(p):
       const {correct}=await import('./src/domain/schedule.ts')
       const day=()=> '2027-01-01'
       const data=empty()
-      const record={...draft('fiction',day(),'2027-01-01T00:00:00.000Z'),name:'Test',amountMinor:'100'}
+      const record={...draft('fiction',day(),'2027-01-01T00:00:00.000Z'),name:'Test',amountMinor:'100',type:'contract',categoryId:'utilities',depositMinor:'123'}
       const a=correct(record,0,{scope:'offset',days:1}).expense
       const b=correct(a,2,{scope:'future',anchor:'2027-03-03',rule:'anchor'}).expense
       data.expenses.push(correct(b,0,{scope:'single',date:'2027-01-05'}).expense)
+      const legacy=JSON.stringify({app:'LifeCost',version:1,data:{categories:data.categories,expenses:data.expenses.map(x=>({...x,type:'rent'})),items:data.items}})
       await new Promise((resolve,reject)=>{
         const q=indexedDB.open('lifecost-local',1)
-        q.onupgradeneeded=()=>q.result.createObjectStore('state').put(JSON.stringify({app:'LifeCost',version:1,data:{categories:data.categories,expenses:data.expenses,items:data.items}}),'current')
+        q.onupgradeneeded=()=>q.result.createObjectStore('state').put(legacy,'current')
         q.onsuccess=()=>{q.result.close();resolve()}
         q.onerror=reject
       })
@@ -29,6 +30,14 @@ def storage(p):
       IDBObjectStore.prototype.put=put
       await reject(()=>repo.write(0,{...data,categories:[]}))
       if((await repo.read()).revision!==0)throw Error('rollback')
+      const prior=await new Promise(resolve=>{
+        const q=indexedDB.open('lifecost-local')
+        q.onsuccess=()=>{
+          const get=q.result.transaction('state').objectStore('state').get('current')
+          get.onsuccess=()=>{resolve(get.result);q.result.close()}
+        }
+      })
+      if(prior.raw!==legacy||prior.revision!==0)throw Error('changed original on failed save')
       await repo.write(0,edited)
       await reject(()=>repo.write(0,data))
       repo.close()
@@ -53,7 +62,7 @@ def storage(p):
         const q=read.transaction('state').objectStore('state').get('current')
         q.onsuccess=()=>resolve(q.result)
       })
-      if(read.version!==3||row.revision!==1||JSON.stringify(JSON.parse(row.raw).data)!==JSON.stringify(edited))throw Error('future schema')
+      if(read.version!==3||JSON.parse(row.raw).version!==5||row.revision!==1||JSON.stringify(JSON.parse(row.raw).data)!==JSON.stringify(edited))throw Error('future schema')
       read.close()
     }""")
 if __name__=='__main__':run([storage])

@@ -229,6 +229,7 @@ def portability(p):
     with p.expect_download() as result:d.get_by_text("Export CSV").click()
     import csv
     rows=list(csv.DictReader(result.value.path().read_text("utf-8-sig").splitlines()))
+    assert [(r["Type"],r["Category"]) for r in rows[:2]]==[("contract","Housing"),("subscription","Digital Subscriptions")]
     assert len(rows)==3 and rows[0]["Refundable Deposit"]=="7200.00" and rows[2]["Purchase Price"]=="7999.00"
     with p.expect_download() as result:d.get_by_text('Export',exact=True).click()
     raw=result.value.path().read_bytes()

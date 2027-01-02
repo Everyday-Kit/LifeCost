@@ -67,3 +67,55 @@ test("every recurring purpose has a stable suggestion independent of display str
   ])
     assert.equal(recommendType(id), "other");
 });
+
+import { compare, readBackup } from "../src/backup/codec.ts";
+import { csv } from "../src/backup/csv.ts";
+test("v1–4 rent migration is lossless, idempotent and independent of category", () => {
+  for (const version of [1, 2, 3, 4]) {
+    const old = {
+      ...row,
+      type: "rent",
+      categoryId: "cloud",
+      contractStart: day,
+      contractEnd: "2028-01-31",
+      serviceEnd: "2027-12-31",
+      billingDateOffsetDays: -1,
+      overrides: [{ id: "original:0", date: "2027-01-29" }],
+      renewal: "manual",
+      ...(version === 3 ? { outstandingIndex: 1 } : {}),
+    };
+    const data = snapshot(old);
+    data.expenses.push(
+      { ...row, id: "x", type: "other", categoryId: "housing" },
+      { ...row, id: "y", type: "subscription", categoryId: "insurance" },
+    );
+    if (version === 1) delete data.fx;
+    if (version === 4)
+      data.categories = data.categories.filter((c) => c.id !== "pets");
+    const input = () =>
+      JSON.stringify({
+        app: "LifeCost",
+        version,
+        ...(version === 1 ? {} : { scaleVersion: 1 }),
+        data,
+      });
+    const { original, snapshot: next } = readBackup(input(), day);
+    assert.deepEqual(next.expenses, [
+      { ...old, type: "contract" },
+      ...data.expenses.slice(1),
+    ]);
+    if (version === 4) assert.deepEqual(next.categories, data.categories);
+    assert.deepEqual(compare(next, original).merged, next);
+    assert.equal(compare(next, original).added, 0);
+    const newer = encode(next, day);
+    assert.equal(JSON.parse(newer).version, 5);
+    assert.equal(encode(decode(newer, day), day), newer);
+    assert.match(csv(next, day, { type: "Type" }), /"contract"/);
+    old.amountMinor = "111";
+    assert.equal(compare(next, decode(input(), day)).conflicts, 1);
+    for (const type of ["bill", "contract", "unknown", null]) {
+      old.type = type;
+      assert.throws(() => decode(input(), day));
+    }
+  }
+});

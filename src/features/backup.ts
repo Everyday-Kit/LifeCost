@@ -1,3 +1,4 @@
+import { builtin } from "../domain/categories";
 import { category } from "./categories";
 import { csv } from "../backup/csv";
 import { read, write } from "../app/preferences";
@@ -139,10 +140,15 @@ export function backups(
             (x) => x.id,
           ),
         );
+        // Only refer to installed defaults. Never recreate a deleted slot or
+        // attach an example to an unrelated imported category with a similar name.
+        const purpose = (id: "housing" | "subscriptions") =>
+          data.categories.some((c) => builtin(c) === id) ? id : "other";
         const examples = [
           {
             ...draft("example-rent", today, stamp),
             name: t("exampleRent"),
+            categoryId: purpose("housing"),
             amountMinor: "1080000",
             count: 3,
             type: "contract" as const,
@@ -151,6 +157,7 @@ export function backups(
           {
             ...draft("example-sub", today, stamp),
             name: t("exampleSub"),
+            categoryId: purpose("subscriptions"),
             type: "subscription" as const,
             amountMinor: "2500",
           },
