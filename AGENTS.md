@@ -22,3 +22,16 @@
 12. Explain non-obvious intent, constraints, edge cases and tradeoffs in concise English comments.
 13. Preserve global consistency across features. Resolve exceptions at design-system level before use.
 14. Never raise budgets, weaken assertions or bypass security gates to obtain a green build. Run the architecture tests and applicable release gates in [the testing strategy](docs/testing-strategy.md).
+
+## Optional public reference data
+
+The sole exception to the external-service rule is an **opt-in** HTTPS GET to
+`https://api.frankfurter.dev/v2/rates?base=USD` for public blended reference rates.
+An explicit one-shot refresh is also allowed. Default off. Stop pending work on
+opt-out, never infer consent from a backup, and never request on a base change.
+No credentials, referrer, redirects, identifiers, record-derived parameters,
+telemetry, third-party assets or fallback providers. Local operation, manual rates,
+original amounts and portable restore must work without this service.
+Keep FX data separate from SW and domain records. Review availability, CORS,
+terms, provenance, precision, byte/time limits and offline failure behavior
+before changing the integration. Other endpoints require explicit approval.
