@@ -1,0 +1,184 @@
+import type { Port } from "../data/port";
+import type { Exchange } from "../data/fx-cache";
+import { overview, type Entry } from "../domain/overview";
+import { monthlyTotals, ownership } from "../domain/cost";
+import { diff } from "../domain/dates";
+import type { Expense } from "../domain/model";
+import { formatDate, countdown, t, type Key } from "../i18n";
+import { summary, valued } from "./valuation";
+import { expenseDetail } from "./recurring";
+import { itemDetail } from "./items";
+import { category } from "./categories";
+import { card, infoRow, list } from "../ui/display";
+import { el, button, labels, radios } from "../ui/elements";
+
+// Keep the event count complete while bounding DOM cost for daily schedules.
+function paged<T>(rows: T[], render: (row: T) => HTMLElement) {
+  const root = list();
+  let offset = 0;
+  const more = button(t("more"), append);
+  function append() {
+    more.remove();
+    for (const row of rows.slice(offset, offset + 20)) root.append(render(row));
+    offset += 20;
+    if (offset < rows.length) root.append(more);
+  }
+  append();
+  return root;
+}
+export function dashboard(
+  port: Port,
+  service: Exchange,
+  signal: AbortSignal,
+  insights: boolean,
+) {
+  const { data } = port,
+    fx = data.fx,
+    today = port.today(),
+    root = list(),
+    body = list();
+  let days: 7 | 30 = 7;
+  const horizon = radios(
+    t("windowDays"),
+    labels("seven", "thirty"),
+    "seven",
+    (v) => {
+      days = v === "seven" ? 7 : 30;
+      draw();
+    },
+  );
+  const total = (values: ReturnType<typeof monthlyTotals>, key: Key) =>
+    summary(values, fx, service, today, key, false);
+  const unknown = (n: number) =>
+    el("small", "warning", n ? t("unknownSum") + " · " + n : "");
+  function open(x: Expense) {
+    const detail = button(t("details"), () =>
+      expenseDetail(port, service, x, detail),
+    );
+    return detail;
+  }
+  function events(key: Key, rows: Entry[]) {
+    return card(
+      "section",
+      el("h2", "", t(key) + " · " + rows.length),
+      rows.length
+        ? paged(rows, ({ record: x, date, kind }) => {
+            const line = list(
+              infoRow(el("strong", "", x.name), open(x)),
+              infoRow(
+                t(kind) + " · " + formatDate(date),
+                date === today ? t("today") : countdown(diff(today, date)),
+              ),
+            );
+            if (kind === "payments" || kind === "overdue")
+              line.append(
+                x.amountMinor === null
+                  ? t("unknown")
+                  : valued(
+                      x.currency,
+                      { n: BigInt(x.amountMinor), d: 1n },
+                      fx,
+                      service,
+                      today,
+                    ),
+              );
+            return line;
+          })
+        : el("small", "", t("nothing")),
+    );
+  }
+  function breakdown(title: string, rows: Expense[]) {
+    const box = el(
+      "details",
+      "",
+      el("summary", "control-label", title + " · " + rows.length),
+      paged(rows, (x) => infoRow(el("strong", "", x.name), open(x))),
+    );
+    return list(
+      box,
+      total(monthlyTotals(rows, today), "monthlyRate"),
+      unknown(rows.filter((x) => x.amountMinor === null).length),
+    );
+  }
+  function draw() {
+    const a = overview(data, today, days);
+    const recurring = card(
+      "section",
+      el("h2", "", t("annualized")),
+      el(
+        "div",
+        "stack metric-grid",
+        total(a.monthly, "monthlyRate"),
+        total(a.annual, "yearlyRate"),
+      ),
+      unknown(a.commitments.filter((x) => x.amountMinor === null).length),
+      el("small", "", t("estimate")),
+      el("small", "", t("runHint")),
+    );
+    if (!a.commitments.length) recurring.append(el("small", "", t("nothing")));
+    const items = card(
+      "section",
+      el("h2", "", t("owned") + " · " + a.items.length),
+      el(
+        "div",
+        "stack metric-grid",
+        total(a.net, "netActive"),
+        total(a.daily, "sumDaily"),
+      ),
+      el("small", "", t("ownershipHelp")),
+    );
+    const breakdowns = card("section", el("h2", "", t("breakdown")));
+    if (insights) {
+      for (const c of data.categories) {
+        const rows = a.commitments.filter((x) => x.categoryId === c.id);
+        if (rows.length) breakdowns.append(breakdown(category(c), rows));
+      }
+      if (!a.commitments.length)
+        breakdowns.append(el("small", "", t("nothing")));
+      body.replaceChildren(breakdowns, items);
+    } else {
+      for (const [label, rows] of [
+        [
+          "subscription",
+          a.commitments.filter((x) => x.type === "subscription"),
+        ],
+        ["fixed", a.commitments.filter((x) => x.type !== "subscription")],
+      ] as const)
+        if (rows.length) recurring.append(breakdown(t(label), rows));
+      const ending = a.commitments.filter((x) =>
+        [x.serviceEnd, x.contractEnd, x.billingEnd].some(
+          (day) => day && day >= today && diff(today, day) <= x.reminderDays,
+        ),
+      );
+      if (ending.length) recurring.append(breakdown(t("termTotal"), ending));
+      const payments = events("payments", a.bills);
+      payments.append(total(a.scheduled, "forecast"), unknown(a.unknown));
+      body.replaceChildren(
+        recurring,
+        ...(a.overdue.length ? [events("overdue", a.overdue)] : []),
+        payments,
+        events("expires", a.expires),
+        items,
+      );
+    }
+    if (a.items.length)
+      items.append(
+        el("h3", "", t("itemRates")),
+        paged(a.items, (x) => {
+          const detail = button(t("details"), () =>
+            itemDetail(port, service, x, detail),
+          );
+          return infoRow(
+            el("strong", "", x.name),
+            valued(x.currency, ownership(x, today).daily, fx, service, today),
+            detail,
+          );
+        }),
+      );
+  }
+  if (!insights) root.append(horizon);
+  root.append(body);
+  draw();
+  window.addEventListener("lc-fx", draw, { signal });
+  return root;
+}

@@ -2,6 +2,27 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  annualized: ["Annualized Recurring Cost", "周期支出年化成本"],
+  fixed: ["Fixed Expenses", "固定支出"],
+  payments: ["Scheduled Payments", "计划应付"],
+  expires: ["Upcoming Expirations", "即将到期"],
+  forecast: ["Scheduled Total", "计划应付合计"],
+  windowDays: ["From Today", "从今天起"],
+  seven: ["7 Days", "7 天"],
+  thirty: ["30 Days", "30 天"],
+  netActive: ["Net Cost of Owned Items", "持有物品净成本"],
+  sumDaily: ["Combined Daily Ownership Cost", "持有日均成本合计"],
+  breakdown: ["Monthly Cost by Category", "各分类折合月成本"],
+  itemRates: ["Daily Cost by Item", "各物品日均成本"],
+  nothing: ["No matching records.", "暂无符合条件的记录。"],
+  unknownSum: ["Unknown amounts excluded", "未计入金额未知的记录"],
+  more: ["Show More", "显示更多"],
+  runHint: [
+    "Includes ending commitments through their final billable or service day. Excludes refundable deposits and one-time charges.",
+    "含即将结束的周期支出，计至计费或服务截止日。可退押金与一次性费用不计入。",
+  ],
+  termTotal: ["Ending Commitments", "即将结束的周期支出"],
+
   addItem: ["Add Item", "新增物品"],
   noItems: [
     "Track purchase and recovery to see your cost per day of ownership.",

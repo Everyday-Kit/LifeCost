@@ -256,3 +256,31 @@ test("outstanding follows the corrected ordinal without altering unverified bill
       encode({ ...empty(), expenses: [{ ...x, ...patch }] }, today),
     );
 });
+import { overview } from "../src/domain/overview.ts";
+test("horizons include today, bound daily events and never turn expiries or overdue markers into payments", () => {
+  const x = build({
+    anchor: "2026-12-31",
+    unit: "day",
+    amountMinor: "1",
+    serviceEnd: "2027-01-07",
+    contractEnd: "2027-01-07",
+    renewal: "manual",
+    outstandingIndex: 0,
+  });
+  const data = {
+    ...empty(),
+    expenses: [
+      x,
+      { ...x, id: "archive", archived: true },
+      build({ id: "unknown", status: "trial", amountMinor: null }),
+    ],
+  };
+  const a = overview(data, today, 7);
+  assert.deepEqual(
+    [a.bills.length, a.expires.length, a.overdue.length, a.unknown],
+    [7, 2, 1, 0],
+  );
+  assert.equal(a.scheduled.get("CNY").n, 7n);
+  assert.equal(round(a.annual.get("CNY")), 365n);
+  assert.equal(overview(data, today, 30).unknown, 1);
+});

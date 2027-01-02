@@ -1,10 +1,11 @@
+import { dashboard } from "../features/dashboard";
 import { items } from "../features/items";
 import { preferences } from "../features/currencies";
 import { pureSelect } from "../ui/select";
 import { exchange } from "../data/fx-cache";
 import { defaults, type Active } from "../domain/catalog";
 import { portable } from "../backup/codec";
-import { panel, card, notice } from "../ui/display";
+import { panel, notice } from "../ui/display";
 import type { Port } from "../data/port";
 import { recurring } from "../features/recurring";
 import { backups } from "../features/backup";
@@ -157,14 +158,7 @@ function render() {
       return a;
     }),
   );
-  main.replaceChildren(
-    el(
-      "div",
-      "split",
-      el("h1", "", t(route)),
-      el("span", "badge", t("foundation")),
-    ),
-  );
+  main.replaceChildren(el("div", "split", el("h1", "", t(route))));
   if (failed)
     main.append(state("error", t("blocked"), () => location.reload()));
   else if (!snapshot) main.append(state("loading"));
@@ -175,7 +169,11 @@ function render() {
     );
   else if (route === "items")
     main.append(items(current(), service, view.signal), toast);
-  else main.append(card("section", t("soon")));
+  else
+    main.append(
+      dashboard(current(), service, view.signal, route === "insights"),
+      toast,
+    );
   window.dispatchEvent(new Event("lc-data"));
 }
 function settings() {

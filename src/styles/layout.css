@@ -76,3 +76,6 @@
 .row > fieldset:has(.segments) {
   flex: 1 1 var(--group-basis);
 }
+.metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--group-basis)), 1fr));
+}

@@ -2,7 +2,7 @@ import { convert, type Preferences } from "../domain/fx";
 import { round, plus, type Currency, type Fraction } from "../domain/money";
 import { utcDay } from "../data/provider";
 import type { Exchange } from "../data/fx-cache";
-import { formatMoney, t } from "../i18n";
+import { formatMoney, t, type Key } from "../i18n";
 import { button, el } from "../ui/elements";
 import { moneyDisplay, metric, panel, infoRow } from "../ui/display";
 import { fetchInfo } from "../ui/fx-status";
@@ -18,13 +18,18 @@ export function summary(
   p: Preferences,
   service: Exchange,
   today: string,
+  label: Key = "monthlyRate",
+  interactive = true,
 ) {
   const root = el("div", "stack");
   const evaluate = valuation(p, service, today);
   const originals = el("div", "stack");
-  for (const [c, v] of totals)
-    originals.append(metric("monthlyRate", round(v), c));
-  if (p.mode === "original" || (totals.size === 1 && totals.has(p.base)))
+  for (const [c, v] of totals) originals.append(metric(label, round(v), c));
+  if (
+    !totals.size ||
+    p.mode === "original" ||
+    (totals.size === 1 && totals.has(p.base))
+  )
     return originals;
 
   const excluded: Currency[] = [],
@@ -53,7 +58,7 @@ export function summary(
     el(
       "strong",
       "muted",
-      t("monthlyRate") +
+      t(label) +
         " · " +
         t(!sum ? "noRate" : excluded.length ? "partialFX" : "referenceFX"),
     ),
@@ -90,7 +95,8 @@ export function summary(
     );
   const refresh = button(t("requestFX"), () => void service.refresh());
   refresh.disabled = !navigator.onLine || service.status === "refreshing";
-  box.append(infoRow(el("small", "", fetchInfo(service)), refresh));
+  if (interactive)
+    box.append(infoRow(el("small", "", fetchInfo(service)), refresh));
   root.append(box);
   if (p.mode === "mixed" || !sum) root.append(originals);
   else
