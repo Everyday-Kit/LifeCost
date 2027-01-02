@@ -2,6 +2,20 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  addCategory: ["Add Category", "新增分类"],
+  editCategory: ["Edit Category", "编辑分类"],
+  symbol: ["Icon", "图标"],
+  calendar: ["Calendar", "日历"],
+  remove: ["Delete", "删除"],
+  reassign: ["Move Records to on Deletion", "删除时将记录移至"],
+  reassignWarning: [
+    "Move all linked records, including archived ones, and delete this category?",
+    "将全部关联记录（含已归档）移入所选分类并删除此分类？",
+  ],
+  dateFormat: ["Date Format", "日期格式"],
+  localizedDate: ["Local", "本地格式"],
+  isoDate: ["YYYY-MM-DD", "年-月-日"],
+
   optional: ["Optional", "可选"],
   deposit: ["Refundable Deposit", "可退押金"],
 
@@ -271,7 +285,15 @@ export function setLanguage(value: string) {
   return write("language", lang);
 }
 document.documentElement.lang = lang;
+export let dateStyle =
+  read("date-format") === "isoDate" ? "isoDate" : "localizedDate";
+export function setDateStyle(value: string) {
+  if (!write("date-format", value)) return false;
+  dateStyle = value;
+  return true;
+}
 export function formatDate(d: string) {
+  if (dateStyle === "isoDate") return d;
   const [y, m, a] = parts(d);
   return new Intl.DateTimeFormat(lang, {
     year: "numeric",

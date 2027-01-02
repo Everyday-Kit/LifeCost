@@ -1,8 +1,9 @@
+import { category } from "./categories";
 import { summary, valuation } from "./valuation";
 import type { Exchange } from "../data/fx-cache";
 import { formatMoney } from "../i18n";
 import type { Preferences } from "../domain/fx";
-import { draft, type Expense, type Category } from "../domain/model";
+import { draft, type Expense } from "../domain/model";
 import { diff } from "../domain/dates";
 import { decimal, round } from "../domain/money";
 import { monthlyTotals, rates } from "../domain/cost";
@@ -33,12 +34,6 @@ import {
   state,
 } from "../ui/elements";
 import type { Port } from "../data/port";
-function category(c: Category) {
-  return c.name === c.id &&
-    (c.id === "home" || c.id === "digital" || c.id === "other")
-    ? t(c.id)
-    : c.name;
-}
 // A partial editor must never flatten a schedule from a more capable client.
 function supported(x: Expense) {
   return (

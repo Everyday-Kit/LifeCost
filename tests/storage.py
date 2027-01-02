@@ -35,5 +35,25 @@ def storage(p):
       const again=await open()
       if(JSON.stringify((await again.read()).data)!==JSON.stringify(edited))throw Error('reopen')
       again.close()
+      // A later application may already own the database. Never downgrade,
+      // discard an unfamiliar envelope, or perform an implicit reset.
+      const future=await new Promise((resolve,reject)=>{
+        const q=indexedDB.open('lifecost-local',3)
+        q.onsuccess=()=>resolve(q.result)
+        q.onerror=reject
+      })
+      future.close()
+      await reject(open)
+      const read=await new Promise((resolve,reject)=>{
+        const q=indexedDB.open('lifecost-local')
+        q.onsuccess=()=>resolve(q.result)
+        q.onerror=reject
+      })
+      const row=await new Promise(resolve=>{
+        const q=read.transaction('state').objectStore('state').get('current')
+        q.onsuccess=()=>resolve(q.result)
+      })
+      if(read.version!==3||row.revision!==1||JSON.stringify(JSON.parse(row.raw).data)!==JSON.stringify(edited))throw Error('future schema')
+      read.close()
     }""")
 if __name__=='__main__':run([storage])

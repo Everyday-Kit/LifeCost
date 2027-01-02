@@ -50,4 +50,33 @@ def precision(p):
         p.locator('#confirmation .danger').click()
         p.get_by_text('Backup Imported').wait_for()
         assert data['data']==records(p)
-if __name__=='__main__':run([precision])
+
+def categories(p):
+    from sample import fill
+    from browser import APP
+    fixed(p)
+    p.goto(APP)
+    fill(p)
+    save(p)
+    p.get_by_test_id("settings").click()
+    p.get_by_text("Preferences",exact=True).click()
+    p.get_by_role("button",name="Categories",exact=True).click()
+    manager=p.locator("#categories")
+    manager.get_by_text("Add Category").click()
+    child=p.locator("#category")
+    child.get_by_label("Name",exact=True).fill("Home kit")
+    child.locator("footer .primary").click()
+    manager.get_by_text("Home kit").wait_for()
+    manager.get_by_text("Edit Category").nth(1).click()
+    new=records(p)["categories"][-1]["id"]
+    choose(p,child.get_by_role("combobox").last,new)
+    child.get_by_text("Delete",exact=True).click()
+    p.keyboard.press("Escape")
+    assert records(p)["expenses"][0]["categoryId"]=="home"
+    child.get_by_text("Delete",exact=True).click()
+    p.locator("#confirmation .danger").click()
+    child.wait_for(state="detached")
+    assert records(p)["expenses"][0]["categoryId"]==new
+    assert len(records(p)["categories"])==3
+
+if __name__=='__main__':run([precision,categories])

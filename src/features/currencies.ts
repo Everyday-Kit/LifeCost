@@ -1,3 +1,4 @@
+import { categoryManager } from "./categories";
 import { fetchInfo } from "../ui/fx-status";
 import {
   active,
@@ -304,6 +305,7 @@ export function preferences(
         details,
       ),
       manual,
+      categoryManager(current),
     );
     update();
   }

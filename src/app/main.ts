@@ -10,7 +10,14 @@ import { backups } from "../features/backup";
 import "../styles/base.css";
 import "./shell.css";
 import { connect, type Repository, type Snapshot } from "../data/store";
-import { languages, lang, t, setLanguage } from "../i18n";
+import {
+  dateStyle,
+  setDateStyle,
+  languages,
+  lang,
+  t,
+  setLanguage,
+} from "../i18n";
 import { pageFooter, versionRow } from "../ui/version";
 import { setTheme, theme, weekStart, saveWeekStart } from "./preferences";
 import { refreshClock, today } from "./clock";
@@ -271,6 +278,18 @@ function settings() {
         if (!setTheme(v)) error.textContent = t("preferenceError");
       }),
       week,
+      radios(
+        t("dateFormat"),
+        labels("localizedDate", "isoDate"),
+        dateStyle,
+        (v) => {
+          if (setDateStyle(v)) render();
+          else {
+            error.textContent = t("preferenceError");
+            draw();
+          }
+        },
+      ),
       error,
       ...(snapshot && !failed ? [backups(current, session.signal)] : []),
       storage,
