@@ -4,3 +4,5 @@
 - Resume at first unchecked stage. Run check, unit tests, build and verify for application stages. Publish one verified tip and close with docs only after live verification.
 
 - U0 032 · SVG alpha and generated PNG negative space checked. Dark theme outlines the navy strokes. Check, 25 tests, build, verify, Chromium and WebKit brand and matrix pass.
+
+- U1 033 · Removed popup width exception. Shared code-list variant positions tick independently. Check, 25 tests, verify and both gallery matrices pass with measured text centers, selected and unselected.

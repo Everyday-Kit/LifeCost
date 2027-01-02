@@ -1,6 +1,26 @@
 """Actual computed styles, independent of text metrics and translated labels."""
 from browser import APP,DEV,WIDTHS,fit,run
 
+def code_geometry(p,control):
+    control.click()
+    panel=p.locator('[role=listbox]')
+    assert panel.evaluate("""e=>{
+      const a=document.querySelector('[aria-controls="'+e.id+'"]');
+      const b=n=>n.getBoundingClientRect(), mid=r=>r.left+r.width/2;
+      function text(n){
+        const r=document.createRange();
+        r.selectNodeContents(n.querySelector('.grow'));
+        return r.getBoundingClientRect();
+      }
+      return b(a).width===b(e).width && b(a).left===b(e).left
+        && Math.abs(mid(text(a))-(b(a).left+b(a.lastChild).left)/2)<1
+        && [...e.querySelectorAll('[role=option]')].every(n=>{
+          const mark=n.querySelector('svg'), t=text(n);
+          return Math.abs(mid(t)-mid(b(e)))<1 && (!mark||b(mark).left>=t.right);
+        });
+    }""")
+    p.keyboard.press('Escape')
+
 def matrix(p):
     p.goto(DEV+"gallery.html")
     p.get_by_test_id("nested").wait_for()
@@ -13,6 +33,7 @@ def matrix(p):
                 p.set_viewport_size(dict(width=width,height=736))
                 p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
                 fit(p)
+                code_geometry(p,p.locator(".pure-select.toolbar"))
                 defects=p.evaluate("""()=>{
                   const errors=[];
                   for(const [selector,h,size,weight] of [

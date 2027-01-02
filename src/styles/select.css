@@ -42,6 +42,7 @@
 .calendar-nav .pure-select {
   padding-inline-start: var(--hair-gap);
 }
+.pure-select.toolbar .grow,
 .calendar-nav .pure-select .grow {
   text-align: center;
 }
@@ -126,9 +127,28 @@
 }
 
 .pure-select.toolbar {
+  padding-inline: 0;
+  gap: 0;
   width: calc(2 * var(--toolbar) + var(--s2));
   flex: none;
   height: var(--toolbar);
   font-size: var(--button);
   font-weight: var(--strong);
+}
+
+/* Reserve equal space around short codes. A classic scrollbar must not
+   displace the center or obscure the tick. Scrolling and keys stay native. */
+.code-list {
+  scrollbar-width: none;
+}
+.code-list .choice {
+  position: relative;
+  text-align: center;
+  padding-inline: var(--large-icon);
+  font-size: var(--button);
+}
+.code-list .choice svg {
+  position: absolute;
+  inset-inline-end: var(--hair-gap);
+  width: var(--small-icon);
 }

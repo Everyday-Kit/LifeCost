@@ -44,6 +44,7 @@ function listbox(
   const rowHeight = parseFloat(
     getComputedStyle(panel).getPropertyValue("--normal"),
   );
+  if (anchor.classList.contains("toolbar")) panel.classList.add("code-list");
   const rows = el("div", "choices");
   panel.append(rows);
   if (virtual) rows.style.height = count * rowHeight + "px";
