@@ -11,11 +11,11 @@ import { formatDate, formatMoney, t } from "../i18n";
 import { card, list, infoRow } from "../ui/display";
 import { chart } from "../ui/chart";
 import { dateInput } from "../ui/date";
-import { button, el } from "../ui/elements";
+import { button, el, searchInput } from "../ui/elements";
 import { choice, compareCost } from "./records";
 import { paged } from "./paged";
 import { category } from "./categories";
-import { historicalLine } from "./evidence";
+import { currentLine, historicalLine } from "./evidence";
 import { itemDetail } from "./items";
 import { expenseDetail } from "./recurring";
 import { amounts } from "./cash";
@@ -23,6 +23,7 @@ export function recurringAnalysis(
   port: Port,
   service: Exchange,
   byType: boolean,
+  selection: { from?: string; to?: string; filter?: string },
 ) {
   const today = port.today(),
     rows = port.data.expenses,
@@ -31,15 +32,26 @@ export function recurringAnalysis(
     today,
     label: t("fromDay"),
     value:
-      today.slice(0, 4) === "1000"
+      selection.from ??
+      (today.slice(0, 4) === "1000"
         ? "1000-01-01"
-        : move(today.slice(0, 7) + "-01", -11, "month"),
+        : move(today.slice(0, 7) + "-01", -11, "month")),
   });
-  const to = dateInput({ today, label: t("toDay"), value: today, max: today });
+  const to = dateInput({
+    today,
+    label: t("toDay"),
+    value: selection.to ?? today,
+    max: today,
+  });
+  const search = searchInput(),
+    query = search.input as HTMLInputElement;
+  query.value = selection.filter ?? "";
   const box = list(),
-    range = list(from.root, to.root);
+    range = list(from.root, to.root, search.root),
+    future = list();
+  let selected = rows;
   function plot(a: string, b: string, plan: boolean) {
-    const s = series(rows, a, b, plan),
+    const s = series(selected, a, b, plan),
       body = card(
         "section",
         el("h2", "", t(plan ? "projection" : "cashTrend")),
@@ -73,9 +85,23 @@ export function recurringAnalysis(
       box.replaceChildren(t("rangeHelp"));
       return;
     }
-    const actual = paidRows(rows, a, b);
+    selection.from = a;
+    selection.to = b;
+    selection.filter = query.value;
+    selected = rows.filter((x) =>
+      [
+        x.name,
+        t(x.type),
+        category(port.data.categories.find((c) => c.id === x.categoryId)!),
+      ].some((v) => v.toLowerCase().includes(query.value.toLowerCase().trim())),
+    );
+    future.replaceChildren(plot(today, end, true));
+    const actual = paidRows(selected, a, b);
     const totals = plot(a, b, false);
-    totals.append(historicalLine(actual, port, service));
+    totals.append(
+      historicalLine(actual, port, service),
+      currentLine(actual, port, service),
+    );
     const groups = new Map<string, typeof actual>();
     for (const r of actual) {
       const k = byType ? r.x.type : r.x.categoryId;
@@ -85,9 +111,9 @@ export function recurringAnalysis(
     }
     for (const [id, group] of groups) {
       const title = byType
-        ? t(group![0].x.type)
+        ? t(group[0].x.type)
         : category(port.data.categories.find((c) => c.id === id)!);
-      totals.append(infoRow(title, amounts(originals(group!))));
+      totals.append(infoRow(title, amounts(originals(group))));
     }
     if (actual.length)
       totals.append(
@@ -107,9 +133,12 @@ export function recurringAnalysis(
       );
     box.replaceChildren(totals);
   }
-  range.oninput = draw;
+  range.oninput = (e) => {
+    if (!(e as InputEvent).isComposing) draw();
+  };
+  query.addEventListener("compositionend",draw);
   draw();
-  return list(range, box, plot(today, end, true));
+  return list(range, box, future);
 }
 export function itemAnalysis(port: Port, service: Exchange) {
   const today = port.today(),
@@ -152,7 +181,7 @@ export function itemAnalysis(port: Port, service: Exchange) {
         if (values.length)
           summary.append(
             infoRow(
-              t(k) + " · " + values.length,
+              t(k === "recovery" ? "otherRecovery" : k) + " · " + values.length,
               amounts(originals(values.map((e) => ({ ...e, sign: 1 })))),
             ),
           );
@@ -168,8 +197,13 @@ export function itemAnalysis(port: Port, service: Exchange) {
           );
       }
       const costs = new Map(rows.map((x) => [x, ownership(x, today)]));
-      const daily = (x: Item) =>
-        grouped(x).size === 1 ? costs.get(x)!.daily : null;
+      const dailyMap = new Map(
+        rows.map((x) => [
+          x,
+          grouped(x).size === 1 ? costs.get(x)!.daily : null,
+        ]),
+      );
+      const daily = (x: Item) => dailyMap.get(x)??null;
       rows.sort((a, b) =>
         sort.value() === "holding"
           ? costs.get(b)!.days - costs.get(a)!.days

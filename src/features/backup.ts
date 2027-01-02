@@ -98,8 +98,10 @@ export function backups(
         write("export", today);
         showDate();
       }
-    } catch {
-      error.textContent = t("error");
+    } catch (e) {
+      error.textContent = t(
+        e instanceof Error && e.message === "capacity" ? "capacity" : "error",
+      );
     }
   }
   const download = button(t("exportData"), () => downloadFile("json"));
@@ -238,6 +240,14 @@ export function backups(
         ["categories", data.categories.length],
         ["recurring", data.expenses.length],
         ["items", data.items.length],
+        [
+          "history",
+          data.expenses.reduce((n, x) => n + (x.payments?.length ?? 0), 0),
+        ],
+        [
+          "costHistory",
+          data.items.reduce((n, x) => n + (x.entries?.length ?? 0), 0),
+        ],
         ["added", diff.added],
         ["same", diff.same],
         ["conflicts", diff.conflicts],

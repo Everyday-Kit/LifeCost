@@ -101,7 +101,11 @@ export function saveRecord(
     .then(d.done, (e) => {
       d.pending(false);
       error.textContent = t(
-        e instanceof Error && e.message === "conflict" ? "stale" : "error",
+        e instanceof Error && e.message === "conflict"
+          ? "stale"
+          : e instanceof Error && e.message === "capacity"
+            ? "capacity"
+            : "error",
       );
       error.focus();
     });

@@ -113,7 +113,18 @@ export type Price = {
 };
 export type Change = Price & { index: number; anchor: Civil; rule: Rule };
 export type Cash = { currency: Currency; minor: string; date: Civil };
-export type Evidence = { settlement?: Cash; manual?: import("./fx.ts").Manual };
+export type Reference = {
+  source: Currency;
+  base: import("./catalog.ts").Active;
+  day: string;
+  provider: "Frankfurter v2";
+  quotes: import("./fx.ts").Quotes;
+};
+export type Evidence = {
+  reference?: Reference;
+  settlement?: Cash;
+  manual?: import("./fx.ts").Manual;
+};
 type Audit = { id: string; created: string; updated: string; notes: string };
 export type Payment = Audit & {
   index: number;

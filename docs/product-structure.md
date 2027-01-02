@@ -30,3 +30,9 @@ Lead with amount + catalog code + period, then event date and text status, then 
 | Owned / Sold / Retired | 持有中 / 已售出 / 已停用 | success / muted / muted |
 
 First applicable label wins for summary. Independent events retain their own dates and states. Archive hides without disposal. Use text with color. Show empty guidance and add where available, centered loading, persistent errors with recovery where possible, disabled controls for unavailable actions and an explicit cache state. Offline allows local changes. Use dialogs for short tasks, nested confirmations for destructive changes or dirty exits, separate pages for keyboard-heavy long flows, inline only for simple low-risk choices. Tab, Enter, Escape and touch share the same validation and dismissal contracts.
+
+## P1 extensions
+
+The four routes and toolbar are unchanged. Overview adds month-to-date recorded cash and Calendar. The calendar retains day selection while opening details. Recurring detail holds full-term payment totals, a twelve-month scheduled projection and a bounded list for backfill, payment correction, skip, undo and future changes. Item detail separates actual entries from simulation. Preferences holds the only public history request. General includes a separate History CSV.
+
+Insights uses the shared Recurring and Items segments. The recurring side retains monthly run-rate drill-down, adds a date filter and search for actuals and a separate future projection. Items displays active totals plus lifetime comparisons by population and currency. Deferred modules are part of the offline inventory. The open page can be used without a service request.

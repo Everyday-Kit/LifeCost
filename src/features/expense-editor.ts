@@ -3,7 +3,7 @@ import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import type { Preferences } from "../domain/fx";
 import { draft, type Expense } from "../domain/model";
-import { validateSchedule, payable } from "../domain/schedule";
+import { effective, validateSchedule, payable } from "../domain/schedule";
 import { safeUrl } from "../backup/codec";
 import { rates, prepaid } from "../domain/cost";
 import { round, type Currency } from "../domain/money";
@@ -398,7 +398,16 @@ export function editor(
   function update() {
     preview.replaceChildren();
     const v = read(false);
-    if (v) preview.append(ratePanel(v, preferences(), service, port.today()));
+    if (v)
+      preview.append(
+        ratePanel(
+          effective(v, port.today()),
+          preferences(),
+          service,
+          port.today(),
+          v,
+        ),
+      );
   }
   form.append(
     fields.title,

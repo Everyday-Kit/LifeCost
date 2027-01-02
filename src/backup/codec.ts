@@ -188,7 +188,7 @@ function history(data: Data, today: string) {
     if (a === undefined) return;
     ensure(Array.isArray(a) && a.length > 0);
     count += a.length;
-    ensure(count <= 10000);
+    if (count > 10000) throw RangeError("capacity");
   }
   function audit(x: Payment | CostEntry) {
     ensure(
@@ -205,6 +205,35 @@ function history(data: Data, today: string) {
     );
   }
   function evidence(c: Cash, e: Evidence) {
+    if (Object.hasOwn(e, "reference")) {
+      const r = e.reference!;
+      shape(r, "source base quotes provider day");
+      ensure(
+        r.provider === "Frankfurter v2" &&
+          r.day === c.date &&
+          r.source === c.currency &&
+          isActive(r.source) &&
+          isActive(r.base) &&
+          r.source !== r.base,
+      );
+      const keys = [r.source, r.base].filter((c) => c !== "USD");
+      shape(r.quotes, keys.join(" "));
+      let time: number | undefined;
+      for (const code of keys) {
+        const leg = r.quotes[code]!;
+        shape(leg, "date rate fetchedAt");
+        ensure(
+          valid(leg.date) &&
+            leg.date <= r.day &&
+            Number.isSafeInteger(leg.fetchedAt) &&
+            leg.fetchedAt > 0 &&
+            r.day <= new Date(leg.fetchedAt).toISOString().slice(0, 10) &&
+            (time === undefined || time === leg.fetchedAt),
+        );
+        ratio(leg.rate);
+        time = leg.fetchedAt;
+      }
+    }
     if (Object.hasOwn(e, "settlement")) {
       const s = e.settlement!;
       shape(s, "date currency minor");
@@ -288,7 +317,8 @@ function history(data: Data, today: string) {
       if (p.state === "paid") {
         shape(
           p.actual,
-          "date currency minor" + extra(p.actual, "settlement", "manual"),
+          "date currency minor" +
+            extra(p.actual, "settlement", "manual", "reference"),
         );
         money(p.actual);
         evidence(p.actual, p.actual);
@@ -298,7 +328,10 @@ function history(data: Data, today: string) {
   for (const x of data.items) {
     rows(x.entries);
     if (x.evidence !== undefined) {
-      shape(x.evidence, extra(x.evidence, "settlement", "manual").trim());
+      shape(
+        x.evidence,
+        extra(x.evidence, "settlement", "manual", "reference").trim(),
+      );
       evidence(
         { currency: x.currency, minor: x.purchaseMinor, date: x.acquired },
         x.evidence,
@@ -310,7 +343,7 @@ function history(data: Data, today: string) {
       shape(
         e,
         "id name notes created updated date currency minor kind" +
-          extra(e, "settlement", "manual"),
+          extra(e, "settlement", "manual", "reference"),
       );
       ensure(
         id(e.id) &&
@@ -418,13 +451,15 @@ function bounded(data: Data) {
       expenses: data.expenses.map(({ payments, changes, ...x }) => x),
       items: data.items.map(({ entries, evidence, ...x }) => x),
     });
-    ensure(
-      new TextEncoder().encode(base).length <= maxBytes &&
-        new TextEncoder().encode(raw).length <= historyBytes,
-    );
+    if (
+      new TextEncoder().encode(base).length > maxBytes ||
+      new TextEncoder().encode(raw).length > historyBytes
+    )
+      throw RangeError("capacity");
     return raw;
   }
-  ensure(new TextEncoder().encode(raw).length <= maxBytes);
+  if (new TextEncoder().encode(raw).length > maxBytes)
+    throw RangeError("capacity");
   return raw;
 }
 export function decode(raw: string, today: string, stored = false): Data {

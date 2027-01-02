@@ -17,7 +17,9 @@ export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
     problem = notice("alert");
   function open(trigger: HTMLElement, old?: CostEntry) {
     const id = old?.id ?? crypto.randomUUID();
-    const kind = choice("entryKind", kinds, old?.kind ?? "maintenance");
+    const kind = choice("entryKind", kinds, old?.kind ?? "maintenance", {
+      recovery: "otherRecovery",
+    });
     kind.control.disabled = id === "disposal";
     const when = dateInput({
       today,
@@ -38,7 +40,7 @@ export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
       0n,
       port.data.fx.enabled,
     );
-    const evidence = evidenceFields(port, old);
+    const evidence = evidenceFields(port, service, old);
     const name = textInput(old?.name ?? ""),
       notes = textArea(old?.notes ?? "");
     name.maxLength = 120;
@@ -87,6 +89,18 @@ export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
       field(t("name"), name).root,
       field(t("notes"), notes).root,
     );
+    form.oninput = () => {
+      const v = amount.value();
+      if (v && when.value())
+        evidence.read(
+          {
+            date: when.value()!,
+            currency: v.currency,
+            minor: v.minor.toString(),
+          },
+          false,
+        );
+    };
     finish();
   }
   const add = button(t("addEntry"), () => open(add));
@@ -111,7 +125,10 @@ export function entries(port: Port, x: Item, d: Modal, service: Exchange) {
         );
         return panel(
           "field",
-          infoRow(t(e.kind), formatDate(e.date)),
+          infoRow(
+            t(e.kind === "recovery" ? "otherRecovery" : e.kind),
+            formatDate(e.date),
+          ),
           infoRow(e.name, formatMoney(BigInt(e.minor), e.currency)),
           e.notes,
           evidenceLine(e, port, service),

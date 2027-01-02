@@ -23,3 +23,7 @@ Read the [catalog](component-catalog.md). Make a failing Gallery example. Fix th
 The architecture test checks CSS with PostCSS and TypeScript calls with the compiler API. It rejects literal sizes, colors and timings outside tokens, ID selectors, unexpected important declarations, duplicate properties in one rule, external control selectors, local custom property overrides, feature skinning, raw controls, injected HTML and direct modal calls. Exceptions are explicit. Dialog viewport, popup placement and virtual rows write measured geometry. Gallery may set only the sample color on a swatch. Percentages, grid fractions, zero, system colors, intrinsic keywords, viewport arithmetic and responsive conditions require review. App navigation and the brand own their own shell styles.
 
 The guard does not prove equivalence of arbitrary code or resolve dynamic tag names, aliases across functions, all color syntaxes or computed cascade conflicts. For a new exception, document the owner and reason, add a narrow fixture and verify actual browser styles. Never suppress a directory just to make a test pass.
+
+### History and calendar
+
+The shared chart lives in src/ui/chart.ts with the SVG factory in elements.ts. Its responsive geometry and data marks belong to layout.css. Numeric viewBox units never size form controls. Calendar markers live in controls.css. Interactive event days are independent of the disabled picker palette in tokens.css. Feature code owns ordering alone.

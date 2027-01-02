@@ -29,6 +29,7 @@ export function dashboard(
     today = port.today(),
     root = list(),
     body = list();
+  const selection = {};
   let days: 7 | 30 = 7;
   let byType = !insights;
   const horizon = radios(
@@ -170,7 +171,7 @@ export function dashboard(
             analysis.replaceChildren(
               itemTab
                 ? m.itemAnalysis(port, service)
-                : m.recurringAnalysis(port, service, byType),
+                : m.recurringAnalysis(port, service, byType, selection),
             );
         })
         .catch(() => analysis.replaceChildren(t("error")));

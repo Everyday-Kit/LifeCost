@@ -25,7 +25,7 @@
 
 ## Optional public reference data
 
-The sole exception to the external-service rule is an **opt-in** HTTPS GET to
+The latest-rate exception to the external-service rule is an **opt-in** HTTPS GET to
 `https://api.frankfurter.dev/v2/rates?base=USD` for public blended reference rates.
 An explicit one-shot refresh is also allowed. Default off. Stop pending work on
 opt-out, never infer consent from a backup, and never request on a base change.
@@ -34,7 +34,7 @@ telemetry, third-party assets or fallback providers. Local operation, manual rat
 original amounts and portable restore must work without this service.
 Keep FX data separate from SW and domain records. Review availability, CORS,
 terms, provenance, precision, byte/time limits and offline failure behavior
-before changing the integration. Other endpoints require explicit approval.
+before changing the integration. See the approved P1 historical exception below. Other endpoints require explicit approval.
 
 ## Product invariants
 
@@ -56,3 +56,6 @@ Use the shared expenseTypes, recommendType and legacyType boundary. Categories d
 
 ### Approved P1 historical exception
 Only an explicit Preferences action may additionally request https://api.frankfurter.dev/v2/rates?base=USD&date=YYYY-MM-DD for one manually chosen civil day. Disclose timing sensitivity, IP and Origin before requesting. Never prefill from records or send pairs, ranges, financial fields or identifiers. Same strict transport, limits and cancellation as latest. No automatic backfill. No provider-specific feed redistribution. Use a separate local history cache. Never replace missing historical rates with current rates.
+
+### P1 persistence and reporting
+Keep payment and item history inside the validated parent. Never renumber an occurrence, infer a payment, sum across currencies, mix a forecast with paid cash, or use a current price for missing history. Preserve the 2 MiB core, 2,500 parents, 10,000 historical rows and 6 MiB extended JSON limits. Require a reviewed capacity study for changes. Keep calculations exact until display. Only the selected blended legs may travel with an explicitly pinned transaction. Keep chart, calendar and money input implementations shared. Release checks count all JavaScript chunks and verify the version and hash of each. Run the P1 tests in docs/testing-strategy.md.

@@ -177,6 +177,10 @@ export function recurring(
       return [x, { bill, state }] as const;
     }),
   );
+  function displayed(x: Expense) {
+    const o = lookup.get(x)?.bill;
+    return o ? { ...x, ...terms(x, o.index) } : effective(x, today);
+  }
   const amounts = new Map<Expense, HTMLElement>();
   const totals = monthlyTotals(records, today);
   const unknown = records.filter(
@@ -198,7 +202,7 @@ export function recurring(
     if (open && display.querySelector("details"))
       display.querySelector("details")!.open = true;
     for (const [x, node] of amounts) {
-      const p = terms(x, lookup.get(x)?.bill?.index ?? -1);
+      const p = displayed(x);
       node.replaceChildren(
         p.amountMinor === null
           ? t("unknown")
@@ -232,13 +236,7 @@ export function recurring(
         infoRow(el("h3", "grow", x.name), badge(kind), edit),
         infoRow(
           amount,
-          el(
-            "small",
-            "",
-            t(x.type) +
-              " · " +
-              period({ ...x, ...terms(x, bill?.index ?? -1) }),
-          ),
+          el("small", "", t(x.type) + " · " + period(displayed(x))),
         ),
       );
       if (bill) {
@@ -295,7 +293,7 @@ export function recurring(
           : lookup.get(x)!.state === v),
     (a, b, s) => {
       if (s === "price")
-        return compareCost(a, b, (x) =>
+        return compareCost(displayed(a), displayed(b), (x) =>
           "amountMinor" in x && x.amountMinor !== null
             ? { n: BigInt(x.amountMinor), d: 1n }
             : null,

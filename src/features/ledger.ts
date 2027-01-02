@@ -1,4 +1,9 @@
-import { evidenceFields, evidenceLine, historicalLine } from "./evidence";
+import {
+  currentLine,
+  evidenceFields,
+  evidenceLine,
+  historicalLine,
+} from "./evidence";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import type { Expense, Price, Payment } from "../domain/model";
@@ -78,7 +83,7 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
     );
     const notes = textArea(old?.notes ?? "");
     notes.maxLength = 4000;
-    const evidence = evidenceFields(port, a);
+    const evidence = evidenceFields(port, service, a);
     const fields = list(date.root, amount.root, evidence.root);
     const { form, finish } = editorForm(
       port,
@@ -124,6 +129,16 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
       field(t("notes"), notes).root,
     );
     form.oninput = () => {
+      const v = amount.value();
+      if (v && date.value())
+        evidence.read(
+          {
+            date: date.value()!,
+            currency: v.currency,
+            minor: v.minor.toString(),
+          },
+          false,
+        );
       fields.hidden = state.value() === "skipped";
     };
     fields.hidden = state.value() === "skipped";
@@ -307,6 +322,11 @@ export function ledger(port: Port, service: Exchange, d: Modal, x: Expense) {
           )
         : [t("noCash")]),
       historicalLine(
+        paid.map((a) => ({ ...a, sign: 1 })),
+        port,
+        service,
+      ),
+      currentLine(
         paid.map((a) => ({ ...a, sign: 1 })),
         port,
         service,

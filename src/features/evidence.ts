@@ -4,14 +4,18 @@ import type { Evidence, Cash } from "../domain/model";
 import type { Movement } from "../domain/entries";
 import { ratio } from "../domain/fx";
 import { round } from "../domain/money";
-import { historical, valuationTotal } from "../domain/historical";
+import { pin, historical, valuationTotal } from "../domain/historical";
 import { formatDate, formatMoney, t } from "../i18n";
-import { el, field, textInput } from "../ui/elements";
+import { toggle, el, field, textInput } from "../ui/elements";
 import { moneyInput } from "../ui/money";
 import { dateInput } from "../ui/date";
 import { infoRow, list } from "../ui/display";
 import { raw } from "./records";
-export function evidenceFields(port: Port, old?: Evidence | null) {
+export function evidenceFields(
+  port: Port,
+  service: Exchange,
+  old?: Evidence | null,
+) {
   const fx = port.data.fx,
     s = old?.settlement,
     m = old?.manual,
@@ -34,11 +38,16 @@ export function evidenceFields(port: Port, old?: Evidence | null) {
   const input = textInput(m?.rate ?? "");
   input.inputMode = "decimal";
   const rate = field(t("dayRate") + " → " + base, input, t("dayHelp"));
+  const lock = toggle(
+    t("lockRate") + " · " + (old?.reference?.base ?? fx.base),
+    !!old?.reference,
+  );
+  const preview = el("small");
   const root = el(
     "details",
     "",
     el("summary", "control-label", t("evidence")),
-    list(amount.root, date.root, rate.root),
+    list(amount.root, date.root, rate.root, lock, preview),
   );
   function read(a: Cash, report = true): Evidence | null {
     const v = amount.value(report),
@@ -88,6 +97,32 @@ export function evidenceFields(port: Port, old?: Evidence | null) {
         return null;
       }
     }
+    preview.textContent = "";
+    if (lock.querySelector("input")!.checked) {
+      const saved =
+        old?.reference ?? pin(a, fx, service.history.quotes(a.date));
+      if (!saved || saved.source !== a.currency || saved.day !== a.date) {
+        preview.textContent = t("lockHelp");
+        if (report) root.open = true;
+        return null;
+      }
+      e.reference = saved;
+      const estimate = historical(
+        { ...a, reference: saved },
+        { ...fx, base: saved.base },
+        {},
+        port.today(),
+      );
+      if (estimate)
+        preview.textContent =
+          saved.provider +
+          " · " +
+          estimate.evidence
+            .map((q) => q.code + " " + formatDate(q.date))
+            .join(" / ") +
+          " · ≈ " +
+          formatMoney(round(estimate.value), saved.base);
+    }
     return e;
   }
   return { root, read };
@@ -101,6 +136,15 @@ export function evidenceLine(
     r = historical(a, p, service.history.quotes(a.date), port.today()),
     s = a.settlement;
   const node = el("details", "", el("summary", "control-label", t("evidence")));
+  if (a.reference)
+    node.append(
+      infoRow(
+        t("lockRate"),
+        a.reference.provider,
+        formatDate(a.reference.day),
+        a.reference.source + " → " + a.reference.base,
+      ),
+    );
   if (s)
     node.append(
       infoRow(
@@ -127,6 +171,8 @@ export function evidenceLine(
   );
   for (const q of r?.evidence ?? [])
     node.append(infoRow(q.code, formatDate(q.date)));
+  if (p.mode !== "original" && a.currency !== p.base)
+    node.append(currentLine([{ ...a, sign: 1 }], port, service));
   return node;
 }
 export function historicalLine(
@@ -165,4 +211,28 @@ export function historicalLine(
       ),
     );
   return result;
+}
+
+export function currentLine(rows: Movement[], port: Port, service: Exchange) {
+  const p = port.data.fx;
+  if (
+    !rows.length ||
+    p.mode === "original" ||
+    rows.every((a) => a.currency === p.base)
+  )
+    return list();
+  const v = valuationTotal(
+    rows,
+    p,
+    service.history.quotes,
+    port.today(),
+    service.cache.quotes,
+  );
+  return infoRow(
+    t("currentFX"),
+    v.total
+      ? "≈ " + formatMoney(round(v.total), p.base)
+      : t("missingFX") + " · " + v.excluded.join(", "),
+    v.level ? t(v.level === 2 ? "veryOldFX" : "oldFX") : "",
+  );
 }

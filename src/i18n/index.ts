@@ -3,6 +3,16 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  capacity: [
+    "Capacity reached. Keep the previous backup. Limit 2 MiB of core records, 10,000 history rows and 6 MiB overall. Nothing was truncated.",
+    "已达容量上限，请保留原备份。主数据限 2 MiB，历史限 10,000 条，合计限 6 MiB。未截断数据。",
+  ],
+  otherRecovery: ["Other Recovery", "其他回收"],
+  lockRate: ["Keep Historical Quote with Record", "随记录保留历史报价"],
+  lockHelp: [
+    "Fetch this day in Preferences first. Clear a saved quote before changing the source or date.",
+    "请先在业务设置中获取该日汇率。修改原币或日期前请先取消保留旧报价。",
+  ],
   monthCash: ["Recorded Payments This Month", "本月实际付款"],
   monthMean: ["Average per Calendar Month", "每自然月平均"],
   cashTrend: ["Actual Payments by Month", "按月实际付款"],
@@ -58,8 +68,8 @@ const copy = {
   deleteEntry: ["Delete Entry", "删除明细"],
   evict: ["Replaces oldest cached day", "将移除最早缓存的日期"],
   historyPrivacy: [
-    "Frankfurter receives the selected date, IP and site origin. Dates can reveal timing. One USD batch per minute, last 30 requested days only. Backups include your manual rates and settlements, not these public quotes.",
-    "Frankfurter 可见所选日期、IP 和网站来源，日期可能透露活动时间。每分钟限一次美元批量请求，仅保留最近 30 个请求日。备份包含手动汇率和结算凭证，不含公共报价。",
+    "Frankfurter receives the selected date, IP and site origin. Dates can reveal timing. One USD batch per minute, last 30 requested days only. Backups include your manual rates and settlements, plus individually saved quotes, excluding daily batches.",
+    "Frankfurter 可见所选日期、IP 和网站来源，日期可能透露活动时间。每分钟限一次美元批量请求，仅保留最近 30 个请求日。备份包含手动汇率和结算凭证，可单独保留报价，不含整批数据。",
   ],
   historyFX: ["Settlement or Historical Reference", "实际结算或历史参考"],
   fetchDay: ["Fetch Selected Day", "获取所选日期汇率"],

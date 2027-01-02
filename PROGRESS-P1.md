@@ -14,3 +14,5 @@ P1.3 — Read-only simulator, isolated comparison, exact ceiling and signed char
 P1.5 — Month/list and private civil-day ICS, 367 inclusive days and 2,000 events max. 39 checks and typecheck passed. Both browser engines passed disposal flow after retaining the final disposal fields in their existing order. Next P1.6.
 
 P1.6 — Separate actual/forecast series, explicit month denominator, original currency rankings, history CSV. 40 unit checks. P0 offline upgrade now selects the Items tab before asserting the same amount. Next P1.7.
+
+P1.7 — Typecheck, npm audit, both time zones (41 each), build and inventory, full browser suite (39 each), scale, cache, layout and 044 upgrade passed. Independent ICS round trips passed. Deployment pending. See P1-REPORT.md for metrics and constraints. Next publish the verified tree, verify public files and offline reload, then archive completed tasks only.

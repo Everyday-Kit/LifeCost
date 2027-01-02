@@ -13,10 +13,10 @@ def revision(folder,number):
     (folder/'VERSION').write_text(number)
     subprocess.run(['npm','run','build'],cwd=folder,check=True,stdout=subprocess.DEVNULL)
     return folder/'dist'
-def upgrade(p):
+def upgrade(p,baseline=None):
     with tempfile.TemporaryDirectory() as temp,server() as origin:
         fixed(p)
-        previous=revision(Path(temp)/'previous','261231-001')
+        previous=baseline or revision(Path(temp)/'previous','261231-001')
         broken=revision(Path(temp)/'broken','261231-002')
         (broken/'icon-192.png').write_bytes(b'invalid')
         origin.root=previous
@@ -51,7 +51,7 @@ def upgrade(p):
         origin.down=True
         p.reload()
         p.get_by_test_id('edit').first.wait_for()
-        assert p.locator('meta[name=version]').get_attribute('content')=='261231-001'
+        assert p.locator('meta[name=version]').get_attribute('content')==('270102-044' if baseline else '261231-001')
         # Register both tabs against the same verified release.
         origin.root=previous
         origin.down=False

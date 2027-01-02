@@ -34,6 +34,7 @@ function exportEvents(port: Port, trigger: HTMLElement) {
         try {
           const a = from.value()!,
             b = to.value()!;
+          if (lead.control.value && !lead.check()) throw RangeError("alarm");
           const rows = events(port.data.expenses, a, b, today, true);
           const text = ics(
             rows,
@@ -87,13 +88,10 @@ export function calendar(port: Port, service: Exchange, trigger: HTMLElement) {
         end = start === "9999-12-01" ? last : move(move(start, 1, "month"), -1);
       const rows = events(port.data.expenses, start, end, port.today()),
         marks = new Map<string, string>();
-      for (const r of rows)
-        marks.set(
-          r.date,
-          t("eventCount") +
-            " " +
-            ((Number(marks.get(r.date)?.split(" ").at(-1)) || 0) + 1),
-        );
+      const counts = new Map<string, number>();
+      for (const r of rows) counts.set(r.date, (counts.get(r.date) ?? 0) + 1);
+      for (const [date, n] of counts)
+        marks.set(date, t("eventCount") + " " + n);
       function show(all: boolean) {
         const selected = rows.filter((e) => all || e.date === day);
         return selected.length

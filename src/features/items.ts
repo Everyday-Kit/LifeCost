@@ -131,7 +131,7 @@ export function itemEditor(
     sold ? el("small", "", t("entryHelp")) : recovery.root,
     el("small", "", t("disposalHelp")),
   );
-  const evidence = evidenceFields(port, x.evidence);
+  const evidence = evidenceFields(port, service, x.evidence);
   const preview = list();
   const { d, form, error, finish } = editorForm(
     port,

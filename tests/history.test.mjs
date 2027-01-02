@@ -314,3 +314,37 @@ test("actual zero vs gap, export exact crypto and neutralize formulas", () => {
     csv,
   );
 });
+import { pin } from "../src/domain/historical.ts";
+test("explicit reference survives eviction, rejects a later or unrelated leg", () => {
+  const data = empty(),
+    a = { date: today, currency: "USD", minor: "100" };
+  const q = {
+    date: "2027-01-01",
+    rate: "7.123456789123456789",
+    fetchedAt: Date.parse(stamp),
+  };
+  const reference = pin(a, data.fx, { CNY: q, JPY: q });
+  assert.deepEqual(Object.keys(reference.quotes), ["CNY"]);
+  const value = { ...a, reference };
+  const x = resolveBill(
+    expense,
+    0,
+    { state: "paid", actual: value, notes: "" },
+    today,
+    stamp,
+  );
+  data.expenses = [x];
+  const saved = decode(encode(data, today), today).expenses[0].payments[0]
+    .actual;
+  const result = historical(saved, data.fx, {}, today);
+  assert.equal(result.evidence[0].date, "2027-01-01");
+  assert.deepEqual(
+    result,
+    historical(saved, data.fx, { CNY: { ...q, rate: "8" } }, today),
+  );
+  reference.quotes.JPY = q;
+  assert.throws(() => encode(data, today));
+  delete reference.quotes.JPY;
+  q.date = "2027-01-03";
+  assert.throws(() => encode(data, today));
+});

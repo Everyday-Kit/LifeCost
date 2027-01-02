@@ -1,3 +1,5 @@
+import { isActive } from "./catalog.ts";
+import type { Reference } from "./model.ts";
 import { convert, type Preferences, type Quotes } from "./fx.ts";
 import type { Cash, Evidence } from "./model.ts";
 import type { Movement } from "./entries.ts";
@@ -22,7 +24,7 @@ export function historical(
     { n: BigInt(a.minor), d: 1n },
     a.currency,
     { ...p, manual: m && m.date === a.date ? [m] : [] },
-    quotes,
+    a.reference?.base === p.base ? a.reference.quotes : quotes,
     a.date,
     a.date,
   );
@@ -58,5 +60,26 @@ export function valuationTotal(
     excluded: [...excluded],
     estimate,
     level,
+  };
+}
+
+// Persist only the two legs required by an explicitly selected transaction.
+export function pin(a: Cash, p: Preferences, quotes: Quotes): Reference | null {
+  const base = p.base,
+    source = a.currency;
+  if (source === base || !isActive(source)) return null;
+  const selected: Quotes = {};
+  for (const c of [source, base]) {
+    if (c === "USD") continue;
+    const leg = quotes[c];
+    if (!leg || leg.date > a.date) return null;
+    selected[c] = leg;
+  }
+  return {
+    base,
+    source,
+    quotes: selected,
+    provider: "Frankfurter v2",
+    day: a.date,
   };
 }
