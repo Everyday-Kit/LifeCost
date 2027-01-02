@@ -1,3 +1,4 @@
+from fx_browser import fx_ui,fx_cache,fx_tabs
 from ui_matrix import brand,matrix
 from footer import footer
 from settings_ui import weeks,versions
@@ -9,4 +10,4 @@ from sample import sample,tabs,backup
 from shell import shell
 from storage import storage
 from upgrade import upgrade
-run([brand,matrix,gallery,choices,touch,calendar,weeks,versions,storage,shell,sample,backup,tabs,accessibility,denied,upgrade,footer,performance])
+run([brand,matrix,gallery,choices,touch,calendar,weeks,versions,storage,shell,sample,backup,tabs,fx_ui,fx_cache,fx_tabs,accessibility,denied,upgrade,footer,performance])

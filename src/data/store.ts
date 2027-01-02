@@ -96,7 +96,7 @@ export function connect(
       function transact(write?: { revision: number; data: Data }) {
         return new Promise<Snapshot>((ok, fail) => {
           const day = today(),
-            raw = write ? encode(write.data, day) : null;
+            raw = write ? encode(write.data, day, true) : null;
           const tx = db.transaction("state", write ? "readwrite" : "readonly"),
             store = tx.objectStore("state"),
             get = store.get("current");
@@ -110,11 +110,29 @@ export function connect(
                 row.revision < 0
               )
                 throw Error("invalid state");
-              const data = decode(row.raw, day);
+              const data = decode(row.raw, day, true);
               if (write && raw) {
                 if (row.revision !== write.revision) throw Error("conflict");
+                // A future local date is allowed only for an unchanged,
+                // previously saved observation after a timezone change.
+                const next = decode(raw, day, true);
+                for (const m of next.fx.manual)
+                  if (
+                    m.date > day &&
+                    !data.fx.manual.some(
+                      (old) =>
+                        old.source === m.source &&
+                        old.base === m.base &&
+                        old.date === m.date &&
+                        old.rate === m.rate,
+                    )
+                  )
+                    throw Error("date");
                 store.put({ revision: row.revision + 1, raw }, "current");
-                result = { revision: row.revision + 1, data: decode(raw, day) };
+                result = {
+                  revision: row.revision + 1,
+                  data: next,
+                };
               } else result = { revision: row.revision, data };
             } catch (error) {
               reason = error;

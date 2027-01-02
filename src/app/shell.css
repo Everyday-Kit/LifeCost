@@ -98,3 +98,14 @@ nav a[aria-current] {
     justify-content: center;
   }
 }
+
+@media (max-width: 359px) {
+  .bar .wrap {
+    padding-inline: calc(var(--s2) + var(--side));
+    gap: var(--s1);
+  }
+  .bar .inline-actions,
+  .bar strong {
+    gap: var(--s1);
+  }
+}

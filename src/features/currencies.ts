@@ -1,3 +1,4 @@
+import { fetchInfo } from "../ui/fx-status";
 import {
   active,
   isCrypto,
@@ -34,12 +35,17 @@ async function save(
   d: Dialog,
   error: HTMLElement,
 ) {
+  error.textContent = "";
   d.pending(true);
   try {
     await port.commit({ ...port.data, fx: { ...port.data.fx, ...patch } });
     return true;
-  } catch {
-    error.textContent = t("preferenceError");
+  } catch (e) {
+    error.textContent = t(
+      e instanceof Error && e.message === "conflict"
+        ? "stale"
+        : "preferenceError",
+    );
     return false;
   } finally {
     d.pending(false);
@@ -111,6 +117,7 @@ function editRate(port: Port, trigger: HTMLElement, existing?: Manual) {
   const available = [
     ...new Set([
       ...fx.enabled,
+      ...(existing ? [existing.source] : []),
       ...port.data.expenses.map((x) => x.currency),
       ...port.data.items.map((x) => x.currency),
       ...codes,
@@ -194,26 +201,6 @@ function editRate(port: Port, trigger: HTMLElement, existing?: Manual) {
   );
 }
 
-export function fetchInfo(service: Exchange) {
-  const { cache, status } = service;
-  return [
-    t(navigator.onLine ? "online" : "offlineFX"),
-    status !== "idle" ? t(status) : "",
-    cache.fetchedAt
-      ? t("lastFX") +
-        " " +
-        new Date(cache.fetchedAt).toLocaleString(
-          document.documentElement.lang,
-        ) +
-        " · " +
-        cache.received +
-        "/" +
-        service.possible
-      : t("noFetch"),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 export function preferences(
   current: () => Port,
   service: Exchange,
@@ -296,6 +283,8 @@ export function preferences(
       el("summary", "control-label", t("observed") + " · USD"),
       observations,
     );
+    const expanded = root.querySelector("details")?.open;
+    details.open = !!expanded;
     root.replaceChildren(
       error,
       manageButton,

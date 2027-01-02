@@ -1,3 +1,4 @@
+import { plus } from "./money.ts";
 import type { Expense, Item } from "./model.ts";
 import { civil, inclusive } from "./dates.ts";
 import type { Fraction, Currency } from "./money.ts";
@@ -26,9 +27,6 @@ export function prepaid(x: Expense) {
     d: BigInt(inclusive(x.serviceStart, x.serviceEnd)),
   };
 }
-function gcd(a: bigint, b: bigint): bigint {
-  return b ? gcd(b, a % b) : a;
-}
 export function monthlyTotals(records: Expense[], today: string) {
   const result = new Map<Currency, Fraction>();
   for (const x of records) {
@@ -42,11 +40,7 @@ export function monthlyTotals(records: Expense[], today: string) {
       continue;
     const prev = result.get(x.currency) ?? { n: 0n, d: 1n };
     // Reduce before multiplying. Rounding per row changes totals for thirds.
-    const g = gcd(prev.d, m.d);
-    result.set(x.currency, {
-      n: prev.n * (m.d / g) + m.n * (prev.d / g),
-      d: prev.d * (m.d / g),
-    });
+    result.set(x.currency, plus(prev, m));
   }
   return result;
 }

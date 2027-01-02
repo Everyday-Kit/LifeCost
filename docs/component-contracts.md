@@ -16,4 +16,15 @@ Use [pureSelect and comboBox](../src/ui/select.ts) with unique nonempty string v
 - Numeric ranges are inclusive. Generate fixed-height rows only for the viewport, overscan and active descendant. Expose absolute position and total size. Keep variable-height ordinary choices separate from this optimization. See [popup lifecycle](dialog-system.md).
 
 ## Display and sample
-moneyDisplay and metric consume rounded minor units with ISO codes. badge maps status to localized text and tone. countdown consumes civil day differences. The recurring row uses shared card and split layout. Charts, filters and specialized item cards are deferred until their first business use. Data ports bind the editing session to the revision it read. The sample never rewrites complex schedules imported from another client. Unsupported records remain in storage and exports.
+moneyDisplay and metric consume rounded minor units with catalog codes. badge maps status to localized text and tone. countdown consumes civil day differences. The recurring row uses shared card and split layout. Charts, filters and specialized item cards are deferred until their first business use. Data ports bind the editing session to the revision it read. The sample never rewrites complex schedules imported from another client. Unsupported records remain in storage and exports.
+
+## Currency controls
+
+The toolbar uses Pure Select with silent replacement of options. Keep the
+same trigger mounted across route and preference updates. A display change
+only changes fx.base. Enabled codes, entry defaults and record amounts are
+independent. Use the common segmented radio group for Settings sections
+and cost display. Manage currencies in a child dialog with search over
+codes and both names. Preserve selection until Save, protect the two defaults
+and keep the existing code in an edit form. Manual observations use the
+shared triggerOnly picker. Both types of draft participate in dirty guards.

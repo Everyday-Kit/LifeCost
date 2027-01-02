@@ -74,14 +74,6 @@ export function scaleRate(
     d: value.d * rate.d * 10n ** BigInt(from),
   };
 }
-export function plus(a: Fraction, b: Fraction) {
-  let x = a.d,
-    y = b.d;
-  while (y) {
-    [x, y] = [y, x % y];
-  }
-  return { n: a.n * (b.d / x) + b.n * (a.d / x), d: a.d * (b.d / x) };
-}
 // Manual quotes are directed, never inverted or chained. Only the USD
 // provider snapshot permits crossing, retaining evidence for both legs.
 export function convert(
@@ -90,14 +82,15 @@ export function convert(
   p: Preferences,
   quotes: Quotes,
   today: string,
+  providerDay = today,
 ) {
   const { base } = p;
   const evidence: { code: Currency; date: string; level: number }[] = [];
-  const observe = (code: Currency, date: string) =>
+  const observe = (code: Currency, date: string, day = today) =>
     evidence.push({
       code,
       date,
-      level: age(date, today, isCrypto(source) || isCrypto(base)),
+      level: age(date, day, isCrypto(source) || isCrypto(base)),
     });
   if (source === base) return { value, evidence, kind: "identity" as const };
   const manual = p.manual.find(
@@ -112,8 +105,8 @@ export function convert(
       if (code === "USD") return { n: 1n, d: 1n };
       if (!Object.hasOwn(active, code)) return;
       const q = quotes[code as Active];
-      if (!q || q.date > today) return;
-      observe(code, q.date);
+      if (!q || q.date > providerDay) return;
+      observe(code, q.date, providerDay > today ? providerDay : today);
       return ratio(q.rate);
     };
     const a = leg(source),

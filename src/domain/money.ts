@@ -54,3 +54,11 @@ export function sum(rates: Money[]) {
     result.set(currency, (result.get(currency) ?? 0n) + minor);
   return result;
 }
+export function plus(a: Fraction, b: Fraction) {
+  let x = a.d,
+    y = b.d;
+  while (y) {
+    [x, y] = [y, x % y];
+  }
+  return { n: a.n * (b.d / x) + b.n * (a.d / x), d: a.d * (b.d / x) };
+}

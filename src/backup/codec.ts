@@ -115,7 +115,7 @@ function item(x: Item, today: string) {
   );
   ownership(x, today);
 }
-function validateFX(p: Preferences, today: string) {
+function validateFX(p: Preferences, today: string, stored = false) {
   shape(p, "enabled entry base mode auto manual");
   ensure(
     Array.isArray(p.enabled) &&
@@ -139,7 +139,7 @@ function validateFX(p: Preferences, today: string) {
         isActive(m.base) &&
         m.source !== m.base &&
         valid(m.date) &&
-        m.date <= today,
+        (stored || m.date <= today),
     );
     ratio(m.rate);
     const pair = m.source + "/" + m.base;
@@ -147,9 +147,9 @@ function validateFX(p: Preferences, today: string) {
     pairs.add(pair);
   }
 }
-export function validate(data: Data, today: string) {
+export function validate(data: Data, today: string, stored = false) {
   shape(data, "categories expenses items fx");
-  validateFX(data.fx, today);
+  validateFX(data.fx, today, stored);
   ensure([data.categories, data.expenses, data.items].every(Array.isArray));
   ensure(
     data.categories.length <= 200 &&
@@ -184,17 +184,22 @@ export function validate(data: Data, today: string) {
   for (const x of data.items) item(x, today);
   return data;
 }
-export function encode(data: Data, today: string) {
-  const raw = JSON.stringify({
+// An observation can temporarily be ahead of local today after travel.
+// Retain previously validated rates, but do not use them before their date.
+export function portable(data: Data) {
+  return JSON.stringify({
     app: "LifeCost",
     version: 2,
     scaleVersion,
-    data: validate(data, today),
+    data,
   });
+}
+export function encode(data: Data, today: string, stored = false) {
+  const raw = portable(validate(data, today, stored));
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   return raw;
 }
-export function decode(raw: string, today: string): Data {
+export function decode(raw: string, today: string, stored = false): Data {
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   const obj = JSON.parse(raw);
   ensure(obj?.app === "LifeCost");
@@ -213,7 +218,7 @@ export function decode(raw: string, today: string): Data {
   }
   shape(obj, "app version scaleVersion data");
   ensure(obj.version === 2 && obj.scaleVersion === scaleVersion);
-  return validate(obj.data, today);
+  return validate(obj.data, today, stored);
 }
 function canonical(x: unknown): string {
   if (Array.isArray(x)) return "[" + x.map(canonical).join(",") + "]";

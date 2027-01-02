@@ -35,3 +35,13 @@ Run `node scripts/ui-audit.mjs` at both revisions using the same script and lock
 - Run `bash scripts/browser.sh ui_matrix` for the full width × language × theme product in Gallery, computed typography, heights, clipping, increased contrast, Chromium forced colors and branding at 16/32px. Check selected and invalid states through choices and calendar_ui.
 - Run `bash scripts/browser.sh footer` for real no-change, unavailable-origin, corrupt-install, retry, activation, icon and offline cache paths. Pair it with upgrade for dirty tabs, the old verified cache, unrelated caches and persistence. No faked progress. Keep the origin and each test context disposable.
 - `npm run full` includes these checks. Playwright composition events, viewport changes and Linux WebKit do not certify a physical phone, its keyboard, screen reader or home-screen installation. Live inventory checks compare deployed bytes separately from local offline and failure injection.
+
+## FX checks
+
+Run `bash scripts/browser.sh fx_browser` after building, or use full which
+includes it. Isolated fixtures cover browser-local names, settings,
+throttling, cross-tab reservation, manual precedence, expired crypto legs,
+quota and timeout, rollback, 30-day retention, keyboard, offline reload,
+and a second tab changing base while editing. Cross-check the [audit](fx.md)
+independently of fixtures with a credential-free browser GET from Pages.
+Never make CI or domain tests depend on an external rate feed.

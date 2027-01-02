@@ -166,6 +166,7 @@ export function exchange(changed: () => void) {
         if (manual) publish("throttled");
         return;
       }
+      if (controller.signal.aborted) return;
       publish("refreshing");
       try {
         const text = await requestRates(controller.signal);

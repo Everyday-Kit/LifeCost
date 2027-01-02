@@ -51,7 +51,8 @@ def accessibility(p):
     p.locator('.money').fill('3000')
     p.locator('#expense button[type=submit]').click()
     p.wait_for_selector('article:nth-of-type(2)')
-    assert p.locator('.metric').all_inner_texts()==['CNY 9,999,999,999,999,999,999,999.99','JPY 3,000']
+    assert 'Partial Estimate' in p.get_by_test_id('valuation').inner_text() and 'JPY' in p.get_by_test_id('valuation').inner_text()
+    assert p.locator('.metric').all_inner_texts()==['≈ CNY 9,999,999,999,999,999,999,999.99','CNY 9,999,999,999,999,999,999,999.99','JPY 3,000']
     fit(p)
 def performance(p):
     samples=[]

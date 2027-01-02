@@ -2,7 +2,7 @@
 
 See src/domain and tests/domain.test.mjs. Canonical civil strings from 1000-01-01 to 9999-12-31 sort lexically. Local today comes from the application clock, never from parsing a UTC date. Count both service/holding endpoints. Stop at disposal even if archived. Net purchase less actual recovery can be negative. Daily holding cost measures calendar days, independent of use. 7,999 CNY over 365 days gives exactly 799900/365 fen, displayed 21.92 CNY. This corrects the original truncated example.
 
-Store nonnegative amounts as canonical strings of up to 24 minor digits. Use signed BigInt and rational intermediates. Apply nearest rounding with ties away from zero only at display. Currency metadata in money.ts. Unknown trial amounts remain null and are excluded from known subtotals. No FX calculation. Future dated rate means units of base per source, absent is unknown.
+Store nonnegative amounts as canonical strings of up to 24 fiat or 42 crypto minor digits. Use signed BigInt and rational intermediates. Apply nearest rounding with ties away from zero only at display. Currency metadata in catalog.ts. Unknown trial amounts remain null and are excluded from known subtotals. [FX conversion and evidence](fx.md) keep missing rates unknown and manual rates directed.
 
 For amount P per n units, annual rate is 365P/n (days), 365P/(7n) (weeks), 12P/n (months) or P/n (years). Divide annual by 12 or 365. Sum unrounded by currency. Include nonarchived commitments through inclusive billing/service end, including ending commitments. Prepaid is separate over service days. Rent CNY 10,800 quarterly gives 3,600 monthly, 43,200 annually, 118.36 daily excluding 7,200 refundable deposit. Scheduled forecasts are independent of verified payments. No ledger.
 

@@ -1,3 +1,7 @@
+import { summary, valuation } from "./valuation";
+import type { Exchange } from "../data/fx-cache";
+import { formatMoney } from "../i18n";
+import type { Preferences } from "../domain/fx";
 import { draft, type Expense, type Category } from "../domain/model";
 import { diff } from "../domain/dates";
 import { decimal, round } from "../domain/money";
@@ -16,7 +20,6 @@ import {
   notice,
   badge,
   countdown,
-  metric,
   moneyDisplay,
 } from "../ui/display";
 import {
@@ -54,18 +57,55 @@ function supported(x: Expense) {
     !x.depositMinor
   );
 }
-export function recurring(port: Port) {
+export function recurring(
+  port: Port,
+  service: Exchange,
+  signal: AbortSignal,
+  preferences: () => Preferences,
+) {
   const today = port.today(),
     list = port.data.expenses.filter((x) => !x.archived);
   const records = list.filter(supported),
     view = el("section", "stack");
-  const add = button(t("add"), () => editor(port, add), "primary", "add");
+  const add = button(
+    t("add"),
+    () => editor(port, service, preferences, add),
+    "primary",
+    "add",
+  );
   add.dataset.testid = "add";
-  const summary = createList();
-  for (const [currency, value] of monthlyTotals(records, today))
-    summary.append(metric("monthlyRate", round(value), currency));
+  const totals = monthlyTotals(records, today),
+    display = createList(),
+    rows = new Map<Expense, HTMLElement>();
+  function update() {
+    if (!records.length) return;
+    const fx = preferences();
+    const expanded = display.querySelector("details")?.open;
+    display.replaceChildren(summary(totals, fx, service, today));
+    const details = display.querySelector("details");
+    if (details && expanded) details.open = true;
+    const evaluate = valuation(fx, service, today);
+    for (const [x, row] of rows) {
+      const original = moneyDisplay(BigInt(x.amountMinor!), x.currency);
+      row.replaceChildren(original);
+      if (fx.mode === "original" || x.currency === fx.base) continue;
+      const result = evaluate(x.currency, { n: BigInt(x.amountMinor!), d: 1n });
+      if (!result) {
+        row.append(el("small", "warning", t("noRate")));
+        continue;
+      }
+      const estimate = "≈ " + formatMoney(round(result.value), fx.base);
+      if (fx.mode === "mixed") row.append(el("small", "", estimate));
+      else
+        row.replaceChildren(
+          el("strong", "amount", estimate),
+          el("small", "", original.textContent!),
+        );
+    }
+  }
+  window.addEventListener("lc-fx", update, { signal });
   if (records.length) {
-    view.append(summary, infoRow(el("h3", "", t("scheduleList")), add));
+    view.append(display, infoRow(el("h3", "", t("scheduleList")), add));
   } else
     view.append(
       card(
@@ -82,9 +122,11 @@ export function recurring(port: Port) {
   for (const x of records) {
     const due = nextDue(x, today),
       edit = iconButton("edit", t("edit") + " · " + x.name, () =>
-        editor(port, edit, x),
+        editor(port, service, preferences, edit, x),
       );
     edit.dataset.testid = "edit";
+    const amounts = el("div", "field");
+    rows.set(x, amounts);
     const row = card(
       "article",
       infoRow(
@@ -93,7 +135,7 @@ export function recurring(port: Port) {
         edit,
       ),
       infoRow(
-        moneyDisplay(BigInt(x.amountMinor!), x.currency),
+        amounts,
         el("small", "", t(x.count === 1 ? "monthly" : "quarterly")),
       ),
       infoRow(
@@ -112,12 +154,20 @@ export function recurring(port: Port) {
     view.append(row);
   }
   if (records.length) view.append(el("small", "", t("estimate")));
+  update();
   return view;
 }
-function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
+function editor(
+  port: Port,
+  service: Exchange,
+  preferences: () => Preferences,
+  trigger: HTMLElement,
+  existing?: Expense,
+) {
   const x =
     existing ??
     draft(crypto.randomUUID(), port.today(), new Date().toISOString());
+  if (!existing) x.currency = port.data.fx.entry;
   const name = textInput(x.name),
     nameField = field(t("name"), name);
   name.maxLength = 120;
@@ -130,6 +180,8 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
   const money = moneyInput(
     x.currency,
     x.amountMinor === null ? "" : decimal(BigInt(x.amountMinor), x.currency),
+    0n,
+    port.data.fx.enabled,
   );
   money.amount.required = true;
   const day = dateInput({ today: port.today, value: x.anchor });
@@ -206,6 +258,41 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
           moneyDisplay(round(v), value.currency, "numeric"),
         ),
       );
+    const fx = preferences();
+    if (fx.mode !== "original" && fx.base !== value.currency) {
+      const estimate = valuation(
+        fx,
+        service,
+        port.today(),
+      )(value.currency, r.monthly);
+      panel.append(
+        el(
+          "small",
+          "",
+          estimate
+            ? t("monthlyRate") +
+                " ≈ " +
+                formatMoney(round(estimate.value), fx.base) +
+                " · " +
+                (estimate.kind === "manual" ? t("manual") : "Frankfurter v2") +
+                " · " +
+                estimate.evidence.map((q) => q.date).join(" / ")
+            : t("noRate"),
+        ),
+      );
+      const level = Math.max(
+        0,
+        ...(estimate?.evidence.map((e) => e.level) ?? []),
+      );
+      if (level)
+        panel.append(
+          el(
+            "strong",
+            level === 2 ? "danger-text" : "warning",
+            t(level === 2 ? "veryOldFX" : "oldFX"),
+          ),
+        );
+    }
     panel.append(el("small", "", t("estimate")));
   }
   async function save() {
@@ -250,6 +337,8 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
   );
   for (const control of [day.control, money.amount])
     control.addEventListener("input", preview);
+  for (const event of ["lc-fx", "lc-data"])
+    window.addEventListener(event, preview, { signal: d.signal });
   document.addEventListener("visibilitychange", preview, { signal: d.signal });
   form.onsubmit = (e) => {
     e.preventDefault();

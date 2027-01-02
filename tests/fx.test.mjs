@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { active, assets, fiat, precision } from "../src/domain/catalog.ts";
-import { decimal, parseAmount, round, ceiling } from "../src/domain/money.ts";
 import {
-  age,
-  convert,
-  initialFX,
-  ratio,
-  scaleRate,
+  decimal,
+  parseAmount,
+  round,
+  ceiling,
   plus,
-} from "../src/domain/fx.ts";
+} from "../src/domain/money.ts";
+import { age, convert, initialFX, ratio, scaleRate } from "../src/domain/fx.ts";
 const today = "2027-01-02";
 test("catalog boundaries, tiny payments and scale invariants", () => {
   assert.equal(Object.keys(fiat).length, 155);

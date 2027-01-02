@@ -15,7 +15,7 @@ export function backups(current: () => Port, signal: AbortSignal) {
   const download = button(t("exportData"), () => {
     try {
       const port = current(),
-        raw = encode(port.data, port.today()),
+        raw = encode(port.data, port.today(), true),
         link = el("a");
       link.download = "LifeCost-" + port.today() + ".json";
       link.href = URL.createObjectURL(

@@ -2,7 +2,7 @@ import { preferences } from "../features/currencies";
 import { pureSelect } from "../ui/select";
 import { exchange } from "../data/fx-cache";
 import { defaults, type Active } from "../domain/catalog";
-import { encode } from "../backup/codec";
+import { portable } from "../backup/codec";
 import { panel, card, notice } from "../ui/display";
 import type { Port } from "../data/port";
 import { recurring } from "../features/recurring";
@@ -100,7 +100,23 @@ function current(): Port {
     today,
     async commit(data) {
       if (!repo || failed) throw Error("storage");
-      const saved = await repo.write(base.revision, data);
+      // A toolbar change in another tab must not invalidate a record draft.
+      // Rebase only over an isolated base change. The repository still checks
+      // the observed revision inside its write transaction.
+      const latest = snapshot!;
+      let revision = base.revision;
+      if (
+        latest.revision !== revision &&
+        data.fx === base.data.fx &&
+        JSON.stringify({
+          ...base.data,
+          fx: { ...base.data.fx, base: latest.data.fx.base },
+        }) === JSON.stringify(latest.data)
+      ) {
+        data = { ...data, fx: latest.data.fx };
+        revision = latest.revision;
+      }
+      const saved = await repo.write(revision, data);
       if (snapshot!.revision <= saved.revision) snapshot = saved;
       render();
       toast.textContent = t("saved");
@@ -108,7 +124,10 @@ function current(): Port {
     },
   };
 }
+let view = new AbortController();
 function render() {
+  view.abort();
+  view = new AbortController();
   footer.update();
   toolbar.control.disabled = !snapshot || failed;
   toolbar.control.setAttribute("aria-label", t("display"));
@@ -141,7 +160,11 @@ function render() {
   if (failed)
     main.append(state("error", t("blocked"), () => location.reload()));
   else if (!snapshot) main.append(state("loading"));
-  else if (route === "recurring") main.append(recurring(current()), toast);
+  else if (route === "recurring")
+    main.append(
+      recurring(current(), service, view.signal, () => current().data.fx),
+      toast,
+    );
   else main.append(card("section", t("soon")));
   window.dispatchEvent(new Event("lc-data"));
 }
@@ -157,7 +180,7 @@ function settings() {
       const count = (n: number) => n.toLocaleString(lang);
       // UTF-8 size of the portable v2 data envelope, not database overhead
       // or origin-wide Cache Storage (which may include other apps).
-      const bytes = new Blob([encode(data, today())]).size;
+      const bytes = new Blob([portable(data)]).size;
       const units = ["KB", "MB", "GB"];
       let size = bytes / 1000,
         unit = 0;
