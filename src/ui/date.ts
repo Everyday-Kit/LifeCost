@@ -64,7 +64,15 @@ export function dateInput(o: Options) {
         label: formatMonth.format(Date.UTC(2027, i, 1)),
       }));
     const month = pureSelect(months, "", jump),
-      year = pureSelect({ start: parts(min)[0], end: parts(max)[0] }, "", jump);
+      year = pureSelect(
+        {
+          start: parts(min)[0],
+          end: parts(max)[0],
+          suffix: lang === "zh-CN" ? "年" : "",
+        },
+        "",
+        jump,
+      );
     year.control.setAttribute("aria-label", t("year"));
     month.control.setAttribute("aria-label", t("month"));
     const prev = iconButton("prev", t("prev"), () => shift(-1, "month")),
@@ -79,8 +87,10 @@ export function dateInput(o: Options) {
         "quiet",
       );
     today.disabled = !allowed(current);
+    // DOM order also determines keyboard navigation; values stay numeric in both locales.
+    const selectors = lang === "zh-CN" ? [year.control, month.control] : [month.control, year.control];
     d.body.append(
-      el("div", "calendar-nav", prev, month.control, year.control, next),
+      el("div", "calendar-nav", prev, ...selectors, next),
       grid,
     );
     d.left.append(today);

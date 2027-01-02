@@ -9,7 +9,7 @@ export type Option = {
   icon?: Icon;
   group?: string;
 };
-type Range = { start: number; end: number };
+type Range = { start: number; end: number; suffix?: string };
 type Items = readonly Option[] | Range;
 function range(items: Items): items is Range {
   return "start" in items;
@@ -17,7 +17,7 @@ function range(items: Items): items is Range {
 function at(items: Items, i: number): Option {
   if (!range(items)) return items[i];
   const value = String(items.start + i);
-  return { value, label: value };
+  return { value, label: value + (items.suffix ?? "") };
 }
 function index(items: Items, value: string) {
   if (!range(items)) return items.findIndex((o) => o.value === value);
@@ -191,7 +191,10 @@ export function pureSelect(
     control.replaceChildren();
     if (leading) control.append(icon(leading));
     if (option?.icon) control.append(icon(option.icon));
-    control.append(el("span", "grow", option?.label ?? ""), icon("down"));
+    control.append(
+      el("span", "grow", option?.label ?? ""),
+      el("span", "select-end", icon("down")),
+    );
   }
   function open() {
     control.focus({ preventScroll: true });

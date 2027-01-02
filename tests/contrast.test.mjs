@@ -41,9 +41,15 @@ for (const [i, block] of readFileSync("src/styles/tokens.css", "utf8")
         "primary",
       ])
         check(fg, bg, 4.5);
-      for (const fg of ["focus", "border"]) check(fg, bg, 3);
+      // Default TimeAtlas borders are decorative and intentionally pale.
+      // Preserve the former 3:1 boundary test for the high-contrast palette.
+      for (const fg of ["focus", "contrast-border"]) check(fg, bg, 3);
     }
     for (const bg of ["primary", "hover", "pressed"])
       check("on-primary", bg, 4.5);
+    for (const bg of ["button-fill", "button-fill-hover", "button-fill-pressed"])
+      check("button-fill-text", bg, 4.5);
+    assert.equal(c.border, lum(i ? "303d50" : "dce3ed"));
+    check("control-ink", "select-soft", 4.5);
   });
 }

@@ -48,6 +48,10 @@ def weeks(p):
             p.get_by_test_id('add').click()
             p.locator('.date-row input').fill('2027-01-01')
             p.locator('.date-row button').click()
+            controls=p.locator('#picker .calendar-nav [role=combobox]')
+            zh=start.startswith('周')
+            assert controls.evaluate_all('es=>es.map(e=>e.getAttribute("aria-label"))')==(['年份','月份'] if zh else ['Month','Year'])
+            assert controls.nth(0 if zh else 1).inner_text()==('2027年' if zh else '2027')
             assert p.locator('.calendar small').first.inner_text()==start
             assert p.locator('.calendar .day').first.get_attribute('data-day')==first
             p.locator('[data-day="2027-01-01"]').focus()

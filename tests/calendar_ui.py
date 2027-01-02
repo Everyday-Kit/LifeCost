@@ -6,8 +6,9 @@ def calendar(p):
     outer=p.locator('main .date-row input')
     p.locator('main .date-row button').click()
     dialog=p.locator('#picker')
-    month=dialog.get_by_role('combobox').first
-    year=dialog.get_by_role('combobox').last
+    month=dialog.get_by_role('combobox',name='Month',exact=True)
+    year=dialog.get_by_role('combobox',name='Year',exact=True)
+    assert dialog.get_by_role('combobox').first.get_attribute('aria-label')=='Month'
     assert not dialog.locator('input,select').count()
     assert dialog.get_by_role('combobox').count()==2
     year.click()

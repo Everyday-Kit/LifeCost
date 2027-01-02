@@ -18,7 +18,7 @@ Run after building. Smoke uses Chromium shell and sample. Full runs independent 
 
 Settings regression covers one-row backup and release controls at normal mobile widths, selected-segment border color, storage counts and data size, equal dialog padding, explicit check/download states and no-zoom viewport policy. Physical browser accessibility overrides remain outside automated verification.
 
-Focus regression checks the 2px inset control outline, invalid-color precedence, restoration after correction, stable geometry, contrasting filled controls and visually neutral navigation/modal focus anchors. Verify touch focus on physical iOS separately.
+Focus regression checks the 2px inset ordinary control outline and the 2px outer select outline, invalid-color precedence, restoration after correction, stable geometry, contrasting filled controls and visually neutral navigation/modal focus anchors. Verify touch focus on physical iOS separately. Check the exact TimeAtlas default border tokens, contrasting text/focus, and the separate high-contrast boundary palette; default pale borders are a documented visual trade-off, not a WCAG 3:1 boundary claim.
 
 ## Selection and settings
 

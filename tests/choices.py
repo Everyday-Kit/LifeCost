@@ -14,8 +14,10 @@ def choices(p):
         assert icons.evaluate("""e=>{
             const b=e.getBoundingClientRect(),s=getComputedStyle(e)
             const a=document.getElementById(e.getAttribute('aria-controls')).getBoundingClientRect()
-            return b.height===34 && s.outlineWidth==='2px' && s.outlineOffset==='-2px' &&
+            return b.height===34 && s.outlineWidth==='2px' && s.outlineOffset==='1px' &&
              s.borderRadius==='8px' && e.querySelectorAll('svg').length===3 &&
+             getComputedStyle(e.querySelector('.select-end')).borderInlineStartWidth==='1px' &&
+             e.querySelector('.select-end').offsetWidth===28 &&
              Math.abs(a.width-b.width)<1 && a.height<=innerHeight*.6 && a.top>=0 && a.bottom<=innerHeight
         }""")
         assert panel.get_by_role('group').count()==2
@@ -58,6 +60,7 @@ def choices(p):
         field.click()
         assert field.evaluate("""e=>getComputedStyle(e).userSelect!=='none' &&
             getComputedStyle(e).outlineStyle==='none' && getComputedStyle(e.parentElement).outlineWidth==='2px' &&
+            getComputedStyle(e.parentElement.querySelector('button')).borderInlineStartWidth==='1px' &&
             e.parentElement.offsetHeight===34""")
         field.evaluate("""e=>{
           e.dispatchEvent(new CompositionEvent('compositionstart'))

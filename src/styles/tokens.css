@@ -10,8 +10,17 @@
   --hover: #244f74;
   --pressed: #102b46;
   --on-primary: #fff;
-  --focus: #206899;
-  --border: #758596;
+  /* TimeAtlas control palette; retain a stronger boundary for contrast mode. */
+  --focus: #174bd1;
+  --border: #dce3ed;
+  --contrast-border: #758596;
+  --control-ink: #17243a;
+  --select-soft: #eaf0ff;
+  --button-fill: #163c60;
+  --button-fill-hover: #1b476f;
+  --button-fill-pressed: #12324f;
+  --button-fill-text: #fff;
+  --button-fill-border: var(--button-fill);
   --divider: #d6e0e9;
   --disabled: #e2e9ef;
   --danger: #a72735;
@@ -76,8 +85,13 @@
   --hover: #d2eaff;
   --pressed: #91bee6;
   --on-primary: #10243b;
-  --focus: #8eceff;
-  --border: #849cb4;
+  --focus: #a0b9ff;
+  --border: #303d50;
+  --contrast-border: #849cb4;
+  --control-ink: #edf3ff;
+  --select-soft: #24375d;
+  --button-fill-border: #6589aa;
+  --input: #172130;
   --divider: #364c64;
   --disabled: #2e4155;
   --danger: #ffabb2;
@@ -96,8 +110,13 @@
     --duration: 0ms;
   }
 }
+@media (prefers-contrast: more) {
+  :root, :root[data-theme="dark"] {
+    --border: var(--contrast-border);
+  }
+}
 @media (forced-colors: active) {
-  :root {
+  :root, :root[data-theme="dark"] {
     --border: ButtonText;
     --focus: Highlight;
     --divider: CanvasText;

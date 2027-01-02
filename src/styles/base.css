@@ -230,7 +230,7 @@ button,
   font-size: var(--button);
   font-weight: var(--strong);
   cursor: pointer;
-  color: var(--primary);
+  color: var(--control-ink);
   transition: background var(--duration);
 }
 button {
@@ -257,19 +257,19 @@ button:hover:not(:disabled) {
 }
 /* Filled controls need a contrasting keyboard indicator on the fill. */
 :where(button.primary, .segments input:checked + span) {
-  --control-focus: var(--on-primary);
+  --control-focus: var(--button-fill-text);
 }
 button.primary,
 .segments input:checked + span {
-  color: var(--on-primary);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--button-fill-text);
+  background: var(--button-fill);
+  border-color: var(--button-fill-border);
 }
 button.primary:hover:not(:disabled) {
-  background: var(--hover);
+  background: var(--button-fill-hover);
 }
 button.primary:active:not(:disabled) {
-  background: var(--pressed);
+  background: var(--button-fill-pressed);
 }
 button.danger {
   color: var(--danger);
@@ -347,7 +347,7 @@ button.square {
 .segments input:checked + span {
   position: relative;
   z-index: 1;
-  box-shadow: 0 0 0 1px var(--primary);
+  box-shadow: 0 0 0 1px var(--button-fill-border);
 }
 .segments input:focus-visible + span {
   position: relative;
@@ -518,11 +518,11 @@ dialog > footer button {
   margin: 1px;
 }
 [role="switch"]:checked {
-  background: var(--primary);
+  background: var(--button-fill);
 }
 [role="switch"]:checked::before {
   margin-left: auto;
-  background: var(--on-primary);
+  background: var(--button-fill-text);
 }
 @media (forced-colors: active) {
   [role="switch"] {
@@ -534,10 +534,12 @@ dialog > footer button {
 .combo,
 .option-list {
   background: var(--input);
-  color: var(--text);
+  color: var(--control-ink);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font: inherit;
+  font-size: var(--body);
+  font-weight: 400;
   line-height: var(--tight);
 }
 .pure-select,
@@ -549,11 +551,35 @@ dialog > footer button {
   gap: var(--s1);
   padding-inline: var(--s2);
 }
-.pure-select span {
+/* One frame with a dedicated 28px arrow area, matching TimeAtlas. */
+.pure-select {
+  padding-inline-end: 0;
+}
+.pure-select .select-end,
+.combo button.square {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--compact);
+  align-self: stretch;
+  border-inline-start: 1px solid var(--border);
+  border-radius: 0;
+}
+.pure-select .select-end {
+  height: 100%;
+}
+.pure-select .grow {
   text-align: left;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
+}
+/* Calendar captions are centered within the value area, not the arrow. */
+.calendar-nav .pure-select {
+  padding-inline-start: 2px;
+}
+.calendar-nav .pure-select .grow {
+  text-align: center;
 }
 .combo:has(button) {
   padding-right: 0;
@@ -574,6 +600,10 @@ dialog > footer button {
 .combo input {
   flex: 1;
 }
+.combo button.square {
+  border-inline-start: 1px solid var(--border);
+  color: inherit;
+}
 .combo:has(input:disabled) {
   background: var(--disabled);
 }
@@ -585,8 +615,12 @@ dialog > footer button {
 .pure-select:focus,
 .combo:focus-within {
   outline: var(--focus-width) solid var(--control-focus, var(--focus));
-  outline-offset: var(--focus-offset);
-  border-color: var(--control-focus, var(--focus));
+  outline-offset: 1px;
+  border-color: var(--border);
+}
+.pure-select[aria-invalid="true"]:focus,
+.combo:has([aria-invalid="true"]):focus-within {
+  border-color: var(--danger);
 }
 .option-list {
   position: fixed;
@@ -596,7 +630,8 @@ dialog > footer button {
   overflow: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  box-shadow: var(--lift);
+  border-radius: 10px;
+  box-shadow: 0 5px 20px #071f3d36;
   z-index: calc(var(--nav-layer) + 1);
 }
 .choices {
@@ -609,7 +644,7 @@ dialog > footer button {
   align-items: center;
   min-height: var(--normal);
   width: 100%;
-  padding: var(--s1);
+  padding: 7px 10px;
 }
 .choice[role] {
   cursor: pointer;
@@ -619,14 +654,17 @@ dialog > footer button {
   color: var(--muted);
 }
 .choice[aria-selected="true"] {
-  color: var(--primary);
-  font-weight: var(--strong);
+  background: var(--select-soft);
+  font-weight: 650;
 }
-.choice.active,
-.choice[aria-disabled="false"]:hover {
-  background: var(--soft);
+.choice[aria-selected="true"] svg:last-child {
+  color: var(--focus);
+}
+@media (hover: hover) {
+  .choice[aria-disabled="false"]:hover {
+    background: var(--select-soft);
+  }
 }
 .choice.active {
-  outline: 1px solid var(--focus);
-  outline-offset: -1px;
+  box-shadow: inset 3px 0 var(--focus);
 }
