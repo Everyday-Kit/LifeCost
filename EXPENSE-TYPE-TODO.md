@@ -9,4 +9,4 @@ Only P0 expense type work. Follow PROGRESS-EXPENSE-TYPE.md for restart points.
 - [x] E4 Verify old snapshots, conflict checks, exports, examples and rollback
 - [x] E5 Separate type and purpose in discovery and totals
 - [x] E6 Audit and document contracts in both languages
-- [ ] E7 Run full gates, offline upgrades, Actions, Pages, live byte and browser verification
+- [x] E7 Run full gates, offline upgrades, Actions, Pages, live byte and browser verification

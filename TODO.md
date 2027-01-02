@@ -163,6 +163,8 @@ Development and Pages release 270102-031 are recorded in [P0 acceptance](P0-REPO
 
 [UI follow-up 270102-038](UI-FOLLOWUP-REPORT.md) covers the transparent brand, toolbar, footer FX action and category upgrades.
 
+[Expense types 270102-044](EXPENSE-TYPE-REPORT.md) covers the four types, independent grouping and v5 migration.
+
 - [ ] P0.9 Physical device acceptance remains open because this run had desktop Chromium and WebKit only. On iPhone Safari and Android, check installation, first offline relaunch, storage visibility, edit, backup, version upgrade, keyboard, focus and assistive input on every route. Check the OS-rendered installed icon against light and dark backgrounds. Include actual iOS home-screen storage behavior and record any hardware-specific issues. See [foundation hardware notes](FOUNDATION-TODO.md).
 
 ### P1 — Analysis, lifecycle and calendar
