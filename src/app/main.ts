@@ -69,7 +69,7 @@ const toolbar = pureSelect(
   "toolbar",
 );
 toolbar.control.dataset.testid = "base";
-const footer = pageFooter();
+const footer = pageFooter(service);
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
 const language = languageToggle(() => {
   const ok = setLanguage(lang === "en" ? "zh-CN" : "en");

@@ -31,15 +31,15 @@
   font-size: var(--metadata);
 }
 .page-footer a,
-button.version-link {
+button:is(.version-link, .rate-link) {
   text-decoration: underline;
   text-underline-offset: var(--hair-gap);
 }
 .page-footer a {
   color: inherit;
 }
-button.version-link,
-button.version-link:disabled {
+button:is(.version-link, .rate-link),
+button:is(.version-link, .rate-link):disabled {
   font: inherit;
   color: inherit;
   background: transparent;
@@ -59,4 +59,11 @@ button.version-link:disabled {
 .version-row > button::after {
   content: attr(data-reserve);
   visibility: hidden;
+}
+
+.footer-rates {
+  flex-basis: 100%;
+}
+.footer-rates [role="status"]:not(:empty) {
+  display: block;
 }

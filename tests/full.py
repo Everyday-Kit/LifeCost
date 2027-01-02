@@ -1,5 +1,5 @@
 from product import precision,categories,billing,possessions,overview,portability,terms
-from fx_browser import fx_ui,fx_cache,fx_tabs
+from fx_browser import fx_ui,fx_cache,fx_tabs,fx_footer
 from ui_matrix import brand,matrix
 from footer import footer
 from settings_ui import weeks,versions
@@ -11,4 +11,4 @@ from sample import sample,tabs,backup
 from shell import shell
 from storage import storage
 from upgrade import upgrade
-run([brand,matrix,gallery,choices,touch,calendar,weeks,versions,storage,precision,categories,billing,possessions,overview,portability,terms,shell,sample,backup,tabs,fx_ui,fx_cache,fx_tabs,accessibility,denied,upgrade,footer,performance])
+run([brand,matrix,gallery,choices,touch,calendar,weeks,versions,storage,precision,categories,billing,possessions,overview,portability,terms,shell,sample,backup,tabs,fx_ui,fx_cache,fx_tabs,fx_footer,accessibility,denied,upgrade,footer,performance])

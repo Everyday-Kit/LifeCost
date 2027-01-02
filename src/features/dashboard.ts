@@ -47,8 +47,23 @@ export function dashboard(
       draw();
     },
   );
+  // Refresh only rendered amounts. Rebuilding the dashboard would close
+  // disclosures, collapse pagination and detach dialog return targets.
+  const amounts: (() => void)[] = [];
+  function live(render: () => HTMLElement) {
+    const block = list();
+    function update() {
+      const open = block.querySelector("details")?.open;
+      block.replaceChildren(render());
+      const details = block.querySelector("details");
+      if (open && details) details.open = true;
+    }
+    amounts.push(update);
+    update();
+    return block;
+  }
   const total = (values: ReturnType<typeof monthlyTotals>, key: Key) =>
-    summary(values, fx, service, today, key);
+    live(() => summary(values, fx, service, today, key));
   const unknown = (n: number) =>
     el("small", "warning", n ? t("unknownSum") + " · " + n : "");
   function open(x: Expense) {
@@ -70,16 +85,19 @@ export function dashboard(
                 date === today ? t("today") : countdown(diff(today, date)),
               ),
             );
+            const amount = x.amountMinor;
             if (kind === "payments" || kind === "overdue")
               line.append(
-                x.amountMinor === null
+                amount === null
                   ? t("unknown")
-                  : valued(
-                      x.currency,
-                      { n: BigInt(x.amountMinor), d: 1n },
-                      fx,
-                      service,
-                      today,
+                  : live(() =>
+                      valued(
+                        x.currency,
+                        { n: BigInt(amount), d: 1n },
+                        fx,
+                        service,
+                        today,
+                      ),
                     ),
               );
             return line;
@@ -101,6 +119,7 @@ export function dashboard(
     );
   }
   function draw() {
+    amounts.length = 0;
     const a = overview(data, today, days);
     const recurring = card(
       "section",
@@ -172,7 +191,9 @@ export function dashboard(
           );
           return infoRow(
             el("strong", "", x.name),
-            valued(x.currency, ownership(x, today).daily, fx, service, today),
+            live(() =>
+              valued(x.currency, ownership(x, today).daily, fx, service, today),
+            ),
             detail,
           );
         }),
@@ -181,6 +202,10 @@ export function dashboard(
   if (!insights) root.append(horizon);
   root.append(body);
   draw();
-  window.addEventListener("lc-fx", draw, { signal });
+  window.addEventListener(
+    "lc-fx",
+    () => amounts.forEach((update) => update()),
+    { signal },
+  );
   return root;
 }

@@ -1,3 +1,5 @@
+import type { Exchange } from "../data/fx-cache";
+import { feedback, observations } from "./fx-status";
 import { t, type Key } from "../i18n";
 import { busy, offline, check, type State } from "../offline";
 import { button, el } from "./elements";
@@ -75,7 +77,40 @@ export function versionRow(onCheck: () => void, signal: AbortSignal) {
 
 // One page-lifetime view. Keep its action mounted across route, data and
 // language changes so a status transition never moves keyboard focus.
-export function pageFooter() {
+export function pageFooter(service: Exchange) {
+  const refresh = button("", () => void service.refresh(), "rate-link"),
+    message = el("span"),
+    rates = el(
+      "div",
+      "footer-rates",
+      service.cache.provider + " · ",
+      refresh,
+      message,
+    );
+  message.setAttribute("role", "status");
+  function updateRates() {
+    const { status } = service;
+    refresh.textContent = observations(service);
+    refresh.title = t("requestFX");
+    refresh.setAttribute(
+      "aria-label",
+      refresh.title +
+        " · " +
+        service.cache.provider +
+        " · " +
+        refresh.textContent,
+    );
+    refresh.disabled = status === "refreshing";
+    refresh.setAttribute("aria-busy", String(refresh.disabled));
+    message.dataset.state = status;
+    message.className = ["fxFailed", "cacheError", "disconnected"].includes(
+      status,
+    )
+      ? "danger-text"
+      : "";
+    message.textContent = feedback(service);
+  }
+  window.addEventListener("lc-fx", updateRates);
   const author = el("a", "", "ChrisLee0");
   author.href = "https://github.com/ChrisLee0";
   const action = button(__VERSION__, () => void check(true), "version-link"),
@@ -83,9 +118,10 @@ export function pageFooter() {
     credit = el("span"),
     by = el("span"),
     version = el("span"),
-    root = el("footer", "page-footer", credit, by, version, status);
+    root = el("footer", "page-footer", credit, by, version, status, rates);
   status.setAttribute("role", "status");
   function update() {
+    updateRates();
     credit.textContent = t("copyright");
     by.replaceChildren(t("developer"), author);
     if (!version.firstChild)

@@ -43,6 +43,7 @@ type ButtonKind =
   | "quiet compact"
   | "primary toolbar"
   | "version-link"
+  | "rate-link"
   | "pure-select";
 type IconSize = "" | "compact" | "compact quiet" | "toolbar";
 export function button(

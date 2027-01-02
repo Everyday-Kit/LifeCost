@@ -10,3 +10,5 @@
 - U2 034 · Native square action with localized target glyph and full accessible name. Check, 25 tests, verify, six-width keyboard shell on both engines passed.
 
 - U3 035 · Clean valuation panels, totals and previews. Kept severity, exclusions and original amounts. Check, 25 tests, build, verify and two-engine FX suites passed after expanding the Settings date disclosure in the test.
+
+- U4 036 · Shared service, observation range and real feedback. Preserved dashboard paging and focus by only updating amounts. Check, 25 tests, verify, FX and both footer fixtures passed. Wait for each new HTTP attempt before checking consecutive failure states.

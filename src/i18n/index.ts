@@ -2,6 +2,8 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  fxEmptyFailure: ["Refresh failed. Retry later.", "刷新失败，请稍后重试。"],
+
   targetLanguage: ["中", "EN"],
 
   unarchived: ["Not Archived", "未归档"],
@@ -297,7 +299,7 @@ const copy = {
     "Refresh failed. Previous rates retained.",
     "刷新失败，已保留原汇率。",
   ],
-  fxSaved: ["Rates received", "已获取报价"],
+  fxSaved: ["Rates Updated", "汇率已更新"],
   refreshing: ["Fetching rates…", "正在获取汇率…"],
   throttled: [
     "Please wait a minute between refreshes.",
