@@ -1,11 +1,17 @@
+import { defaults } from "../domain/catalog";
 import { parseAmount, precision, type Currency } from "../domain/money";
 import { t } from "../i18n";
 import { confirmDialog } from "./dialog";
 import { pureSelect } from "./select";
 import { field, el, textInput } from "./elements";
-export function moneyInput(currency: Currency, raw = "", min = 0n) {
+export function moneyInput(
+  currency: Currency,
+  raw = "",
+  min = 0n,
+  enabled: readonly Currency[] = defaults,
+) {
   const amount = textInput(raw),
-    codes = Object.keys(precision);
+    codes = [...new Set([...enabled, currency])];
   amount.inputMode = "decimal";
   amount.className = "money";
   const { control: choice, set } = pureSelect(

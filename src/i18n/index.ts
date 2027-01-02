@@ -2,6 +2,80 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  general: ["General", "常规"],
+  preferences: ["Preferences", "业务"],
+  manage: ["Manage Currencies", "管理货币"],
+  entry: ["Default Entry Currency", "默认录入货币"],
+  display: ["Display Currency", "显示基准货币"],
+  mode: ["Cost Display", "成本显示"],
+  original: ["Original", "原币"],
+  converted: ["Converted", "折算"],
+  mixed: ["Mixed", "混合"],
+  fiat: ["Currencies", "法币及地区货币"],
+  crypto: ["Payment Cryptoassets", "支付类加密货币"],
+  protect: [
+    "Choose another entry or display currency before disabling it. Existing amounts stay unchanged.",
+    "停用默认录入或显示基准货币前，请先更换选择。已有金额保持不变。",
+  ],
+  fx: ["Exchange Rates", "汇率"],
+  autoFX: ["Auto Update", "自动更新"],
+  requestFX: ["Refresh Rates", "刷新汇率"],
+  lastFX: ["Last Fetch", "上次获取"],
+  observed: ["Observation Dates", "报价日期"],
+  manual: ["Manual Rates", "手动汇率"],
+  addRate: ["Add Rate", "添加汇率"],
+  editRate: ["Edit Rate", "编辑汇率"],
+  resetRate: ["Reset Rate", "重置汇率"],
+  resetMessage: [
+    "Remove this override and use available reference rates?",
+    "移除此手动汇率并使用可用参考汇率？",
+  ],
+  fromCurrency: ["From Currency", "原币"],
+  toCurrency: ["To Currency", "目标货币"],
+  rate: ["Rate per Unit", "每单位汇率"],
+  manualHelp: [
+    "Manual rates override the exact direction until reset. No automatic inverse.",
+    "手动汇率仅覆盖指定方向，持续生效至重置，不自动取倒数。",
+  ],
+  badRate: [
+    "Enter a positive decimal with up to 18 integer and 24 fractional digits.",
+    "请输入正数，整数最多 18 位，小数最多 24 位。",
+  ],
+  duplicateRate: [
+    "Choose different currencies. Edit an existing pair instead of adding it twice.",
+    "两种货币必须不同。已有货币对请直接编辑。",
+  ],
+  networkInfo: [
+    "Frankfurter v2 · Daily USD reference rates. Refresh sends no records. Your IP is visible to the service. Estimates may differ from settlement.",
+    "Frankfurter v2 · 每日美元参考汇率。刷新不发送记录，服务方可见你的 IP。估算可能与结算不同。",
+  ],
+  fxFailed: [
+    "Refresh failed. Previous rates retained.",
+    "刷新失败，已保留原汇率。",
+  ],
+  fxSaved: ["Rates received", "已获取报价"],
+  refreshing: ["Fetching rates…", "正在获取汇率…"],
+  throttled: [
+    "Please wait a minute between refreshes.",
+    "两次刷新请至少间隔一分钟。",
+  ],
+  cacheError: [
+    "Rate storage unavailable. Original records are unaffected.",
+    "汇率存储不可用，原始记录不受影响。",
+  ],
+  noFetch: ["No rates fetched", "尚未获取汇率"],
+  online: ["Online", "在线"],
+  offlineFX: ["Offline", "离线"],
+  partialFX: ["Partial Estimate", "部分折算"],
+  missingFX: ["Excluded from conversion", "未折算"],
+  oldFX: ["Outdated rates", "汇率已过期"],
+  veryOldFX: [
+    "Very old rates · Approximation only",
+    "汇率严重过期，仅供粗略估算",
+  ],
+  referenceFX: ["Reference Estimate", "参考估算"],
+  noRate: ["Rate Unavailable", "无可用汇率"],
+
   restoreFX: [
     "Merge keeps local preferences and checks manual rates for conflicts. Replace uses saved preferences when available. Neither enables networking.",
     "合并保留本地偏好并检查手动汇率冲突。替换会采用备份中的偏好。导入不会开启联网。",

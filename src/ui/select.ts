@@ -176,6 +176,7 @@ export function pureSelect(
   value: string,
   change?: (value: string) => void,
   leading?: Icon,
+  variant?: "toolbar",
 ) {
   const control = button(
     "",
@@ -183,6 +184,7 @@ export function pureSelect(
     "pure-select",
   );
   init(control);
+  if (variant) control.classList.add(variant);
   let list: ReturnType<typeof listbox> | undefined,
     prefix = "",
     last = 0;
@@ -250,7 +252,14 @@ export function pureSelect(
     e.stopPropagation();
   };
   set(value);
-  return { control, set };
+  return {
+    control,
+    set,
+    replace(next: Items, selected: string) {
+      items = next;
+      set(selected);
+    },
+  };
 }
 
 export type Choice = { preset: string } | { custom: string } | null;

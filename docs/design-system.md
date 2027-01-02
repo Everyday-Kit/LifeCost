@@ -27,3 +27,13 @@ Dialog minimum header 45px, title 18px/600, 28px close, 14px on all body sides. 
 The single maintained mark is public/icon.svg. Round 4-unit calendar and coin strokes in #163C60 on a light field keep the mark legible on dark surfaces. Use the mark at 32px alongside the product name. The favicon and scalable manifest entry use the same source. Build renders 192 and 512 installer fallbacks and verifies their exact bytes. Do not commit derived images.
 
 The shell fills at least the dynamic viewport height: its main region absorbs spare space, and the footer stays in normal document flow at the bottom of short pages or after long content. Mobile dock clearance and safe areas remain intact. The header places the shared toolbar language icon immediately before Settings; it toggles English/Simplified Chinese directly and keeps the Settings preference synchronized. Follow the TimeAtlas footer at c0d7a41. Center 11px muted metadata with a divider, 12px column spacing and 4px row spacing. Use the verified project contributor account ChrisLee0 and the product name. Keep the version button mounted, reserve a status line and clear mobile navigation plus safe area. Translate status, title and accessible action. The footer requests automatic activation after a verified download. A modal opened during checking defers automatic application. Settings separates check from explicit activation. Pending writes and dirty editors guard reload. Other clients never reload automatically. No timer simulates network activity. Failures remain retryable and no update touches IndexedDB.
+
+## Currency selectors
+
+The Pure Select toolbar variant uses toolbar height, button typography and a
+fixed two-toolbar-plus-one-gap width for 3–4 letters. Its popup expands to
+three toolbar widths, aligned to the end and clamped to the viewport. Reserve
+the same minimum for the money grid. Use codes on records and the toolbar,
+full bilingual names in Preferences, and place the selector before language
+and Settings. The stable Settings body shares the wide dialog token as its
+height cap. No estimated value replaces the original in an input.

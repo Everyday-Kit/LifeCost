@@ -124,3 +124,11 @@
 .choice.active {
   box-shadow: inset var(--marker) 0 var(--focus);
 }
+
+.pure-select.toolbar {
+  width: calc(2 * var(--toolbar) + var(--s2));
+  flex: none;
+  height: var(--toolbar);
+  font-size: var(--button);
+  font-weight: var(--strong);
+}

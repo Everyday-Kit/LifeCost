@@ -221,7 +221,10 @@ button.square {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .money-row {
-  grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  grid-template-columns: minmax(
+      calc(2 * var(--toolbar) + var(--s2)),
+      30%
+    ) minmax(0, 1fr);
 }
 .money {
   text-align: right;

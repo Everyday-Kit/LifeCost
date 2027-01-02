@@ -41,7 +41,7 @@ def weeks(p):
         wait_ready(p)
         gear=p.get_by_test_id('settings')
         d=p.locator('#settings')
-        week=d.locator('fieldset').nth(2)
+        week=d.locator('fieldset').nth(3)
         def selected():
             return week.locator('input:checked').input_value()
         def grid(start,first,last):

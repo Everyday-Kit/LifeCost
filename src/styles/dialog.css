@@ -69,3 +69,8 @@ dialog > footer button {
   min-width: var(--footer-button);
   padding-inline: var(--s1);
 }
+
+/* Keep tab changes inside the existing scroll owner. */
+dialog.stable .dialog-body {
+  height: min(100dvh, var(--wide-width));
+}

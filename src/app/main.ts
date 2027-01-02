@@ -1,3 +1,7 @@
+import { preferences } from "../features/currencies";
+import { pureSelect } from "../ui/select";
+import { exchange } from "../data/fx-cache";
+import { defaults, type Active } from "../domain/catalog";
 import { encode } from "../backup/codec";
 import { panel, card, notice } from "../ui/display";
 import type { Port } from "../data/port";
@@ -30,6 +34,30 @@ const app = document.querySelector("#app")!,
 logo.src = import.meta.env.BASE_URL + "icon.svg";
 logo.alt = "";
 
+const service = exchange(() => window.dispatchEvent(new Event("lc-fx")));
+const codeOptions = (codes: readonly Active[]) =>
+  codes.map((value) => ({ value, label: value }));
+const toolbar = pureSelect(
+  codeOptions(defaults),
+  "CNY",
+  async (v) => {
+    const port = current();
+    const y = window.scrollY;
+    try {
+      await port.commit({
+        ...port.data,
+        fx: { ...port.data.fx, base: v as Active },
+      });
+      window.scrollTo(0, y);
+    } catch {
+      toolbar.set(current().data.fx.base);
+      main.prepend(notice("alert", t("preferenceError")));
+    }
+  },
+  undefined,
+  "toolbar",
+);
+toolbar.control.dataset.testid = "base";
 const footer = pageFooter();
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
 const languageButton = iconButton(
@@ -55,7 +83,7 @@ app.append(
       "wrap split",
       brand,
       nav,
-      el("div", "row inline-actions", languageButton, gear),
+      el("div", "row inline-actions", toolbar.control, languageButton, gear),
     ),
   ),
   main,
@@ -82,6 +110,13 @@ function current(): Port {
 }
 function render() {
   footer.update();
+  toolbar.control.disabled = !snapshot || failed;
+  toolbar.control.setAttribute("aria-label", t("display"));
+  if (snapshot) {
+    const fx = snapshot.data.fx;
+    toolbar.replace(codeOptions(fx.enabled), fx.base);
+    service.enable(!failed && fx.auto);
+  }
   const route = routes.find((r) => location.hash === "#" + r) ?? "recurring";
   gear.setAttribute("aria-label", t("settings"));
   gear.title = t("settings");
@@ -152,7 +187,36 @@ function settings() {
     storage.append(el("small", "", t("privacy")));
   }
   window.addEventListener("lc-data", updateStorage, { signal: d.signal });
+  d.node.classList.add("stable");
+  let section = "general",
+    session = new AbortController();
+  d.signal.addEventListener("abort", () => session.abort());
   function draw() {
+    session.abort();
+    session = new AbortController();
+    const tabs = radios(
+      t("settings"),
+      labels("general", "preferences"),
+      section,
+      (v) => {
+        section = v;
+        draw();
+        d.body.scrollTop = 0;
+        d.body
+          .querySelector<HTMLInputElement>("input:checked")
+          ?.focus({ preventScroll: true });
+      },
+    );
+    tabs.querySelector("legend")!.hidden = true;
+    d.right.replaceChildren(button(t("close"), d.done, "primary"));
+    if (section === "preferences") {
+      const root = el("div", "stack");
+      d.body.replaceChildren(tabs, root);
+      if (snapshot && !failed)
+        preferences(current, service, d, root, session.signal);
+      else root.append(notice("alert", t("blocked")));
+      return;
+    }
     updateStorage();
     d.setTitle(t("settings"));
     const week = radios(
@@ -172,24 +236,24 @@ function settings() {
       true,
     );
     d.body.replaceChildren(
+      tabs,
       radios(t("language"), languages, lang, (v) => {
         const ok = setLanguage(v);
         render();
         draw();
         if (!ok) error.textContent = t("preferenceError");
-        d.body.querySelector<HTMLInputElement>("input:checked")?.focus();
+        d.body.querySelectorAll<HTMLInputElement>("input:checked")[1]?.focus();
       }),
       radios(t("theme"), labels("system", "light", "dark"), theme, (v) => {
         if (!setTheme(v)) error.textContent = t("preferenceError");
       }),
       week,
       error,
-      ...(snapshot && !failed ? [backups(current, d.signal)] : []),
+      ...(snapshot && !failed ? [backups(current, session.signal)] : []),
       storage,
       version.root,
     );
     version.update(offline);
-    d.right.replaceChildren(button(t("close"), d.done, "primary"));
   }
   draw();
 }
@@ -212,6 +276,9 @@ async function boot() {
       render();
     });
     await reload();
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => void service.load()),
+    );
   } catch {
     failed = true;
     render();

@@ -82,10 +82,21 @@ export function popup(
       below = Math.min(bottom, bounds?.bottom ?? bottom) - a.bottom - gap;
     if (Math.max(above, below) <= 0) return close();
     const cap = (bottom - top) * 0.6;
-    panel.style.width = a.width + "px";
+    // Compact code triggers reserve a wider, viewport-clamped list for the checkmark.
+    const width = anchor.classList.contains("toolbar")
+      ? Math.min(
+          (vp?.width ?? innerWidth) - 2 * gap,
+          Math.max(a.width, 3 * parseFloat(css.getPropertyValue("--toolbar"))),
+        )
+      : a.width;
+    panel.style.width = width + "px";
     const up = below < Math.min(panel.scrollHeight + 2, cap) && above > below;
     panel.style.maxHeight = Math.min(cap, up ? above : below) + "px";
-    panel.style.left = a.left - (bounds?.left ?? 0) + "px";
+    const left =
+      width === a.width
+        ? a.left
+        : Math.max((vp?.offsetLeft ?? 0) + gap, a.right - width);
+    panel.style.left = left - (bounds?.left ?? 0) + "px";
     panel.style.top =
       (up ? a.top - gap - panel.offsetHeight : a.bottom + gap) -
       (bounds?.top ?? 0) +

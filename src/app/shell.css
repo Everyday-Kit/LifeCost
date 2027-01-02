@@ -82,3 +82,19 @@ nav a[aria-current] {
     padding-bottom: calc(var(--bottom) + 2 * var(--toolbar));
   }
 }
+
+/* Keep the action group intact. Allow desktop navigation to wrap independently. */
+.bar .inline-actions {
+  flex: none;
+  margin-inline-start: auto;
+}
+.bar strong {
+  flex-wrap: nowrap;
+}
+@media (min-width: 761px) {
+  nav {
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: center;
+  }
+}

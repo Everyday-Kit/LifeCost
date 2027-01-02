@@ -16,7 +16,7 @@ def matrix(p):
                   const errors=[];
                   for(const [selector,h,size,weight] of [
                     ['.toolbar',40,13,600],['button.compact',28,12,600],
-                    ['.version-row button',34,13,600],['.pure-select,.combo',34,14,400],
+                    ['.version-row button',34,13,600],['.pure-select:not(.toolbar),.combo',34,14,400],['.pure-select.toolbar',40,13,600],
                     ['input[type=text]:not(.combo input),input[type=search]',34,14,400],
                     ['label,legend,.control-label',0,14,600]]) {
                     const nodes=document.querySelectorAll(selector);

@@ -47,3 +47,12 @@ d.right.append(d.cancel, button(t("confirm"), d.done, "primary"));
 ```
 
 Use a local draft for changes that need cancellation. See gallery.ts for grouped options, disabled states, long labels, nested dialogs, version statuses and validation. Gallery is development-only.
+
+## Currency and segmented preferences
+
+Pass `"toolbar"` as Pure Select argument five for compact code selectors.
+Use `replace(options, value)` to synchronize membership without replacing
+the focused trigger. No command rows. Manage codes in Preferences. Pass
+enabled codes to moneyInput argument four. The current record code is
+retained, even when disabled. Date triggerOnly accepts click, Space or Enter.
+Use dialog.stable for tabbed preferences, with a single scrolling body.

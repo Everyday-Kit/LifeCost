@@ -26,12 +26,12 @@ def exercise(p,origin,APP):
     d=p.locator('#settings')
     assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
     assert d.evaluate("""e=>[...e.querySelectorAll('.segments,.dialog-body button')].every(c=>c.getBoundingClientRect().height===34)""")
-    assert d.locator('.segments').nth(1).evaluate("""e=>{
+    assert d.locator('.segments').nth(2).evaluate("""e=>{
         const [a,b,c]=[...e.querySelectorAll('span')].map(x=>getComputedStyle(x))
         return a.borderTopLeftRadius==='7px' && a.borderTopRightRadius==='0px'
           && b.borderRadius==='0px' && c.borderTopLeftRadius==='0px' && c.borderTopRightRadius==='7px'
     }""")
-    assert d.locator('.segments').nth(1).evaluate("""e=>{
+    assert d.locator('.segments').nth(2).evaluate("""e=>{
         const labels=[...e.querySelectorAll('label')]
         const divider=getComputedStyle(labels[2],'::before')
         return getComputedStyle(labels[0],'::before').content==='none'

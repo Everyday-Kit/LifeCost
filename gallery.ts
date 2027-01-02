@@ -223,6 +223,14 @@ function show() {
   const focus = button(local("Focus Field", "聚焦输入框"), () =>
     focusTarget.focus(),
   );
+  const toolbar = pureSelect(
+    ["CNY", "USDT", "USDC"].map((value) => ({ value, label: value })),
+    "USDT",
+    undefined,
+    undefined,
+    "toolbar",
+  ).control;
+  toolbar.setAttribute("aria-label", t("currency"));
   main.replaceChildren(
     el(
       "div",
@@ -343,6 +351,11 @@ function show() {
       button(local("Very Long Action", "超长操作文字").repeat(9), () => {}),
     ),
     section(t("version"), states),
+    section(
+      t("currency"),
+      toolbar,
+      moneyInput("ETH", "0.000000000000000001").root,
+    ),
     palette,
   );
 }

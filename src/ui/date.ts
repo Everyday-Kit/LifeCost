@@ -27,6 +27,15 @@ export function dateInput(o: Options) {
     hint = el("small"),
     open = iconButton("calendar", t("pick"), picker);
   a.readOnly = !!o.triggerOnly;
+  if (o.triggerOnly) {
+    a.onclick = picker;
+    a.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        picker();
+      }
+    };
+  }
   a.required = !o.optional;
   a.placeholder = "YYYY-MM-DD";
   const f = field(
@@ -88,11 +97,11 @@ export function dateInput(o: Options) {
       );
     today.disabled = !allowed(current);
     // DOM order also determines keyboard navigation; values stay numeric in both locales.
-    const selectors = lang === "zh-CN" ? [year.control, month.control] : [month.control, year.control];
-    d.body.append(
-      el("div", "calendar-nav", prev, ...selectors, next),
-      grid,
-    );
+    const selectors =
+      lang === "zh-CN"
+        ? [year.control, month.control]
+        : [month.control, year.control];
+    d.body.append(el("div", "calendar-nav", prev, ...selectors, next), grid);
     d.left.append(today);
     if (o.optional)
       d.left.append(button(t("clear"), () => commit(""), "quiet"));
