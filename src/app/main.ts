@@ -1,3 +1,4 @@
+import { panel, card, notice } from "../ui/display";
 import type { Port } from "../data/port";
 import { recurring } from "../features/recurring";
 import { backups } from "../features/backup";
@@ -39,8 +40,7 @@ app.append(
 let repo: Repository | undefined,
   snapshot: Snapshot | undefined,
   failed = false;
-const toast = el("div", "hint");
-toast.setAttribute("role", "status");
+const toast = notice("status");
 function current(): Port {
   const base = snapshot!;
   return {
@@ -81,15 +81,14 @@ function render() {
     main.append(state("error", t("blocked"), () => location.reload()));
   else if (!snapshot) main.append(state("loading"));
   else if (route === "recurring") main.append(recurring(current()), toast);
-  else main.append(el("div", "card", t("soon")));
+  else main.append(card("section", t("soon")));
   window.dispatchEvent(new Event("lc-data"));
 }
 function settings() {
   const d = dialog({ id: "settings", title: t("settings"), trigger: gear });
   const version = versionRow(() => void check(), d.signal),
-    error = el("div"),
-    storage = el("div", "panel field");
-  error.setAttribute("role", "alert");
+    error = notice("alert"),
+    storage = panel();
   function updateStorage() {
     const data = failed ? undefined : snapshot?.data;
     storage.replaceChildren(el("strong", "", t(data ? "local" : "blocked")));
@@ -131,11 +130,7 @@ function settings() {
   window.addEventListener("lc-data", updateStorage, { signal: d.signal });
   function draw() {
     updateStorage();
-    d.node.querySelector("h2")!.textContent = t("settings");
-    d.node
-      .querySelector("header button")!
-      .setAttribute("aria-label", t("close"));
-    d.node.querySelector("header button")!.setAttribute("title", t("close"));
+    d.setTitle(t("settings"));
     const week = radios(
       t("weekStarts"),
       { "0": t("sunday"), "1": t("monday") },

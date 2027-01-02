@@ -1,5 +1,5 @@
 import { t } from "../i18n";
-import { el, icon, iconButton, textInput, type Icon } from "./elements";
+import { button, el, icon, iconButton, textInput, type Icon } from "./elements";
 import { popup } from "./popup";
 
 export type Option = {
@@ -177,8 +177,11 @@ export function pureSelect(
   change?: (value: string) => void,
   leading?: Icon,
 ) {
-  const control = el("button", "pure-select");
-  control.type = "button";
+  const control = button(
+    "",
+    () => (list ? list.close() : open()),
+    "pure-select",
+  );
   init(control);
   let list: ReturnType<typeof listbox> | undefined,
     prefix = "",
@@ -219,7 +222,6 @@ export function pureSelect(
       },
     );
   }
-  control.onclick = () => (list ? list.close() : open());
   control.onblur = () => list?.close();
   control.onkeydown = (e) => {
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -330,6 +332,15 @@ export function comboBox(config: ComboOptions) {
         arrow.focus({ preventScroll: true });
       if (list) list.close();
       else open();
+    });
+    // Keep the pointer-only opener out of keyboard traversal and mirror
+    // disabled changes even when a parent changes the native input directly.
+    const syncDisabled = () => {
+      arrow.disabled = input.disabled;
+    };
+    new MutationObserver(syncDisabled).observe(input, {
+      attributes: true,
+      attributeFilter: ["disabled"],
     });
     arrow.tabIndex = -1;
     arrow.onmousedown = (e) => e.preventDefault();

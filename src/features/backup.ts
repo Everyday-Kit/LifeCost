@@ -1,19 +1,17 @@
 import { compare, decode, encode, maxBytes } from "../backup/codec";
 import type { Data } from "../domain/model";
 import { t } from "../i18n";
-import { el, button } from "../ui/elements";
+import { fileInput, el, button } from "../ui/elements";
+import { panel, infoRow, notice } from "../ui/display";
 import { dialog, confirmDialog } from "../ui/dialog";
 import type { Port } from "../data/port";
 export function backups(current: () => Port, signal: AbortSignal) {
-  const error = el("div"),
-    status = el("small"),
-    file = el("input");
-  error.setAttribute("role", "alert");
-  status.setAttribute("role", "status");
-  file.type = "file";
-  file.accept = ".json,application/json";
-  file.hidden = true;
-  file.setAttribute("aria-label", t("importData"));
+  const error = notice("alert"),
+    status = notice("status"),
+    { input: file, trigger: upload } = fileInput(
+      t("importData"),
+      ".json,application/json",
+    );
   const download = button(t("exportData"), () => {
     try {
       const port = current(),
@@ -29,7 +27,6 @@ export function backups(current: () => Port, signal: AbortSignal) {
       error.textContent = t("error");
     }
   });
-  const upload = button(t("importData"), () => file.click());
   file.onchange = async () => {
     const source = file.files?.[0];
     file.value = "";
@@ -45,9 +42,8 @@ export function backups(current: () => Port, signal: AbortSignal) {
       const data = decode(raw, port.today());
       const diff = compare(port.data, data);
       const d = dialog({ id: "restore", title: t("review"), trigger: upload });
-      const problem = el("div");
-      problem.setAttribute("role", "alert");
-      const card = el("section", "panel stack");
+      const problem = notice("alert");
+      const card = panel("stack");
       for (const [label, n] of [
         ["categories", data.categories.length],
         ["recurring", data.expenses.length],
@@ -57,12 +53,7 @@ export function backups(current: () => Port, signal: AbortSignal) {
         ["conflicts", diff.conflicts],
       ] as const)
         card.append(
-          el(
-            "div",
-            "split",
-            el("span", "", t(label)),
-            el("strong", "", String(n)),
-          ),
+          infoRow(el("span", "", t(label)), el("strong", "", String(n))),
         );
       d.body.append(card, el("p", "", t("privacy")), problem);
       async function commit(data: Data) {

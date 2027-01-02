@@ -35,10 +35,20 @@ export function icon(id: Icon) {
   svg.append(p);
   return svg;
 }
+type ButtonKind =
+  | "secondary"
+  | "primary"
+  | "danger"
+  | "quiet"
+  | "quiet compact"
+  | "primary toolbar"
+  | "version-link"
+  | "pure-select";
+type IconSize = "" | "compact" | "compact quiet" | "toolbar";
 export function button(
   label: string,
   action: () => void,
-  kind = "secondary",
+  kind: ButtonKind | `square ${IconSize}` = "secondary",
   glyph?: Icon,
 ) {
   const b = el("button", kind, label);
@@ -51,19 +61,23 @@ export function iconButton(
   id: Icon,
   label: string,
   action: () => void,
-  size = "",
+  size: IconSize = "",
 ) {
-  const b = button("", action, "square " + size, id);
+  const b = button("", action, `square ${size}`, id);
   b.setAttribute("aria-label", label);
   b.title = label;
   return b;
 }
 export function state(
   kind: "loading" | "empty" | "error",
-  message = t(kind),
+  message: string | HTMLElement[] = t(kind),
   retry?: () => void,
 ) {
-  const p = el("div", "state", message);
+  const p = el(
+    "div",
+    "state",
+    ...(typeof message === "string" ? [message] : message),
+  );
   p.setAttribute("role", kind === "error" ? "alert" : "status");
   if (retry) p.append(button(t("retry"), retry));
   return p;
@@ -98,6 +112,21 @@ export function textInput(value = "", type = "text") {
   a.type = type;
   a.value = value;
   return a;
+}
+// A file picker stays inside its owning session. The visible trigger is a
+// normal button, while the hidden native input retains platform permissions.
+export function fileInput(label: string, accept: string) {
+  const input = textInput("", "file");
+  input.hidden = true;
+  input.accept = accept;
+  input.setAttribute("aria-label", label);
+  return { input, trigger: button(label, () => input.click()) };
+}
+export function submitButton(form: HTMLFormElement, label: string) {
+  const submit = button(label, () => {}, "primary");
+  submit.type = "submit";
+  submit.setAttribute("form", form.id);
+  return submit;
 }
 export function textArea(value = "") {
   const a = el("textarea");

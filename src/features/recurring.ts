@@ -8,7 +8,17 @@ import { dialog } from "../ui/dialog";
 import { pureSelect } from "../ui/select";
 import { dateInput } from "../ui/date";
 import { moneyInput } from "../ui/money";
-import { badge, countdown, metric, moneyDisplay } from "../ui/display";
+import {
+  card,
+  panel as createPanel,
+  list as createList,
+  infoRow,
+  notice,
+  badge,
+  countdown,
+  metric,
+  moneyDisplay,
+} from "../ui/display";
 import {
   button,
   el,
@@ -16,6 +26,8 @@ import {
   iconButton,
   radios,
   textInput,
+  submitButton,
+  state,
 } from "../ui/elements";
 import type { Port } from "../data/port";
 function category(c: Category) {
@@ -49,22 +61,20 @@ export function recurring(port: Port) {
     view = el("section", "stack");
   const add = button(t("add"), () => editor(port, add), "primary", "add");
   add.dataset.testid = "add";
-  const summary = el("div", "stack");
+  const summary = createList();
   for (const [currency, value] of monthlyTotals(records, today))
     summary.append(metric("monthlyRate", round(value), currency));
   if (records.length) {
-    view.append(
-      summary,
-      el("div", "split", el("h3", "", t("scheduleList")), add),
-    );
+    view.append(summary, infoRow(el("h3", "", t("scheduleList")), add));
   } else
     view.append(
-      el(
+      card(
         "section",
-        "card state",
-        el("h2", "", t("empty")),
-        el("p", "", t("startHere")),
-        add,
+        state("empty", [
+          el("h2", "", t("empty")),
+          el("p", "", t("startHere")),
+          add,
+        ]),
       ),
     );
   if (records.length !== list.length)
@@ -75,25 +85,18 @@ export function recurring(port: Port) {
         editor(port, edit, x),
       );
     edit.dataset.testid = "edit";
-    const row = el(
+    const row = card(
       "article",
-      "card stack",
-      el(
-        "div",
-        "split",
+      infoRow(
         el("h3", "grow", x.name),
         badge(status(x, today, undefined, due)),
         edit,
       ),
-      el(
-        "div",
-        "split",
+      infoRow(
         moneyDisplay(BigInt(x.amountMinor!), x.currency),
         el("small", "", t(x.count === 1 ? "monthly" : "quarterly")),
       ),
-      el(
-        "div",
-        "split",
+      infoRow(
         el(
           "span",
           "",
@@ -157,11 +160,9 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     trigger,
     dirty: () => signature() !== initial,
   });
-  const panel = el("div", "panel field"),
-    error = el("div"),
+  const panel = createPanel(),
+    error = notice("alert"),
     form = el("form", "stack");
-  error.setAttribute("role", "alert");
-  error.tabIndex = -1;
   panel.setAttribute("aria-live", "polite");
   panel.dataset.testid = "preview";
   function record(report = false): Expense | null {
@@ -186,9 +187,7 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     if (!panel.hidden) {
       const next = nextDue({ ...x, count, anchor }, port.today());
       panel.append(
-        el(
-          "div",
-          "split",
+        infoRow(
           el("strong", "", t("nextDue")),
           el("strong", "", next ? formatDate(next.due) : t("noDue")),
         ),
@@ -202,9 +201,7 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
       ["dailyRate", r.daily],
     ] as const)
       panel.append(
-        el(
-          "div",
-          "split",
+        infoRow(
           el("span", "", t(label)),
           moneyDisplay(round(v), value.currency, "numeric"),
         ),
@@ -258,9 +255,7 @@ function editor(port: Port, trigger: HTMLElement, existing?: Expense) {
     e.preventDefault();
     void save();
   };
-  const submit = button(t("save"), () => {}, "primary");
-  submit.type = "submit";
-  submit.setAttribute("form", form.id);
+  const submit = submitButton(form, t("save"));
   d.body.append(form);
   d.right.append(d.cancel, submit);
   preview();

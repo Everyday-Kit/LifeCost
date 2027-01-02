@@ -8,3 +8,5 @@ P0 WebKit 26.5 also passed 15/15. P1 calendar and dollar coin replace brand in p
 P2 src/offline, ui/version, shell and dictionaries. Verified ChrisLee0 from git author and Atlas footer. Shared check and terminal states, auto-apply only from footer, status line reserved. Check/build, Chromium smoke 2/2 and tests/footer.py Chromium + WebKit passed (real updates, bad SVG, unavailable origin, retry, full cache, offline). Next P3 token and contrast audit.
 
 P3 typography, lines, popup, layout, layers, motion and pressed-state roles in tokens.css. Removed three specificity workarounds. Only hidden needs precedence over explicit display utilities. Check + 13 tests, build and six-width Gallery in Chromium and WebKit passed. Next P4 factor repeated DOM, feedback and dialog chrome.
+
+P4 typed variants and shared file, submit, card, panel, row, list, live message and dialog relabeling APIs. App and both foundation features migrated. Pure Select now uses button. Combo arrow mirrors disabled input. No change to arithmetic, composition or storage. Typecheck, build, Chromium shell/sample, touch and choices passed. Next split CSS by ownership, improve gallery and run matrix.

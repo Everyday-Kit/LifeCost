@@ -65,8 +65,7 @@ window.addEventListener("beforeunload", (e) => {
 // that cannot focus the dialog element directly.
 function focusContainer(s: Session) {
   s.node.focus({ preventScroll: true });
-  if (document.activeElement !== s.node)
-    s.body.focus({ preventScroll: true });
+  if (document.activeElement !== s.node) s.body.focus({ preventScroll: true });
 }
 function finish(s: Session, r: Reason) {
   const index = stack.indexOf(s);
@@ -82,7 +81,10 @@ function finish(s: Session, r: Reason) {
     if (entry.trigger?.isConnected)
       entry.trigger.focus({ preventScroll: true });
     else if (parent) focusContainer(parent);
-    else document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+    else
+      document
+        .querySelector<HTMLElement>("main")
+        ?.focus({ preventScroll: true });
     if (parent) parent.body.scrollTop = entry.scroll;
     entry.config.onClose?.(entry === s ? r : "cancel");
   }
@@ -180,7 +182,10 @@ export function dialog(config: Options) {
     if (e.shiftKey && (document.activeElement === first || atContainer)) {
       e.preventDefault();
       last.focus();
-    } else if (!e.shiftKey && (document.activeElement === last || atContainer)) {
+    } else if (
+      !e.shiftKey &&
+      (document.activeElement === last || atContainer)
+    ) {
       e.preventDefault();
       first.focus();
     }
@@ -219,6 +224,10 @@ export function dialog(config: Options) {
     left,
     right,
     signal,
+    setTitle(title: string) {
+      heading.textContent = title;
+      close.setAttribute("aria-label", (close.title = t("close")));
+    },
     cancel: button(t("cancel"), () => dismiss(s, "cancel")),
     done: () => finish(s, "save"),
     pending(value: boolean) {

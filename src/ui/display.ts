@@ -1,13 +1,39 @@
 import { formatMoney, t, type Key } from "../i18n";
 import type { Currency } from "../domain/money";
 import { el } from "./elements";
-export function moneyDisplay(n: bigint, c: Currency, style = "amount") {
+type Content = HTMLElement | string;
+// Preserve article semantics for records and section semantics for groups.
+export function card(tag: "article" | "section", ...items: Content[]) {
+  return el(tag, "card stack", ...items);
+}
+export function panel(
+  layout: "field" | "stack" = "field",
+  ...items: Content[]
+) {
+  return el("section", "panel " + layout, ...items);
+}
+export function list(...rows: HTMLElement[]) {
+  return el("div", "stack", ...rows);
+}
+export function infoRow(...items: Content[]) {
+  return el("div", "split", ...items);
+}
+export function notice(role: "alert" | "status", text = "") {
+  const node = el("div", role === "status" ? "hint" : "", text);
+  node.setAttribute("role", role);
+  if (role === "alert") node.tabIndex = -1;
+  return node;
+}
+export function moneyDisplay(
+  n: bigint,
+  c: Currency,
+  style: "metric" | "amount" | "numeric" = "amount",
+) {
   return el("strong", style, formatMoney(n, c));
 }
 export function metric(title: Key, n: bigint, c: Currency) {
-  return el(
-    "section",
-    "panel field",
+  return panel(
+    "field",
     el("strong", "muted", t(title)),
     moneyDisplay(n, c, "metric"),
   );
