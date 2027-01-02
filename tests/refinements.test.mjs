@@ -234,3 +234,66 @@ test("overlap, inclusive coverage and independent event identities with no fees"
       ),
     );
 });
+import { observe, measured } from "../src/domain/usage.ts";
+import { futureFacts } from "../src/backup/codec.ts";
+test("independent usage identities, exact signed ratios, observed zero and clock travel", () => {
+  const x = {
+    ...item,
+    acquired: "2027-01-01",
+    mode: "uses",
+    currency: "ETH",
+    purchaseMinor: "1",
+  };
+  assert.equal(measured(x, today).total, null);
+  const y = observe(
+    observe(x, today, "increment", today),
+    today,
+    "increment",
+    today,
+  );
+  assert.deepEqual(measured(y, today).costs.get("ETH"), { n: 1n, d: 2n });
+  assert.equal(measured(y, today).rate, null);
+  const days = observe({ ...y, mode: "useDays" }, today, "increment", today);
+  assert.equal(observe(days, today, "increment", today), days);
+  assert.equal(measured(days, today).rate, 5000n);
+  const zero = observe(days, today, 0, today);
+  assert.equal(measured(zero, today).costs.size, 0);
+  assert.equal(measured(zero, today).rate, 0n);
+  assert.deepEqual(
+    observe({ ...zero, mode: "uses" }, today, 2, today).usage[0],
+    ["uses", today, 2],
+  );
+  const disposed = {
+    ...days,
+    status: "sold",
+    end: today,
+    entries: [
+      {
+        ...audit,
+        id: "r",
+        currency: "ETH",
+        date: "2027-01-03",
+        kind: "refund",
+        name: "",
+        minor: "10",
+      },
+    ],
+  };
+  assert.equal(measured(disposed, "2027-01-03").rate, 5000n);
+  assert.equal(measured(disposed, "2027-01-03").costs.get("ETH").n, -9n);
+  const data = { ...empty(), items: [days] };
+  assert.deepEqual(decode(encode(data, today), today), data);
+  assert.equal(futureFacts(data, x.acquired).size, 2);
+  assert.throws(() => decode(encode(data, today), x.acquired));
+  for (const n of [-1, 1000000, 0.5])
+    assert.throws(() => observe(x, today, n, today));
+  assert.throws(() => observe(disposed, "2027-01-03", 1, "2027-01-03"));
+  assert.throws(() => observe({ ...x, archived: true }, today, 1, today));
+  assert.throws(() => observe(x, "2026-01-01", 1, today));
+  assert.throws(() =>
+    encode(
+      { ...data, items: [{ ...days, usage: [...days.usage, ...days.usage] }] },
+      today,
+    ),
+  );
+});

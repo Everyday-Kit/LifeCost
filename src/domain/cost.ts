@@ -65,6 +65,7 @@ export function ownership(x: Item, today: string) {
 // future-dated. Never invent days or erase the source to repair that gap.
 export function ahead(x: Item, today: string) {
   return (
+    !!x.usage?.some(([, d]) => d > today) ||
     !!x.entries?.some((e) => e.date > today) ||
     [x.acquired, x.firstUse, x.end].some((d) => d !== null && d > today)
   );

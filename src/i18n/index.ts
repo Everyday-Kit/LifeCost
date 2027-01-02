@@ -3,6 +3,35 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  tracking: ["Usage Tracking", "使用跟踪"],
+  off: ["Do Not Track", "不跟踪"],
+  uses: ["Count", "按次数"],
+  useDays: ["Days Used", "按使用天数"],
+  perUse: ["Cost per Recorded Use", "每次使用成本"],
+  perDayUsed: ["Cost per Recorded Use-Day", "每使用日成本"],
+  utilization: ["Recorded Days / Holding Days", "已记录使用率"],
+  recorded: ["Recorded Total", "已记录合计"],
+  noUsage: ["No Observations", "暂无记录"],
+  usageHelp: [
+    "Only logged dates count. Missing dates are unknown. Switching modes retains both histories.",
+    "仅统计已记录的使用情况，未记录的日期情况未知。切换模式保留两份历史。",
+  ],
+  usesOnDate: ["Total Uses on This Date", "该日使用总次数"],
+  dayStatus: ["Usage on This Date", "该日使用情况"],
+  used: ["Used", "已使用"],
+  unused: ["Not Used", "未使用"],
+  markToday: ["Mark Used Today", "标记今天已使用"],
+  plusOne: ["Today +1", "今天 +1"],
+  setUsage: ["Record or Correct Usage", "记录或修正使用"],
+  replaceUsage: [
+    "Save replaces this date’s total. Undo removes the observation. Zero means you confirmed no use.",
+    "保存会替换该日合计。撤销会删除该日记录。零表示已确认没有使用。",
+  ],
+  usageDates: [
+    "Correct usage dates before changing the holding period.",
+    "请先修正超出持有期的使用记录。",
+  ],
+
   warrantyStart: ["Coverage Starts", "保修开始日"],
   warrantyEnd: ["Warranty Expires", "保修到期"],
   warrantyReminder: ["Warranty Reminder", "保修到期提醒"],

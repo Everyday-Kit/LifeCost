@@ -1,3 +1,4 @@
+import { dailyLimit } from "../domain/usage.ts";
 import { applies } from "../domain/categories.ts";
 import { migrateItem, inside } from "../domain/entries.ts";
 import {
@@ -179,8 +180,7 @@ const extra = (x: object, ...keys: string[]) =>
     .filter((k) => Object.hasOwn(x, k))
     .map((k) => " " + k)
     .join("");
-export const usageLimit = 80000,
-  dailyLimit = 999999;
+export const usageLimit = 80000;
 const modes = ["off", "uses", "useDays"];
 const refined = (data: Data) =>
   !!(

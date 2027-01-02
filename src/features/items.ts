@@ -126,6 +126,7 @@ export function itemEditor(
     ["owned", "sold", "retired"] as const,
     x.status,
   );
+  const tracking = modeField(x);
   const disposal = list(
     end.root,
     sold ? el("small", "", t("entryHelp")) : recovery.root,
@@ -175,6 +176,16 @@ export function itemEditor(
       recoveryMinor: proceeds,
     };
     try {
+      if (tracking.value() === "off") delete item.mode;
+      else item.mode = tracking.value();
+      if (
+        item.usage?.some(
+          ([, d]) => d < item.acquired || (item.end && d > item.end),
+        )
+      ) {
+        if (report) error.textContent = t("usageDates");
+        return null;
+      }
       if (item.entries?.some((e) => !inside(item, e))) {
         if (report) error.textContent = t("entryHelp");
         return null;
@@ -211,6 +222,8 @@ export function itemEditor(
     status.root,
     disposal,
     preview,
+    tracking.root,
+    el("small", "", t("usageHelp")),
     fields.notes,
   );
   form.oninput = update;
@@ -218,6 +231,7 @@ export function itemEditor(
   update();
   finish();
 }
+import { modeField, usage } from "./usage";
 import { warranties } from "./warranty";
 export function itemDetail(
   port: Port,
@@ -253,6 +267,7 @@ export function itemDetail(
       ),
     );
   entries(port, x, d, service);
+  usage(port, service, x, d);
   warranties(port, x, d);
   if (!ahead(x, port.today())) {
     const sim = button(
