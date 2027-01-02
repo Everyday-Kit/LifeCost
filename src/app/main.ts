@@ -290,7 +290,9 @@ function settings() {
         },
       ),
       error,
-      ...(snapshot && !failed ? [backups(current, session.signal, d)] : []),
+      ...(snapshot && !failed
+        ? [backups(current, session.signal, d, service)]
+        : []),
       storage,
       installation(),
       version.root,

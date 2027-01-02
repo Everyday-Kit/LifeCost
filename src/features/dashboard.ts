@@ -1,3 +1,5 @@
+import { actualCard } from "./cash";
+let family: "items" | "recurring" = "recurring";
 import { grouped } from "../domain/entries";
 import { terms, effective } from "../domain/schedule";
 import { expenseTypes } from "../domain/expense-types";
@@ -157,7 +159,21 @@ export function dashboard(
       if (rows) recurring.append(breakdown(label, rows));
     }
     if (insights) {
-      body.replaceChildren(recurring, items);
+      const analysis = list();
+      const itemTab = family === "items";
+      grouping.hidden = itemTab;
+      body.replaceChildren(itemTab ? items : recurring, analysis);
+      analysis.append(el("small", "", t("loading")));
+      void import("./analysis")
+        .then((m) => {
+          if (!signal.aborted && analysis.isConnected)
+            analysis.replaceChildren(
+              itemTab
+                ? m.itemAnalysis(port, service)
+                : m.recurringAnalysis(port, service, byType),
+            );
+        })
+        .catch(() => analysis.replaceChildren(t("error")));
     } else {
       const ending = a.commitments.filter((x) =>
         [x.serviceEnd, x.contractEnd, x.billingEnd].some(
@@ -169,6 +185,7 @@ export function dashboard(
       payments.append(total(a.scheduled, "forecast"), unknown(a.unknown));
       body.replaceChildren(
         recurring,
+        actualCard(port, service),
         ...(a.overdue.length ? [events("overdue", a.overdue)] : []),
         payments,
         events("expires", a.expires),
@@ -198,19 +215,24 @@ export function dashboard(
         }),
       );
   }
-  root.append(
-    insights
-      ? radios(
-          t("groupBy"),
-          labels("category", "type"),
-          "category",
-          (value) => {
-            byType = value === "type";
-            draw();
-          },
-        )
-      : horizon,
+  const grouping = radios(
+    t("groupBy"),
+    labels("category", "type"),
+    "category",
+    (value) => {
+      byType = value === "type";
+      draw();
+    },
   );
+  if (insights)
+    root.append(
+      radios(t("insights"), labels("recurring", "items"), family, (v) => {
+        family = v === "items" ? "items" : "recurring";
+        draw();
+      }),
+      grouping,
+    );
+  else root.append(horizon);
   if (!insights) {
     const openCalendar = button(
       t("calendar"),

@@ -1,3 +1,5 @@
+import { historyCsv } from "../backup/csv";
+import type { Exchange } from "../data/fx-cache";
 import { builtin } from "../domain/categories";
 import { category } from "./categories";
 import { csv } from "../backup/csv";
@@ -15,6 +17,7 @@ export function backups(
   current: () => Port,
   signal: AbortSignal,
   parent: Modal,
+  service: Exchange,
 ) {
   const error = notice("alert"),
     status = notice("status"),
@@ -30,7 +33,7 @@ export function backups(
       : "";
   }
   showDate();
-  function downloadFile(format: "json" | "csv") {
+  function downloadFile(format: "json" | "csv" | "history.csv") {
     try {
       const port = current(),
         today = port.today(),
@@ -38,47 +41,49 @@ export function backups(
       const text =
         format === "json"
           ? raw
-          : csv(
-              {
-                ...port.data,
-                categories: port.data.categories.map((c) => ({
-                  ...c,
-                  name: category(c),
-                })),
-              },
-              today,
-              labels(
-                "id",
-                "name",
-                "category",
-                "type",
-                "currency",
-                "amount",
-                "unit",
-                "count",
-                "date",
-                "nextDue",
-                "renewal",
-                "serviceStart",
-                "serviceEnd",
-                "contractStart",
-                "contractEnd",
-                "billingEnd",
-                "deposit",
-                "purchase",
-                "acquired",
-                "firstUse",
-                "end",
-                "recovery",
-                "net",
-                "holding",
-                "itemDaily",
-                "status",
-                "archived",
-                "manageLink",
-                "notes",
-              ),
-            );
+          : format === "history.csv"
+            ? historyCsv(port.data, today, service.history.quotes)
+            : csv(
+                {
+                  ...port.data,
+                  categories: port.data.categories.map((c) => ({
+                    ...c,
+                    name: category(c),
+                  })),
+                },
+                today,
+                labels(
+                  "id",
+                  "name",
+                  "category",
+                  "type",
+                  "currency",
+                  "amount",
+                  "unit",
+                  "count",
+                  "date",
+                  "nextDue",
+                  "renewal",
+                  "serviceStart",
+                  "serviceEnd",
+                  "contractStart",
+                  "contractEnd",
+                  "billingEnd",
+                  "deposit",
+                  "purchase",
+                  "acquired",
+                  "firstUse",
+                  "end",
+                  "recovery",
+                  "net",
+                  "holding",
+                  "itemDaily",
+                  "status",
+                  "archived",
+                  "manageLink",
+                  "notes",
+                ),
+              );
       const link = el("a");
       link.download = "LifeCost-" + today + "." + format;
       link.href = URL.createObjectURL(
@@ -330,6 +335,7 @@ export function backups(
       "div",
       "row",
       button(t("csv"), () => downloadFile("csv")),
+      button(t("historyCSV"), () => downloadFile("history.csv")),
       sample,
       clear,
     ),

@@ -1,5 +1,5 @@
 import type { Fraction } from "../domain/money";
-import { el, plotSurface } from "./elements";
+import { button, el, plotSurface } from "./elements";
 import { infoRow } from "./display";
 import { t } from "../i18n";
 export type Point = {
@@ -20,7 +20,13 @@ export function chart(
     return node;
   }
   const svg = plotSurface(title),
-    table = el("details", "", el("summary", "control-label", t("values")));
+    table = el("div", "field");
+  table.hidden = true;
+  const toggle = button(t("values"), () => {
+    table.hidden = !table.hidden;
+    toggle.setAttribute("aria-expanded", String(!table.hidden));
+  });
+  toggle.setAttribute("aria-expanded", "false");
   const numeric = (v: Fraction) => Number(v.n) / Number(v.d);
   const data = points.flatMap((p) => (p.value ? [numeric(p.value)] : []));
   if (target) data.push(numeric(target));
@@ -63,6 +69,7 @@ export function chart(
     infoRow(format(ordered[0].value!), format(ordered.at(-1)!.value!)),
     svg,
     infoRow(points[0].label, points.at(-1)!.label),
+    toggle,
     table,
   );
   return node;

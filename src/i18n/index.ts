@@ -3,6 +3,19 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  monthCash: ["Recorded Payments This Month", "本月实际付款"],
+  monthMean: ["Average per Calendar Month", "每自然月平均"],
+  cashTrend: ["Actual Payments by Month", "按月实际付款"],
+  coverage: [
+    "Recorded payments only. Average uses all calendar months touched, including partial months. Gaps mean no recorded amount. Months in range",
+    "只统计已记录付款。平均值按区间覆盖的全部自然月计算，含不完整月份。断点表示没有已记录金额。覆盖月数",
+  ],
+  ranking: [
+    "Daily costs ranked within each currency. Mixed amounts remain unranked. Recovery rows show positive receipts.",
+    "日均成本按原币分别排名，混合币种不排名。回收明细按正数展示。",
+  ],
+  mixedItem: ["Mixed Currencies", "多币种"],
+  historyCSV: ["History CSV", "明细 CSV"],
   ics: ["Export ICS", "导出 ICS"],
   includeAmount: ["Include Original Amounts", "包含原币金额"],
   icsHelp: [

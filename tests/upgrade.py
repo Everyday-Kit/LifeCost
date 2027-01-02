@@ -89,6 +89,7 @@ def upgrade(p):
         for route in ['items','insights','overview','recurring']:
             p.goto(origin.url+'#'+route)
             p.reload()
+            if route=="insights":p.locator("main").get_by_text("Items",exact=True).click()
             p.locator('main').get_by_text("Example · Camera" if route=='items' else "Apartment" if route=='recurring' else "CNY 7,999.00",exact=False).first.wait_for()
             assert records(p)==original
 if __name__=='__main__':run([upgrade])

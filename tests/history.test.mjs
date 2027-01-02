@@ -288,3 +288,29 @@ test("calendar UIDs survive shifts, UTF8 unfolding, injection and all-day leap d
   );
   assert.throws(() => events([x], "2024-01-01", "2026-01-01", today));
 });
+import { historyCsv } from "../src/backup/csv.ts";
+import { series } from "../src/domain/analysis.ts";
+test("actual zero vs gap, export exact crypto and neutralize formulas", () => {
+  const x = resolveBill(
+    { ...expense, anchor: today },
+    0,
+    {
+      state: "paid",
+      actual: { minor: "1", currency: "ETH", date: "2026-12-31" },
+      notes: "=1+2",
+    },
+    today,
+    stamp,
+  );
+  const data = { ...empty(), expenses: [x] };
+  const csv = historyCsv(data, today, () => ({}));
+  assert.ok(csv.includes('"0.000000000000000001","ETH"'));
+  assert.ok(csv.includes("'=1+2") && csv.includes('"missing"'));
+  const actual = series([x], "2026-12-01", today, false);
+  assert.equal(actual.groups[0].points[1].value, null);
+  assert.equal(series([x], today, today, true).groups.length, 0);
+  assert.equal(
+    historyCsv(decode(encode(data, today), today), today, () => ({})),
+    csv,
+  );
+});

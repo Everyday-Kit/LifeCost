@@ -12,3 +12,5 @@ P1.4 — Historical API and license audit in docs/fx. Separate immutable daily c
 P1.3 — Read-only simulator, isolated comparison, exact ceiling and signed chart. 38 tests, typecheck, build and inventory pass. Vite must preserve the version banner in deferred modules too. Kept every JS chunk in the 150 KiB check. Next P1.5.
 
 P1.5 — Month/list and private civil-day ICS, 367 inclusive days and 2,000 events max. 39 checks and typecheck passed. Both browser engines passed disposal flow after retaining the final disposal fields in their existing order. Next P1.6.
+
+P1.6 — Separate actual/forecast series, explicit month denominator, original currency rankings, history CSV. 40 unit checks. P0 offline upgrade now selects the Items tab before asserting the same amount. Next P1.7.
