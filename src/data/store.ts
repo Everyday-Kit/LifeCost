@@ -20,7 +20,11 @@ export function reassign(data: Data, from: string, to = "other") {
     throw Error("category");
   const result = structuredClone(data);
   result.categories = result.categories.filter((c) => c.id !== from);
-  for (const x of [...result.expenses, ...result.items])
+  for (const x of [
+    ...result.expenses,
+    ...result.items,
+    ...(result.presets ?? []),
+  ])
     if (x.categoryId === from) x.categoryId = to;
   return result;
 }

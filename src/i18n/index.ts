@@ -3,6 +3,25 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  choosePreset: ["Choose Preset", "选择预设"],
+  savePreset: ["Save as Preset", "存为预设"],
+  editPreset: ["Edit Preset", "编辑预设"],
+  duplicate: ["Duplicate", "创建副本"],
+  presetLabel: ["Preset Name", "预设名称"],
+  presetHelp: [
+    "Save a preset from record details. Only reusable fields are copied. Review dates and prices before saving a new record.",
+    "可从记录详情存为预设，仅复制可复用字段。保存新记录前请核对日期和价格。",
+  ],
+  applyHelp: [
+    "Replace matching fields and clear linked amounts in this draft? Dates and history are never copied.",
+    "替换当前草稿中的对应字段并清空关联金额？日期和历史不会复制。",
+  ],
+  invalidPreset: [
+    "Choose an enabled currency and an applicable category in Preferences → Presets before applying.",
+    "请在业务设置的预设中选择已启用的货币和适用分类后再使用。",
+  ],
+  defaultType: ["Suggested Expense Type", "默认推荐支出类型"],
+
   tracking: ["Usage Tracking", "使用跟踪"],
   off: ["Do Not Track", "不跟踪"],
   uses: ["Count", "按次数"],

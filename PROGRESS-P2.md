@@ -8,3 +8,4 @@ P2.0 gate · strict + 42 tests passed. 1/5/10y sample incl 20 daily items, 40 wa
 P2.1 · schema stage e8f8b85. Price-only Change, independent free dates, schedule locks, preview, Overview/calendar/ICS. Strict + 43 tests including cancellation, ordinal, corrected boundaries and clamping passed. Next warranties.
 P2.2 · parent-scoped warranties, inclusive date suggestions and distinct reminders. Strict + 44 tests passed. Next usage.
 P2.3 · 45 tests + strict passed after correcting expected rollback facts to include both modes on the same day. Separate zero, missing and disabled observations. Exact signed unit rates and confirmed undo. Next templates.
+P2.4 · 46 tests and strict passed. P2.1 50dde80, P2.2 954642c, P2.3 2829934. Template allowlist, explicit draft confirmation and pinning, atomic reassignment including presets. Next bulk operations.

@@ -72,5 +72,27 @@ export function moneyInput(
     }
   }
   amount.onblur = () => value(true);
-  return { linked, root: f.root, amount, value, choice, report: f.report };
+  // Only after explicit draft replacement confirmation. Do not retain a
+  // deposit/recovery under a new scale, even for a blank template price.
+  function applyPreset(code: Currency, value: string) {
+    if (!codes.includes(code)) throw RangeError("currency");
+    currency = code;
+    set(code);
+    amount.value = value;
+    f.report();
+    for (const a of related) {
+      a.control.value = "";
+      a.report();
+    }
+    amount.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  return {
+    applyPreset,
+    linked,
+    root: f.root,
+    amount,
+    value,
+    choice,
+    report: f.report,
+  };
 }

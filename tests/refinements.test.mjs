@@ -297,3 +297,63 @@ test("independent usage identities, exact signed ratios, observed zero and clock
     ),
   );
 });
+import { template, replacePreset, usable } from "../src/domain/presets.ts";
+import { recommendType } from "../src/domain/expense-types.ts";
+import { reassign } from "../src/data/store.ts";
+test("preset isolation, retained deletions, default recommendations and conflicts", () => {
+  const source = {
+    ...plan,
+    categoryId: "housing",
+    type: "bill",
+    notes: "secret",
+    changes: [],
+    payments: [],
+  };
+  const p = template(source, "p");
+  for (const k of [
+    "anchor",
+    "notes",
+    "changes",
+    "payments",
+    "freeFrom",
+    "serviceStart",
+    "updated",
+  ])
+    assert.ok(!(k in p));
+  const q = template(
+    { ...item, usage: [["uses", today, 1]], warranties: [w] },
+    "q",
+  );
+  assert.ok(!("warranties" in q) && !("usage" in q));
+  const data = replacePreset(
+    replacePreset(
+      {
+        ...empty(),
+        expenses: [source].map(() => ({ ...plan, categoryId: "housing" })),
+      },
+      p,
+    ),
+    q,
+  );
+  data.categories.find((c) => c.id === "housing").defaultType = "subscription";
+  assert.equal(recommendType("housing", data.categories), "subscription");
+  assert.equal(recommendType("housing"), "contract");
+  assert.deepEqual(decode(encode(data, today), today), data);
+  assert.ok(usable(data, p));
+  assert.ok(!usable(data, { ...p, currency: "ETH" }));
+  const result = reassign(data, "housing");
+  assert.equal(result.presets[0].categoryId, "other");
+  assert.equal(result.expenses[0].type, plan.type);
+  assert.equal(
+    compare(data, replacePreset(data, { ...p, name: "Changed" })).conflicts,
+    1,
+  );
+  assert.equal(compare(empty(), data).merged, null);
+  for (const value of [
+    { ...p, id: "q" },
+    { ...p, notes: "extraneous" },
+    { ...p, amountMinor: "01" },
+  ])
+    assert.throws(() => encode({ ...data, presets: [value, q] }, today));
+  assert.deepEqual(replacePreset(data, p, true).expenses, data.expenses);
+});

@@ -212,6 +212,14 @@ export function itemEditor(
     const item = read(false);
     preview.replaceChildren(...(item ? [itemCost(item, port, service)] : []));
   }
+  if (!existing)
+    form.append(
+      choosePreset(port, "items", (p) => {
+        fields.apply(p);
+        tracking.set(p.mode);
+        price.applyPreset(p.currency, raw(p.amountMinor, p.currency));
+      }),
+    );
   form.append(
     fields.title,
     fields.category,
@@ -231,6 +239,7 @@ export function itemEditor(
   update();
   finish();
 }
+import { choosePreset } from "./presets";
 import { modeField, usage } from "./usage";
 import { warranties } from "./warranty";
 export function itemDetail(

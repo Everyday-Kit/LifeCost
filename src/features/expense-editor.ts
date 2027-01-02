@@ -1,3 +1,4 @@
+import { choosePreset } from "./presets";
 import { priceFields, phasePanel } from "./phases";
 import { expenseTypes, recommendType } from "../domain/expense-types";
 import type { Port } from "../data/port";
@@ -147,11 +148,14 @@ export function editor(
   const type = choice("type", expenseTypes, x.type);
   // Silent Pure Select updates do not pin a suggestion. Edits start pinned.
   let pinned = !!existing;
+  const suggestion = () =>
+    recommendType(fields.categoryControl.value, port.data.categories);
+  if (!pinned) type.set(suggestion());
   type.control.oninput = () => {
     pinned = true;
   };
   fields.categoryControl.oninput = () => {
-    if (!pinned) type.set(recommendType(fields.categoryControl.value));
+    if (!pinned) type.set(suggestion());
   };
   const state = choice("status", ["active", "trial"] as const, x.status);
   const money = moneyInput(
@@ -426,6 +430,22 @@ export function editor(
         ),
       );
   }
+  if (!existing)
+    form.append(
+      choosePreset(port, "expenses", (p) => {
+        fields.apply(p);
+        pinned = true;
+        type.set(p.type);
+        mode.set(p.renewal);
+        reminder.control.value = String(p.reminderDays);
+        interval.set(preset({ ...x, ...p }));
+        unit.set(p.unit === "once" ? "month" : p.unit);
+        count.control.value = String(p.count);
+        displayed = undefined;
+        arrange();
+        money.applyPreset(p.currency, raw(p.amountMinor, p.currency));
+      }),
+    );
   form.append(
     fields.title,
     fields.category,

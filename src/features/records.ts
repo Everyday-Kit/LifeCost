@@ -1,3 +1,4 @@
+import { fromRecord } from "./presets";
 import type { Scope } from "../domain/categories";
 import type { Port } from "../data/port";
 import type { Data, Expense, Item } from "../domain/model";
@@ -50,16 +51,23 @@ export function recordFields(data: Data, x: RecordValue) {
   name.required = true;
   name.dataset.testid = "name";
   notes.maxLength = 4000;
-  const category = pureSelect(
+  const categoryBinding = pureSelect(
     categoryOptions(
       data,
       "unit" in x ? "expenses" : "items",
       new Set([x.categoryId]),
     ),
     x.categoryId,
-  ).control;
+  );
+  const category = categoryBinding.control;
   const title = field(t("name"), name);
   return {
+    apply(p: import("../domain/model").Preset) {
+      name.value = p.name;
+      categoryBinding.set(p.categoryId);
+      title.report();
+      x.icon = p.icon;
+    },
     title: title.root,
     category: field(t("category"), category).root,
     categoryControl: category,
@@ -147,6 +155,7 @@ export function actions(
     "primary",
   );
   d.body.append(
+    fromRecord(port, x, d.done),
     error,
     infoRow(
       button(t(x.archived ? "unarchive" : "archive"), () =>

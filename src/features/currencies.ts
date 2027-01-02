@@ -1,3 +1,4 @@
+import { presetManager } from "./presets";
 import { categoryManager } from "./categories";
 import { fetchInfo } from "../ui/fx-status";
 import {
@@ -371,6 +372,7 @@ export function preferences(
       manual,
       history,
       categoryManager(current),
+      presetManager(current),
     );
     update();
   }

@@ -1,3 +1,8 @@
+import {
+  expenseTypes,
+  isExpenseType,
+  recommendType,
+} from "../domain/expense-types";
 import { builtin, applies, defaults, type Scope } from "../domain/categories";
 import type { Port } from "../data/port";
 import { reassign } from "../data/store";
@@ -70,11 +75,24 @@ export function categoryManager(current: () => Port) {
           choices.push({ value: c.icon, label: c.icon });
         const initial = c?.icon ?? "items";
         const glyph = pureSelect(choices, initial).control;
+        const suggestion = pureSelect(
+          [
+            {
+              value: "system",
+              label: t("system") + " · " + t(recommendType(c?.id ?? "")),
+            },
+            ...expenseTypes.map((value) => ({ value, label: t(value) })),
+          ],
+          c?.defaultType ?? "system",
+        ).control;
         const child = dialog({
           id: "category",
           title: t(c ? "editCategory" : "addCategory"),
           trigger,
-          dirty: () => name.value !== initialName || glyph.value !== initial,
+          dirty: () =>
+            name.value !== initialName ||
+            glyph.value !== initial ||
+            suggestion.value !== (c?.defaultType ?? "system"),
         });
         async function commit(next: Data) {
           child.pending(true);
@@ -104,6 +122,9 @@ export function categoryManager(current: () => Port) {
               name:
                 c && name.value === initialName ? c.name : name.value.trim(),
               icon: glyph.value,
+              ...(isExpenseType(suggestion.value)
+                ? { defaultType: suggestion.value }
+                : {}),
             };
             void commit({
               ...data,
@@ -115,9 +136,15 @@ export function categoryManager(current: () => Port) {
           "primary",
         );
         child.body.append(f.root, field(t("symbol"), glyph).root);
+        if (!c || applies(c, "expenses"))
+          child.body.append(field(t("defaultType"), suggestion).root);
         if (c && c.id !== "other") {
-          const used = (["expenses", "items"] as const).filter((key) =>
-            data[key].some((x) => x.categoryId === c.id),
+          const used = (["expenses", "items"] as const).filter(
+            (key) =>
+              data[key].some((x) => x.categoryId === c.id) ||
+              data.presets?.some(
+                (p) => p.family === key && p.categoryId === c.id,
+              ),
           );
           const options = categoryOptions({
             ...data,
@@ -143,6 +170,11 @@ export function categoryManager(current: () => Port) {
                   ) +
                   " · " +
                   count +
+                  "\n" +
+                  t("presets") +
+                  " · " +
+                  (data.presets?.filter((p) => p.categoryId === c.id).length ??
+                    0) +
                   "\n" +
                   t("reassignWarning"),
                 () => void commit(reassign(data, c.id, target.value)),

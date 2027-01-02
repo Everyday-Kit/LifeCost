@@ -33,6 +33,11 @@ const suggested = new Map<Builtin, ExpenseType>([
   ["cloud", "subscription"],
   ["fitness", "subscription"],
 ]);
-export function recommendType(categoryId: string): ExpenseType {
+export function recommendType(
+  categoryId: string,
+  categories: readonly import("./model.ts").Category[] = [],
+): ExpenseType {
+  const custom = categories.find((c) => c.id === categoryId)?.defaultType;
+  if (custom) return custom;
   return suggested.get(categoryId as Builtin) ?? "other";
 }
