@@ -4,7 +4,7 @@ import { csv } from "../backup/csv";
 import { read, write } from "../app/preferences";
 import { valid } from "../domain/dates";
 import type { Modal } from "./records";
-import { compare, readBackup, encode, maxBytes } from "../backup/codec";
+import { compare, readBackup, encode, historyBytes } from "../backup/codec";
 import { empty, draft, type Data } from "../domain/model";
 import { t, formatDate } from "../i18n";
 import { fileInput, el, button, labels } from "../ui/elements";
@@ -205,7 +205,7 @@ export function backups(
     if (!source) return;
     error.textContent = status.textContent = "";
     try {
-      if (source.size > maxBytes) throw Error();
+      if (source.size > historyBytes) throw Error();
       const port = current(),
         raw = new TextDecoder("utf-8", { fatal: true }).decode(
           await source.arrayBuffer(),

@@ -23,6 +23,8 @@ export type Revision = {
   offset: number;
 };
 export type Expense = RecordBase & {
+  payments?: Payment[];
+  changes?: Change[];
   outstandingIndex?: number;
   type: ExpenseType;
   amountMinor: string | null;
@@ -45,6 +47,8 @@ export type Expense = RecordBase & {
   reminderDays: number;
 };
 export type Item = RecordBase & {
+  entries?: CostEntry[];
+  evidence?: Evidence;
   purchaseMinor: string;
   acquired: Civil;
   firstUse: Civil | null;
@@ -101,3 +105,30 @@ export function draft(id: string, day: Civil, stamp: string): Expense {
     reminderDays: 7,
   };
 }
+export type Price = {
+  currency: Currency;
+  amountMinor: string | null;
+  unit: Expense["unit"];
+  count: number;
+};
+export type Change = Price & { index: number; anchor: Civil; rule: Rule };
+export type Cash = { currency: Currency; minor: string; date: Civil };
+export type Evidence = { settlement?: Cash; manual?: import("./fx.ts").Manual };
+type Audit = { id: string; created: string; updated: string; notes: string };
+export type Payment = Audit & {
+  index: number;
+  due: Civil;
+  planned: Price;
+  tracked: boolean;
+} & ({ state: "paid"; actual: Cash & Evidence } | { state: "skipped" });
+export const kinds = [
+  "maintenance",
+  "accessory",
+  "otherCost",
+  "refund",
+  "resale",
+  "recovery",
+] as const;
+export type CostEntry = Audit &
+  Cash &
+  Evidence & { kind: (typeof kinds)[number]; name: string };

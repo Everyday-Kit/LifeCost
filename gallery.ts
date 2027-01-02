@@ -300,6 +300,21 @@ function show() {
         ro,
       ).root,
       dateInput({ today: "2027-01-01", value: "2024-02-29" }).root,
+      el(
+        "div",
+        "past-calendar",
+        button(
+          t("acquired"),
+          () =>
+            dateInput({
+              today: "2027-01-02",
+              value: "2027-01-02",
+              max: "2027-01-02",
+            }).open.click(),
+          "secondary",
+          "calendar",
+        ),
+      ),
     ),
     section(
       local("Select and ComboBox", "下拉框与组合输入框"),

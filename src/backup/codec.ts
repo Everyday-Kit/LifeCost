@@ -1,3 +1,13 @@
+import { migrateItem, inside } from "../domain/entries.ts";
+import {
+  kinds,
+  type Price,
+  type Payment,
+  type CostEntry,
+  type Evidence,
+  type Cash,
+} from "../domain/model.ts";
+import { occurrence } from "../domain/schedule.ts";
 import { isExpenseType, legacyType } from "../domain/expense-types.ts";
 import { extendLegacy } from "./categories.ts";
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
@@ -23,7 +33,7 @@ const text = (v: unknown, max = 120) =>
   typeof v === "string" && !!v.trim() && v.length <= max;
 const id = (v: unknown) =>
   typeof v === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v);
-function minor(v: unknown, record: Expense | Item) {
+function minor(v: unknown, record: Pick<Item, "currency">) {
   return (
     typeof v === "string" &&
     /^(0|[1-9]\d{0,41})$/.test(v) &&
@@ -49,7 +59,8 @@ function expense(x: Expense) {
     x,
     base +
       " type amountMinor unit count anchor rule billingDateOffsetDays revisions overrides renewal status serviceStart serviceEnd contractStart contractEnd billingEnd depositMinor url reminderDays" +
-      (Object.hasOwn(x, "outstandingIndex") ? " outstandingIndex" : ""),
+      (Object.hasOwn(x, "outstandingIndex") ? " outstandingIndex" : "") +
+      extra(x, "payments", "changes"),
   );
   ensure(
     isExpenseType(x.type) &&
@@ -106,7 +117,8 @@ function item(x: Item, today: string) {
   shape(
     x,
     base +
-      " purchaseMinor acquired firstUse status end recoveryMinor expectedDays targetMinor",
+      " purchaseMinor acquired firstUse status end recoveryMinor expectedDays targetMinor" +
+      extra(x, "entries", "evidence"),
   );
   ensure(
     ["owned", "sold", "retired"].includes(x.status) &&
@@ -158,6 +170,187 @@ function validateFX(p: Preferences, today: string, stored = false) {
     pairs.add(pair);
   }
 }
+// Parent-scoped identities make an expense and its decisions one merge unit.
+const extra = (x: object, ...keys: string[]) =>
+  keys
+    .filter((k) => Object.hasOwn(x, k))
+    .map((k) => " " + k)
+    .join("");
+const extension = (data: Data) =>
+  data.expenses.some((x) => extra(x, "changes", "payments")) ||
+  data.items.some((x) => extra(x, "entries", "evidence"));
+export const historyBytes = 6 * 1024 * 1024;
+const code = (c: unknown) =>
+  typeof c === "string" && Object.hasOwn(precision, c);
+function history(data: Data, today: string) {
+  let count = 0;
+  function rows(a: unknown) {
+    if (a === undefined) return;
+    ensure(Array.isArray(a) && a.length > 0);
+    count += a.length;
+    ensure(count <= 10000);
+  }
+  function audit(x: Payment | CostEntry) {
+    ensure(
+      stamp(x.created) &&
+        stamp(x.updated) &&
+        x.updated >= x.created &&
+        typeof x.notes === "string" &&
+        x.notes.length <= 4000,
+    );
+  }
+  function money(c: Cash) {
+    ensure(
+      valid(c.date) && c.date <= today && code(c.currency) && minor(c.minor, c),
+    );
+  }
+  function evidence(c: Cash, e: Evidence) {
+    if (Object.hasOwn(e, "settlement")) {
+      const s = e.settlement!;
+      shape(s, "date currency minor");
+      money(s);
+      ensure(
+        (s.minor === "0") === (c.minor === "0") &&
+          (s.currency !== c.currency || s.minor === c.minor),
+      );
+    }
+    if (Object.hasOwn(e, "manual")) {
+      const m = e.manual!;
+      shape(m, "date source base rate");
+      ensure(
+        m.date === c.date &&
+          m.source === c.currency &&
+          isActive(m.base) &&
+          m.base !== m.source,
+      );
+      ratio(m.rate);
+    }
+  }
+  function price(p: Price) {
+    ensure(
+      code(p.currency) &&
+        (p.amountMinor === null || minor(p.amountMinor, p)) &&
+        ["day", "week", "month", "year", "once"].includes(p.unit) &&
+        integer(p.count) &&
+        p.count > 0 &&
+        p.count <= 10000 &&
+        (p.unit !== "once" || p.count === 1),
+    );
+  }
+  for (const x of data.expenses) {
+    rows(x.changes);
+    rows(x.payments);
+    let prior = -1;
+    for (const v of x.changes ?? []) {
+      shape(v, "index anchor rule currency amountMinor unit count");
+      price(v);
+      ensure(
+        integer(v.index) &&
+          v.index > prior &&
+          v.unit !== "once" &&
+          x.unit !== "once" &&
+          v.amountMinor !== null &&
+          valid(v.anchor) &&
+          ["anchor", "last", "quarter"].includes(v.rule),
+      );
+      prior = v.index;
+    }
+    ensure((x.changes?.length ?? 0) <= 100);
+    const ids = new Set<string>();
+    for (const p of x.payments ?? []) {
+      shape(
+        p,
+        "id created updated notes index due planned tracked state" +
+          (p.state === "paid" ? " actual" : ""),
+      );
+      audit(p);
+      ensure(
+        integer(p.index) &&
+          p.id === x.id + ":" + p.index &&
+          !ids.has(p.id) &&
+          p.index !== x.outstandingIndex &&
+          typeof p.tracked === "boolean" &&
+          valid(p.due) &&
+          ["paid", "skipped"].includes(p.state),
+      );
+      ids.add(p.id);
+      const o = occurrence(x, p.index);
+      ensure(o && o.due === p.due && (!x.billingEnd || o.due <= x.billingEnd));
+      shape(p.planned, "currency amountMinor unit count");
+      price(p.planned);
+      if (p.state === "paid") {
+        shape(
+          p.actual,
+          "date currency minor" + extra(p.actual, "settlement", "manual"),
+        );
+        money(p.actual);
+        evidence(p.actual, p.actual);
+      }
+    }
+  }
+  for (const x of data.items) {
+    rows(x.entries);
+    if (x.evidence !== undefined) {
+      shape(x.evidence, extra(x.evidence, "settlement", "manual").trim());
+      evidence(
+        { currency: x.currency, minor: x.purchaseMinor, date: x.acquired },
+        x.evidence,
+      );
+    }
+    const ids = new Set<string>();
+    let resale = false;
+    for (const e of x.entries ?? []) {
+      shape(
+        e,
+        "id name notes created updated date currency minor kind" +
+          extra(e, "settlement", "manual"),
+      );
+      ensure(
+        id(e.id) &&
+          !ids.has(e.id) &&
+          kinds.includes(e.kind) &&
+          typeof e.name === "string" &&
+          e.name.length <= 120,
+      );
+      ids.add(e.id);
+      audit(e);
+      money(e);
+      evidence(e, e);
+      ensure(inside(x, e));
+      if (e.kind === "resale") {
+        ensure(
+          !resale &&
+            (x.recoveryMinor === null ||
+              (e.id === "disposal" &&
+                e.currency === x.currency &&
+                e.minor === x.recoveryMinor)),
+        );
+        resale = true;
+      } else ensure(e.id !== "disposal");
+    }
+    if (x.recoveryMinor !== null) ensure(resale);
+  }
+}
+// An unchanged future-dated fact can survive a westward clock change.
+export function futureFacts(data: Data, day: string) {
+  const facts = new Set<string>();
+  for (const x of data.expenses)
+    for (const p of x.payments ?? [])
+      if (
+        p.state === "paid" &&
+        (p.actual.date > day || (p.actual.settlement?.date ?? "") > day)
+      )
+        facts.add(canonical([x.id, p]));
+  for (const x of data.items) {
+    if ((x.evidence?.settlement?.date ?? "") > day)
+      facts.add(canonical([x.id, x.evidence]));
+    for (const e of x.entries ?? [])
+      if (e.date > day || (e.settlement?.date ?? "") > day)
+        facts.add(canonical([x.id, e]));
+  }
+  return facts;
+}
+
 export function validate(data: Data, today: string, stored = false) {
   shape(data, "categories expenses items fx");
   validateFX(data.fx, today, stored);
@@ -191,6 +384,7 @@ export function validate(data: Data, today: string, stored = false) {
     );
     ensure(stamp(x.created) && stamp(x.updated) && x.created <= x.updated);
   }
+  history(data, stored ? last : today);
   for (const x of data.expenses) expense(x);
   for (const x of data.items) item(x, stored ? last : today);
   return data;
@@ -200,13 +394,29 @@ export function validate(data: Data, today: string, stored = false) {
 export function portable(data: Data) {
   return JSON.stringify({
     app: "LifeCost",
-    version: 5,
+    version: extension(data) ? 6 : 5,
     scaleVersion,
     data,
   });
 }
 export function encode(data: Data, today: string, stored = false) {
-  const raw = portable(validate(data, today, stored));
+  data = { ...data, items: data.items.map(migrateItem) };
+  return bounded(validate(data, today, stored));
+}
+function bounded(data: Data) {
+  const raw = portable(data);
+  if (extension(data)) {
+    const base = portable({
+      ...data,
+      expenses: data.expenses.map(({ payments, changes, ...x }) => x),
+      items: data.items.map(({ entries, evidence, ...x }) => x),
+    });
+    ensure(
+      new TextEncoder().encode(base).length <= maxBytes &&
+        new TextEncoder().encode(raw).length <= historyBytes,
+    );
+    return raw;
+  }
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   return raw;
 }
@@ -221,10 +431,17 @@ export function readBackup(raw: string, today: string, stored = false) {
       maxBytes - new TextEncoder().encode(portable(original)).length;
     return { original, snapshot: extendLegacy(original, space) };
   }
-  ensure(new TextEncoder().encode(raw).length <= maxBytes);
+  const size = new TextEncoder().encode(raw).length;
+  ensure(size <= historyBytes);
   const obj = JSON.parse(raw);
   ensure(obj?.app === "LifeCost");
-  ensure([1, 2, 3, 4, 5].includes(obj.version));
+  ensure([1, 2, 3, 4, 5, 6].includes(obj.version));
+  ensure(Array.isArray(obj.data?.expenses) && Array.isArray(obj.data?.items));
+  ensure(extension(obj.data) === (obj.version === 6));
+  if (obj.version < 6) {
+    ensure(size <= maxBytes);
+    obj.data.items = obj.data.items.map(migrateItem);
+  }
   // Normalize only the private parse result before validation and merge.
   // Storage retains the original bytes until a revision-checked commit.
   if (obj.version < 5) {
@@ -251,6 +468,7 @@ export function readBackup(raw: string, today: string, stored = false) {
   ensure(obj.scaleVersion === scaleVersion);
   if (obj.version >= 4) {
     const original = validate(obj.data, today, stored);
+    if (obj.version === 6) bounded(original);
     return { original, snapshot: original };
   }
   ensure(

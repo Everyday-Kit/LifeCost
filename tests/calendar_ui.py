@@ -62,4 +62,26 @@ def calendar(p):
     assert dialog.locator('[data-day="2027-01-01"]').get_attribute('aria-pressed')=='true'
     dialog.get_by_text('Clear',exact=True).click()
     assert not date.locator('input').input_value()
-if __name__=='__main__':run([calendar])
+
+def disabled_days(p):
+    p.goto(DEV+'gallery.html')
+    for language in range(2):
+        p.locator('fieldset').first.locator('label').nth(language).click()
+        for theme in (1,2):
+            p.locator('fieldset').nth(1).locator('label').nth(theme).click()
+            p.locator('.past-calendar button').click()
+            for width in (320,360,390,430,768,1280):
+                p.set_viewport_size(dict(width=width,height=740))
+                p.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                fit(p)
+                assert p.locator('.day[aria-disabled=true]').evaluate_all("""ds=>ds.length>=30 && ds.every(d=>d.dataset.day>'2027-01-02' && getComputedStyle(d).fontWeight==='400' && getComputedStyle(d).textDecorationLine==='none' && getComputedStyle(d).color!==getComputedStyle(document.querySelector('.day.outside[aria-disabled=false]')).color)""")
+            for mode in ['more','no-preference']:
+                p.emulate_media(contrast=mode)
+                b=p.locator('[data-day="2027-01-03"]')
+                b.focus()
+                b.evaluate('b=>b.click()')
+                for key in ('Enter','Space'):p.keyboard.press(key)
+                assert p.locator('.day[aria-pressed=true]').get_attribute('data-day')=='2027-01-02'
+            p.keyboard.press('Escape')
+            p.wait_for_selector('#picker',state='detached')
+if __name__=='__main__':run([calendar,disabled_days])

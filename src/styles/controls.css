@@ -221,10 +221,9 @@ button.square {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .money-row {
-  grid-template-columns: minmax(
-      calc(2 * var(--toolbar) + var(--s2)),
-      30%
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(calc(2 * var(--toolbar) + var(--s2)), 30%)
+    minmax(0, 1fr);
 }
 .money {
   text-align: right;
@@ -244,7 +243,7 @@ button.square {
 .day {
   padding: 0;
 }
-.day.outside:not(.primary) {
+.day.outside:not(.primary, [aria-disabled="true"]) {
   color: var(--muted);
   font-weight: var(--regular);
 }
@@ -253,8 +252,14 @@ button.square {
 }
 .day[aria-disabled="true"] {
   cursor: default;
-  text-decoration: line-through;
-  color: var(--muted);
+  text-decoration: none;
+  color: var(--day-disabled);
+  font-weight: var(--regular);
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .day[aria-disabled="true"] {
+    border: var(--stroke) dashed currentColor;
+  }
 }
 @media (forced-colors: active) {
   .segments input:checked + span {

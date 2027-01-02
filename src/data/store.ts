@@ -1,5 +1,5 @@
 import { ahead } from "../domain/cost.ts";
-import { decode, encode } from "../backup/codec.ts";
+import { decode, encode, futureFacts } from "../backup/codec.ts";
 import { empty, type Data } from "../domain/model.ts";
 export type Snapshot = { revision: number; data: Data };
 const database = "lifecost-local";
@@ -116,7 +116,11 @@ export function connect(
                 if (row.revision !== write.revision) throw Error("conflict");
                 // A future local date is allowed only for an unchanged,
                 // previously saved observation after a timezone change.
-                const next = decode(raw, day, true);
+                // encode already validated these exact immutable bytes before the transaction.
+                const next: Data = JSON.parse(raw).data;
+                const existing = futureFacts(data, day);
+                for (const fact of futureFacts(next, day))
+                  if (!existing.has(fact)) throw Error("date");
                 for (const x of next.items)
                   if (ahead(x, day)) {
                     const prior = data.items.find((v) => v.id === x.id);

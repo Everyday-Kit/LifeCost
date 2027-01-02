@@ -25,6 +25,7 @@
   --text: #17233f;
   --secondary: #344e67;
   --muted: #506479;
+  --day-disabled: #cbd0d6;
   --primary: #163c60;
   --hover: #244f74;
   --pressed: #102b46;
@@ -107,6 +108,7 @@
   --text: #f2f6fa;
   --secondary: #d1e2f0;
   --muted: #b1c4d7;
+  --day-disabled: #697787;
   --primary: #b5d9fa;
   --hover: #d2eaff;
   --pressed: #91bee6;
@@ -140,12 +142,14 @@
   :root,
   :root[data-theme="dark"] {
     --border: var(--contrast-border);
+    --day-disabled: var(--muted);
   }
 }
 @media (forced-colors: active) {
   :root,
   :root[data-theme="dark"] {
     --border: ButtonText;
+    --day-disabled: GrayText;
     --focus: Highlight;
     --divider: CanvasText;
   }

@@ -43,3 +43,9 @@ The writer emits version 5. Keep scaleVersion 1, authoritative category membersh
 On read, accept only subscription, rent and other from versions 1 through 4. Map rent to contract on the private parsed copy before validation and identity comparison. Preserve every other field including ID, timestamps, category, corrections, payment mode and minor strings. Never use a category recommendation on import. The legacy category extension remains limited to versions 1 through 3. A v4 category deletion remains authoritative. Merging identical migrated records adds nothing. Divergent IDs still block merge. Unknown versions and invalid types reject.
 
 IndexedDB remains at version 2. Reads leave raw bytes intact. The next successful transaction validates the v5 snapshot, checks the captured revision and atomically commits bytes and revision. Any abort leaves the previous pair intact. The 2 MiB cap still applies, including the four extra bytes per former rent code. Older applications reject v5. Keep a previous backup for downgrades.
+
+### P1 history extension
+
+DB v2 remains one optimistic snapshot. Portable v6 only when an expense has payments/changes or an item has entries/purchase evidence. Without those keys retain the exact v5 contract. The 2 MiB core and 2,500 parents still apply. Allow 10,000 child rows including changes, with a 6 MiB total ceiling (2 MiB core plus about 400 bytes per typical history row). Notes and evidence compete for actual bytes. A refusal preserves old bytes. Merge treats parent plus children as a single unit. Divergent versions require explicit review. Older readers reject v6.
+
+The deterministic parent-local disposal ID maps a non-null legacy recovery once, including zero. Its mirror is excluded from sums. An anomalous legacy recovery without disposal retains acquisition as a provisional date and does not create a disposal. Never infer payments. No writes on read. Civil dates and UTC audit times have separate validators.
