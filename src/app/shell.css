@@ -14,11 +14,23 @@ main {
   z-index: var(--nav-layer);
   padding: calc(var(--top) + var(--s2)) 0 var(--s2);
   background: var(--surface);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: var(--stroke) solid var(--divider);
 }
 .bar strong {
   font-size: var(--title);
   color: var(--primary);
+}
+.bar img {
+  width: var(--brand-size);
+  height: var(--brand-size);
+}
+nav a:hover {
+  color: var(--hover);
+}
+nav a:active,
+.page-footer a:active {
+  background: var(--pressed);
+  color: var(--on-primary);
 }
 nav {
   display: flex;
@@ -48,7 +60,7 @@ nav a[aria-current] {
     background: var(--surface);
     padding: var(--s1) max(var(--side), var(--s1))
       calc(var(--bottom) + var(--s1));
-    border-top: 1px solid var(--divider);
+    border-top: var(--stroke) solid var(--divider);
   }
   nav a {
     flex: 1;
@@ -59,7 +71,7 @@ nav a[aria-current] {
 }
 
 .page-footer {
-  margin: var(--title) auto 0;
+  margin: var(--footer-gap) auto 0;
   max-width: var(--reading);
   padding: var(--inset) calc(var(--s4) + var(--side))
     calc(var(--s4) + var(--bottom));
@@ -69,18 +81,17 @@ nav a[aria-current] {
   justify-content: center;
   text-align: center;
   gap: var(--s1) var(--s3);
-  border-top: 1px solid var(--divider);
+  border-top: var(--stroke) solid var(--divider);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--metadata);
 }
 .page-footer a,
 button.version-link {
   color: inherit;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: var(--hair-gap);
 }
 button.version-link,
-button.version-link:hover:not(:disabled),
 button.version-link:disabled {
   font: inherit;
   color: inherit;

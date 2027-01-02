@@ -1,8 +1,26 @@
 :root {
   color-scheme: light;
+  --family:
+    system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --regular: 400;
+  --selected-weight: 650;
+  --metadata: 11px;
+  --stroke: 1px;
+  --icon-stroke: 1.8;
+  --marker: 3px;
+  --hair-gap: 2px;
+  --option-pad: 7px 10px;
+  --popup-shadow: 0 5px 20px #071f3d36;
+  --ease: ease-out;
+  --modal-width: 460px;
+  --wide-width: 560px;
+  --group-basis: 180px;
+  --footer-gap: 18px;
+  --popup-layer: calc(var(--nav-layer) + 1);
   --page: #f5f7fa;
   --surface: #fff;
   --soft: #eaf1f7;
+  --control-pressed: #dce8f4;
   --text: #17233f;
   --secondary: #344e67;
   --muted: #506479;
@@ -38,7 +56,7 @@
   --s3: 12px;
   --s4: 16px;
   --s5: 24px;
-  --s6: 32px;
+  --brand-size: 32px;
   --compact: 28px;
   --normal: 34px;
   --toolbar: 40px;
@@ -78,6 +96,7 @@
   --page: #101a29;
   --surface: #19293e;
   --soft: #243952;
+  --control-pressed: #314966;
   --text: #f2f6fa;
   --secondary: #d1e2f0;
   --muted: #b1c4d7;
@@ -111,12 +130,14 @@
   }
 }
 @media (prefers-contrast: more) {
-  :root, :root[data-theme="dark"] {
+  :root,
+  :root[data-theme="dark"] {
     --border: var(--contrast-border);
   }
 }
 @media (forced-colors: active) {
-  :root, :root[data-theme="dark"] {
+  :root,
+  :root[data-theme="dark"] {
     --border: ButtonText;
     --focus: Highlight;
     --divider: CanvasText;

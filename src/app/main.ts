@@ -27,7 +27,7 @@ const app = document.querySelector("#app")!,
   brand = el("strong", "row", logo, "LifeCost");
 logo.src = import.meta.env.BASE_URL + "icon.svg";
 logo.alt = "";
-logo.width = logo.height = 32;
+
 const footer = pageFooter();
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
 main.tabIndex = -1;

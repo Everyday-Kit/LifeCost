@@ -11,12 +11,7 @@ body {
   touch-action: pan-x pan-y;
 }
 body {
-  font:
-    var(--body)/var(--leading) system-ui,
-    -apple-system,
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
+  font: var(--regular) var(--body)/var(--leading) var(--family);
   background: var(--page);
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -113,7 +108,7 @@ small,
   border-radius: var(--card-radius);
   padding: var(--s4);
   background: var(--card);
-  border: 1px solid var(--divider);
+  border: var(--stroke) solid var(--divider);
   box-shadow: var(--shadow);
 }
 .panel,
@@ -153,10 +148,10 @@ textarea {
   line-height: var(--tight);
   color: var(--text);
   background: var(--input);
-  border: 1px solid var(--border);
+  border: var(--stroke) solid var(--border);
   border-radius: var(--radius);
   padding: var(--s1) var(--s2);
-  min-height: var(--normal);
+  min-height: var(--size, var(--normal));
   max-width: 100%;
 }
 input,
@@ -176,7 +171,7 @@ textarea {
 textarea {
   resize: vertical;
 }
-input:is([type="checkbox"], [type="radio"]) {
+input:where([type="checkbox"], [type="radio"]) {
   accent-color: var(--primary);
   width: var(--icon);
   min-height: var(--normal);
@@ -231,12 +226,11 @@ button,
   font-weight: var(--strong);
   cursor: pointer;
   color: var(--control-ink);
-  transition: background var(--duration);
+  transition: background var(--duration) var(--ease);
 }
 button {
   --size: var(--normal);
   --glyph: var(--icon);
-  min-height: var(--size);
 }
 svg {
   width: var(--glyph, var(--icon));
@@ -244,7 +238,7 @@ svg {
   flex: none;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -252,8 +246,11 @@ button.quiet {
   background: transparent;
   border-color: transparent;
 }
-button:hover:not(:disabled) {
+button:where(:hover:not(:disabled, [aria-disabled="true"])) {
   background: var(--soft);
+}
+button:where(:active:not(:disabled, [aria-disabled="true"])) {
+  background: var(--control-pressed);
 }
 /* Filled controls need a contrasting keyboard indicator on the fill. */
 :where(button.primary, .segments input:checked + span) {
@@ -265,27 +262,26 @@ button.primary,
   background: var(--button-fill);
   border-color: var(--button-fill-border);
 }
-button.primary:hover:not(:disabled) {
+button.primary:where(:hover:not(:disabled)) {
   background: var(--button-fill-hover);
 }
-button.primary:active:not(:disabled) {
+button.primary:where(:active:not(:disabled)) {
   background: var(--button-fill-pressed);
 }
 button.danger {
   color: var(--danger);
   border-color: var(--danger);
 }
-button:disabled,
-input:disabled,
-textarea:disabled {
+:is(button, input, textarea):disabled,
+.segments input:disabled + span {
   color: var(--muted);
   background-color: var(--disabled);
   cursor: default;
+  border-color: var(--border);
 }
 button.compact {
   --size: var(--compact);
   --glyph: var(--small-icon);
-  min-height: var(--size);
   font-size: var(--aux);
   padding-inline: var(--compact-pad);
 }
@@ -303,7 +299,7 @@ button.square {
 .segments {
   display: flex;
   flex-wrap: nowrap;
-  border: 1px solid var(--border);
+  border: var(--stroke) solid var(--border);
   border-radius: var(--radius);
 }
 .segments label {
@@ -317,7 +313,7 @@ button.square {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 1px;
+  width: var(--stroke);
   background: var(--border);
   pointer-events: none;
 }
@@ -330,24 +326,24 @@ button.square {
   width: 100%;
   /* Account for both outer borders so the group is exactly one control tall
      for single-line labels. Only the exposed corners are rounded. */
-  min-height: calc(var(--normal) - 2px);
+  min-height: calc(var(--normal) - 2 * var(--stroke));
   border-radius: 0;
   text-align: center;
 }
 .segments label:first-child span {
-  border-start-start-radius: calc(var(--radius) - 1px);
-  border-end-start-radius: calc(var(--radius) - 1px);
+  border-start-start-radius: calc(var(--radius) - var(--stroke));
+  border-end-start-radius: calc(var(--radius) - var(--stroke));
 }
 .segments label:last-child span {
-  border-start-end-radius: calc(var(--radius) - 1px);
-  border-end-end-radius: calc(var(--radius) - 1px);
+  border-start-end-radius: calc(var(--radius) - var(--stroke));
+  border-end-end-radius: calc(var(--radius) - var(--stroke));
 }
 /* Cover the selected segment's share of the outer 1px border without
    changing its dimensions or rounding an internal joint. */
 .segments input:checked + span {
   position: relative;
   z-index: 1;
-  box-shadow: 0 0 0 1px var(--button-fill-border);
+  box-shadow: 0 0 0 var(--stroke) var(--button-fill-border);
 }
 .segments input:focus-visible + span {
   position: relative;
@@ -389,11 +385,11 @@ button.square {
   overscroll-behavior: none;
 }
 dialog {
-  --width: 460px;
+  --width: var(--modal-width);
   position: fixed;
-  inset: var(--vy, 0px) 0 auto;
+  inset: auto 0;
   top: calc(
-    var(--vy, 0px) + (var(--vh, 100dvh) + var(--top) - var(--bottom)) / 2
+    var(--vy, 0%) + (var(--vh, 100dvh) + var(--top) - var(--bottom)) / 2
   );
   transform: translateY(-50%);
   margin: 0 auto;
@@ -409,7 +405,7 @@ dialog {
   overflow: hidden;
 }
 dialog.wide {
-  --width: 560px;
+  --width: var(--wide-width);
 }
 dialog[open] {
   display: flex;
@@ -427,11 +423,11 @@ dialog > footer {
   flex: none;
   gap: var(--chrome);
 }
-dialog > header {
+dialog > header.split {
   min-height: var(--header);
   padding-left: var(--inset);
-  border-bottom: 1px solid var(--divider);
-  flex-wrap: nowrap !important;
+  border-bottom: var(--stroke) solid var(--divider);
+  flex-wrap: nowrap;
 }
 dialog h2 {
   flex: 1;
@@ -444,7 +440,7 @@ dialog h2 {
   scroll-padding: var(--inset);
 }
 dialog > footer {
-  border-top: 1px solid var(--divider);
+  border-top: var(--stroke) solid var(--divider);
 }
 dialog > footer > :last-child {
   margin-left: auto;
@@ -468,10 +464,10 @@ dialog > footer button {
 }
 .day.outside:not(.primary) {
   color: var(--muted);
-  font-weight: 400;
+  font-weight: var(--regular);
 }
 .day[aria-current] {
-  border: 2px solid currentColor;
+  border: var(--focus-width) solid currentColor;
 }
 .day[aria-disabled="true"] {
   cursor: default;
@@ -483,28 +479,28 @@ dialog > footer button {
     box-shadow: none;
   }
   .segments input:checked:not(:focus-visible) + span {
-    outline: 1px solid Highlight;
+    outline: var(--stroke) solid Highlight;
     outline-offset: 0;
   }
   :where(button.primary, .segments input:checked + span) {
     --control-focus: HighlightText;
   }
   .day.primary {
-    border: 2px solid Highlight;
+    border: var(--focus-width) solid Highlight;
   }
 }
 
 .row > fieldset:has(.segments) {
-  flex: 1 1 180px;
+  flex: 1 1 var(--group-basis);
 }
 [role="switch"] {
   appearance: none;
-  border: 1px solid var(--border);
+  border: var(--stroke) solid var(--border);
   border-radius: var(--toolbar);
   background: var(--soft);
-  width: var(--normal) !important;
+  width: var(--normal);
   height: var(--large-icon);
-  min-height: var(--large-icon) !important;
+  min-height: var(--large-icon);
   padding: 0;
   cursor: pointer;
 }
@@ -515,10 +511,11 @@ dialog > footer button {
   height: var(--small-icon);
   background: var(--secondary);
   border-radius: 50%;
-  margin: 1px;
+  margin: var(--stroke);
 }
 [role="switch"]:checked {
   background: var(--button-fill);
+  --control-focus: var(--button-fill-text);
 }
 [role="switch"]:checked::before {
   margin-left: auto;
@@ -535,11 +532,11 @@ dialog > footer button {
 .option-list {
   background: var(--input);
   color: var(--control-ink);
-  border: 1px solid var(--border);
+  border: var(--stroke) solid var(--border);
   border-radius: var(--radius);
   font: inherit;
   font-size: var(--body);
-  font-weight: 400;
+  font-weight: var(--regular);
   line-height: var(--tight);
 }
 .pure-select,
@@ -562,10 +559,10 @@ dialog > footer button {
   flex: none;
   width: var(--compact);
   align-self: stretch;
-  border-inline-start: 1px solid var(--border);
   border-radius: 0;
 }
 .pure-select .select-end {
+  border-inline-start: var(--stroke) solid var(--border);
   height: 100%;
 }
 .pure-select .grow {
@@ -576,7 +573,7 @@ dialog > footer button {
 }
 /* Calendar captions are centered within the value area, not the arrow. */
 .calendar-nav .pure-select {
-  padding-inline-start: 2px;
+  padding-inline-start: var(--hair-gap);
 }
 .calendar-nav .pure-select .grow {
   text-align: center;
@@ -601,7 +598,7 @@ dialog > footer button {
   flex: 1;
 }
 .combo button.square {
-  border-inline-start: 1px solid var(--border);
+  border-inline-start: var(--stroke) solid var(--border);
   color: inherit;
 }
 .combo:has(input:disabled) {
@@ -615,7 +612,7 @@ dialog > footer button {
 .pure-select:focus,
 .combo:focus-within {
   outline: var(--focus-width) solid var(--control-focus, var(--focus));
-  outline-offset: 1px;
+  outline-offset: var(--stroke);
   border-color: var(--border);
 }
 .pure-select[aria-invalid="true"]:focus,
@@ -630,9 +627,9 @@ dialog > footer button {
   overflow: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  border-radius: 10px;
-  box-shadow: 0 5px 20px #071f3d36;
-  z-index: calc(var(--nav-layer) + 1);
+  border-radius: var(--tool-radius);
+  box-shadow: var(--popup-shadow);
+  z-index: var(--popup-layer);
 }
 .choices {
   position: relative;
@@ -644,7 +641,7 @@ dialog > footer button {
   align-items: center;
   min-height: var(--normal);
   width: 100%;
-  padding: 7px 10px;
+  padding: var(--option-pad);
 }
 .choice[role] {
   cursor: pointer;
@@ -655,7 +652,7 @@ dialog > footer button {
 }
 .choice[aria-selected="true"] {
   background: var(--select-soft);
-  font-weight: 650;
+  font-weight: var(--selected-weight);
 }
 .choice[aria-selected="true"] svg:last-child {
   color: var(--focus);
@@ -666,5 +663,5 @@ dialog > footer button {
   }
 }
 .choice.active {
-  box-shadow: inset 3px 0 var(--focus);
+  box-shadow: inset var(--marker) 0 var(--focus);
 }
