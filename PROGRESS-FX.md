@@ -1,3 +1,4 @@
 # FX recovery · main from 5875b4e
 - FX0. Inspected TODO, AGENTS, schema, UI and release gates. Baseline 270102-018, gzip JS/CSS 20,303/4,540 B, inventory 93,474 B raw. npm ci/build/audit OK. Updated AGENTS before provider code. Default opt-in, no bundled quotes. SIX List One 178 distinct and List Three 137, provider 200 active, 258 total, 200 USD rows including identity. Pages Origin GET HTTP 200 ACAO *. See docs/fx.md for audit.
 - Next FX1 catalog and exact domain, FX2 validated portable state, FX3 separate cache, FX4 controls, FX5 sample + full gates + deploy. Pending actual browser and deployment. No business expansion.
+- FX1. domain/catalog, money and fx + tests/fx. Scale table v1, 155 ISO + 4 regional + 8 assets, 114 archive only. Type check, 18 tests pass. Chromium cross-origin Pages GET returned 200 rows. Next JSON v2 and rollback.

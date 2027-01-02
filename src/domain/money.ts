@@ -1,50 +1,48 @@
-export const precision = {
-  CNY: 2,
-  USD: 2,
-  EUR: 2,
-  GBP: 2,
-  HKD: 2,
-  JPY: 0,
-  KWD: 3,
-  PLN: 2,
-} as const;
-export type Currency = keyof typeof precision;
+import { precision, isCrypto, type Currency } from "./catalog.ts";
+export { precision, type Currency };
 export type Money = { currency: Currency; minor: bigint };
 export type Fraction = { n: bigint; d: bigint };
-export type DatedRate = {
-  source: Currency;
-  base: Currency;
-  date: string;
-  rate: Fraction;
-};
 export const limit = 10n ** 24n - 1n;
+// Keep all 24-digit legacy minor values. Give payment assets the same
+// 24 whole digits as zero-scale fiat, plus their own fractional digits.
+export function ceiling(c: Currency) {
+  return isCrypto(c) ? 10n ** BigInt(24 + precision[c]) - 1n : limit;
+}
 export function parseAmount(
   raw: string,
   code: Currency,
   min = 0n,
-  max = limit,
+  max = ceiling(code),
   metadata: Readonly<Record<string, number>> = precision,
 ) {
   const places = metadata[code];
   if (
     !Number.isInteger(places) ||
     places < 0 ||
-    places > 9 ||
-    raw.length > 32 ||
+    places > 18 ||
+    raw.length > 44 ||
     !/^-?\d+(\.\d+)?$/.test(raw)
   )
     throw RangeError("decimal");
   const [whole, tail = ""] = raw.split(".");
   if (tail.length > places) throw RangeError("precision");
   const value = BigInt(whole + tail.padEnd(places, "0"));
-  if (value < min || value > max || value < -limit || value > limit)
+  if (
+    value < min ||
+    value > max ||
+    value < -ceiling(code) ||
+    value > ceiling(code)
+  )
     throw RangeError("amount");
   return value;
 }
 export function decimal(n: bigint, c: Currency) {
   const k = precision[c],
     s = (n < 0n ? -n : n).toString().padStart(k + 1, "0");
-  return (n < 0n ? "-" : "") + (k ? s.slice(0, -k) + "." + s.slice(-k) : s);
+  const text = k ? s.slice(0, -k) + "." + s.slice(-k) : s;
+  return (
+    (n < 0n ? "-" : "") + (isCrypto(c) ? text.replace(/\.?0+$/, "") : text)
+  );
 }
 export function round({ n, d }: Fraction): bigint {
   if (d <= 0n) throw RangeError("denominator");
