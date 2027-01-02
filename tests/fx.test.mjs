@@ -139,3 +139,64 @@ test("legacy minor values remain exact, new envelopes reject ambiguity", () => {
   x.amountMinor = "12";
   assert.deepEqual(decode(encode(data, today), today), data);
 });
+import { parseQuotes, requestRates, endpoint } from "../src/data/provider.ts";
+import { delay } from "../src/data/fx-cache.ts";
+const now = Date.UTC(2027, 0, 2),
+  response =
+    '[{"quote":"BTC","base":"USD","date":"2027-01-01","rate":0.00001234567890123456789}]';
+test("bounded exact provider payload, invalid and older rows cannot erase good evidence", () => {
+  const { quotes } = parseQuotes(response, now);
+  assert.equal(quotes.BTC.rate, "0.00001234567890123456789");
+  const partial = parseQuotes(response.replace("BTC", "ETH"), now, quotes);
+  assert.deepEqual(partial.quotes.BTC, quotes.BTC);
+  assert.equal(
+    parseQuotes(response.replace(/0\.\d+/, "1.235e-7"), now).quotes.BTC.rate,
+    "0.0000001235",
+  );
+  for (const invalid of [
+    "[]",
+    "null",
+    " ".repeat(100000),
+    response.slice(0, -1),
+    response.replace("USD", "EUR"),
+    response.replace("BTC", "DOGE"),
+    response.replace("BTC", "USD"),
+    response.replace("2027-01-01", "2027-02-01"),
+    response.replace("2027", "2026"),
+    response.replace(/0\.\d+/, "0"),
+    response.replace(/0\.\d+/, "-5"),
+    response.replace(/0\.\d+/, "1e999"),
+    response.slice(0, -1) + "," + response.slice(1),
+  ])
+    assert.throws(() => parseQuotes(invalid, now, quotes));
+  assert.equal(
+    delay({ fetchedAt: now, lastAttemptAt: now, failures: 0 }, now, false),
+    86400000,
+  );
+  assert.equal(
+    delay({ fetchedAt: now, lastAttemptAt: now, failures: 0 }, now, true),
+    60000,
+  );
+  assert.equal(
+    delay({ fetchedAt: 0, lastAttemptAt: now, failures: 8 }, now, false),
+    21600000,
+  );
+});
+test("fixed anonymous GET and network failures", async (t) => {
+  let status = 200,
+    body = response;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, endpoint);
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.referrerPolicy, "no-referrer");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.body, undefined);
+    return new Response(body, { status });
+  });
+  const get = () => requestRates(new AbortController().signal);
+  assert.equal(await get(), response);
+  for (status of [429, 503]) await assert.rejects(get);
+  status = 200;
+  body = "a".repeat(100000);
+  await assert.rejects(get);
+});
