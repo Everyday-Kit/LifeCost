@@ -7,7 +7,7 @@ def fixed(p):
     p.clock.set_fixed_time(datetime.datetime(2027,1,1,12,tzinfo=datetime.timezone.utc))
 def wait_ready(p):
     p.get_by_test_id('add').wait_for()
-    p.locator('.bar button').click()
+    p.get_by_test_id('settings').click()
     p.get_by_role('status',name='Offline Ready',exact=True).wait_for(timeout=12000)
     p.keyboard.press('Escape')
     p.wait_for_selector('#settings',state='detached')
@@ -114,7 +114,7 @@ def sample(p):
         save(p)
         p.reload()
         p.get_by_text('Edited Offline').first.wait_for()
-        p.locator('.bar button').click()
+        p.get_by_test_id('settings').click()
         p.locator('#settings').get_by_text('简体中文').click()
         p.locator('#settings').get_by_text('深色').click()
         p.keyboard.press('Escape')
@@ -132,7 +132,7 @@ def sample(p):
 def backup(p):
     fixed(p);p.goto(APP)
     fill(p);save(p)
-    p.locator('.bar button').click()
+    p.get_by_test_id('settings').click()
     def download():
         with p.expect_download() as result:p.get_by_text('Export',exact=True).click()
         return json.loads(result.value.path().read_bytes())
@@ -150,7 +150,7 @@ def backup(p):
     p.get_by_test_id('edit').click()
     p.get_by_test_id('name').fill('Another')
     save(p)
-    p.locator('.bar button').click()
+    p.get_by_test_id('settings').click()
     upload(original)
     assert p.locator('#restore .primary').is_disabled()
     p.locator('#restore .danger').click()

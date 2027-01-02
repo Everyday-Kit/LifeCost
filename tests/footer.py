@@ -45,7 +45,7 @@ def footer(p):
         until('checkFailed')
         assert ['downloading','Downloading',True] in p.evaluate('states')
         assert link.inner_text()=='261231-071'
-        p.locator('.bar button').click()
+        p.get_by_test_id('settings').click()
         assert 'failed' in p.locator('.version-row [role=status]').get_attribute('aria-label').lower()
         p.locator('#settings').get_by_text('简体中文').click()
         p.keyboard.press('Escape')

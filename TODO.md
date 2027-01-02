@@ -47,7 +47,7 @@ Supported billing presets in P0:
 
 ### P0 — Platform-specific billing date corrections
 
-- Allow the user to enter the platform's authoritative next payment date directly via a civil-date picker, or adjust the calculated date using -1/+1 day controls. Do not limit manual corrections to one or two days; support any valid date subject to schedule validation.
+- Allow the user to select the platform's authoritative next payment date via a civil-date picker, or adjust the calculated date using -1/+1 day controls. Do not limit manual corrections to one or two days; support any valid date subject to schedule validation.
 - Default to **This occurrence only / 仅调整本次**: persist an explicit date override keyed by stable occurrence ID, not by the displayed date. Preserve the original anchor and all subsequent unmodified occurrences.
 - **This and future occurrences / 调整本次及以后**: create an effective-dated anchor revision starting at the selected occurrence, retaining prior schedule/history. Preview the new anchor day and month-end/calendar-quarter behavior; explicitly confirm if calendar-quarter alignment or last-day rule must change. Never rewrite prior paid records.
 - **Fixed offset every cycle / 每个周期使用相同偏移**: store a signed billingDateOffsetDays relative to the nominal calendar occurrence (e.g. -1 means one calendar day early). Apply independently to each occurrence after month-end/leap-year resolution; never feed the adjusted date back into the next recurrence. For a single override, the explicit date replaces (not adds to) the offset result. Effective-dated anchor revisions and offsets must not accidentally double-apply the same correction; when re-anchoring, show whether an existing offset is retained or reset, defaulting to reset with an explicit preview.
@@ -87,7 +87,7 @@ Mobile bottom tabs: Overview | Recurring | Items | Insights / 概览 | 周期支
 Overview:
     LifeCost                               Settings
     Monthly recurring      Annual equivalent
-    ¥4,236                 ¥50,832
+    CNY 4,236                 ¥50,832
     Fixed expenses         Subscriptions
     ¥3,868                 ¥368
     Upcoming payments / Expirations
@@ -155,13 +155,21 @@ Suggested modules (adapt to justified framework):
 - Pages-safe hash navigation or equivalent; direct refresh and offline navigation. Version-scoped hashed assets, atomic precache, update affordance, preserve other apps' caches and user data.
 - Accessible charts with textual equivalents; no heavy libraries for basic SVG.
 
+## P0 prerequisite — approved product UI design (pending review, not implemented)
+
+- Dates: all business date fields are picker-only, including billing anchors, effective payment dates, contract/service expiry, purchase/disposal and optional dates. Reuse the shared dateInput/calendar/dialog/virtual year and month selectors. The whole date field opens the calendar; no manual typing, paste, date keyboard or native date picker. Show localized date display with a canonical YYYY-MM-DD civil-date value. Today, optional Clear, Cancel, Confirm; enforce field-specific bounds and disabled days, restore focus, and preserve parent draft on Cancel. Keep existing recurrence correction +/-1-day actions as explicit calendar arithmetic, not text input.
+- Settings: two tabs **General / 常规** and **Preferences / 业务** (business preferences). General: language, theme, first weekday, date format, installation, storage, backups, version. Preferences: currencies, default entry currency, category management and later business defaults. Reuse shared dialog, tab/segment primitives and layout; maintain stable height, scrolling body, keyboard/focus and translated accessible names; no silent data changes when switching tabs.
+- Currencies: distinguish a versioned offline ISO 4217 currency catalog from enabled choices and the default new-record currency. Initial suggested enabled set CNY, USD, EUR, GBP, JPY, HKD, CHF, CAD, AUD, SGD; locale may suggest the default without overwriting explicit choices. Users can search and enable every active circulating ISO 4217 fiat currency, including local/territorial codes; exclude precious metals, test/no-currency codes, fund units and cryptocurrencies from new entries. Verify official ISO maintenance data, effective dates and minor units during implementation; preserve retired codes used by historical/imported records. Do not confuse currency enablement with currency conversion. In business UI always show ISO three-letter code (e.g. CNY 128.00), not symbols. In Settings show code plus localized full name; searchable by code and names, enabled-first, no duplicates.
+- Store the exact currency-specific minor-unit integer and metadata precision (including 0, 3 and other officially specified units); never reinterpret an existing amount after catalog changes. Disable removes a code from new-entry options only, retains records, filters, totals, backup and editability of existing entries. Protect the last enabled code and default selection; choose a replacement explicitly if disabling the default. Preserve imported known but disabled/retired currencies; reject unknown or invalid money safely, with clear conflict explanations. Keep original totals separate by currency; optional base currency and manual dated FX remain P1. Include business preferences in versioned portable backup/migration; no network required at runtime.
+- Acceptance before full P0: date fields open on entire hit area and cannot be typed into; nested picker cancel/confirm and leap/month boundaries; General/Preferences navigation works at 320px, both languages and themes; enable a non-default zero- and three-decimal currency, create/edit/import/export, disable without data loss, reload offline, validate precision, code-only display and full names in Settings. Update catalog, design system, data schema, tests and Gallery before feature expansion.
+
 ## Ordered development checklist
 
 ### P0 — Complete offline MVP
 Foundation handoff · [evidence and limits](docs/foundation-acceptance.md) · [review gate](FOUNDATION-TODO.md). P0.1 bootstrap, P0.2 domain essentials and P0.4 shared shell/control groundwork are implemented for the sample. Recheck their integration when adding real screens. Existing product acceptance below remains required. Do not start remaining work before design approval.
 
 - [ ] P0.3 Extend the validated IndexedDB layer with editable category/reassignment flows and remaining settings. Verify migration against future schemas.
-- [ ] P0.5 Extend the monthly/quarterly add and edit sample to full recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters; implement all three date adjustment scopes, direct date entry, +/-1-day controls, future preview and independent expiry editing.
+- [ ] P0.5 Extend the monthly/quarterly add and edit sample to full recurring CRUD, archive, subscription and rent types, all interval presets including quarterly/custom/one-time, date preview, renewal/expiry/contract/deposit, run-rate and filters; implement all three date adjustment scopes, picker-only date selection, +/-1-day controls, future preview and independent expiry editing.
 - [ ] P0.6 Item CRUD, ownership days, daily cost, disposal/resale, filters, archive.
 - [ ] P0.7 Overview, upcoming payment/expiry lists, minimal Insights, per-currency totals, drill-down.
 - [ ] P0.8 Extend the verified JSON preview/merge/replace sample with full conflict UX, CSV exports, sample data, clear-all, settings and backup guidance.

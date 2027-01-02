@@ -39,7 +39,7 @@ def weeks(p):
         p.set_viewport_size(dict(width=320,height=650))
         p.goto(origin.url)
         wait_ready(p)
-        gear=p.locator('.bar button')
+        gear=p.get_by_test_id('settings')
         d=p.locator('#settings')
         week=d.locator('fieldset').nth(2)
         def selected():

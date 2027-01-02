@@ -159,6 +159,7 @@ const copy = {
   prev: ["Previous Month", "上个月"],
   next: ["Next Month", "下个月"],
   language: ["Language", "语言"],
+  switchLanguage: ["Switch to Chinese", "切换为英文"],
   theme: ["Theme", "主题"],
   system: ["System", "跟随系统"],
   light: ["Light", "浅色"],

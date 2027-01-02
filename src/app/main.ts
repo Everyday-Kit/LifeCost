@@ -31,9 +31,26 @@ logo.alt = "";
 
 const footer = pageFooter();
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
+const languageButton = iconButton(
+  "language",
+  t("switchLanguage"),
+  () => {
+    const ok = setLanguage(lang === "en" ? "zh-CN" : "en");
+    render();
+    if (!ok) main.prepend(notice("alert", t("preferenceError")));
+  },
+  "toolbar",
+);
+gear.dataset.testid = "settings";
+languageButton.dataset.testid = "language-toggle";
+app.classList.add("app-shell");
 main.tabIndex = -1;
 app.append(
-  el("header", "bar", el("div", "wrap split", brand, nav, gear)),
+  el(
+    "header",
+    "bar",
+    el("div", "wrap split", brand, nav, el("div", "row inline-actions", languageButton, gear)),
+  ),
   main,
   footer.root,
 );
@@ -61,6 +78,8 @@ function render() {
   const route = routes.find((r) => location.hash === "#" + r) ?? "recurring";
   gear.setAttribute("aria-label", t("settings"));
   gear.title = t("settings");
+  languageButton.title = t("switchLanguage");
+  languageButton.setAttribute("aria-label", languageButton.title);
   nav.replaceChildren(
     ...routes.map((r) => {
       const a = el("a", "", icon(r), t(r));
