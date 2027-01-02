@@ -1,3 +1,4 @@
+import { applies } from "../domain/categories.ts";
 import { migrateItem, inside } from "../domain/entries.ts";
 import {
   kinds,
@@ -60,7 +61,7 @@ function expense(x: Expense) {
     base +
       " type amountMinor unit count anchor rule billingDateOffsetDays revisions overrides renewal status serviceStart serviceEnd contractStart contractEnd billingEnd depositMinor url reminderDays" +
       (Object.hasOwn(x, "outstandingIndex") ? " outstandingIndex" : "") +
-      extra(x, "payments", "changes"),
+      extra(x, "payments", "changes", "freeFrom"),
   );
   ensure(
     isExpenseType(x.type) &&
@@ -118,7 +119,7 @@ function item(x: Item, today: string) {
     x,
     base +
       " purchaseMinor acquired firstUse status end recoveryMinor expectedDays targetMinor" +
-      extra(x, "entries", "evidence"),
+      extra(x, "entries", "evidence", "mode", "warranties", "usage"),
   );
   ensure(
     ["owned", "sold", "retired"].includes(x.status) &&
@@ -176,6 +177,18 @@ const extra = (x: object, ...keys: string[]) =>
     .filter((k) => Object.hasOwn(x, k))
     .map((k) => " " + k)
     .join("");
+export const usageLimit = 80000,
+  dailyLimit = 999999;
+const modes = ["off", "uses", "useDays"];
+const refined = (data: Data) =>
+  !!(
+    extra(data, "presets") ||
+    data.categories.some((c) => extra(c, "defaultType")) ||
+    data.expenses.some(
+      (x) => extra(x, "freeFrom") || x.changes?.some((c) => extra(c, "offer")),
+    ) ||
+    data.items.some((x) => extra(x, "mode", "usage", "warranties"))
+  );
 const extension = (data: Data) =>
   data.expenses.some((x) => extra(x, "changes", "payments")) ||
   data.items.some((x) => extra(x, "entries", "evidence"));
@@ -183,14 +196,17 @@ export const historyBytes = 6 * 1024 * 1024;
 const code = (c: unknown) =>
   typeof c === "string" && Object.hasOwn(precision, c);
 function history(data: Data, today: string) {
-  let count = 0;
+  let count = 0,
+    observations = 0;
   function rows(a: unknown) {
     if (a === undefined) return;
     ensure(Array.isArray(a) && a.length > 0);
     count += a.length;
     if (count > 10000) throw RangeError("capacity");
   }
-  function audit(x: Payment | CostEntry) {
+  function audit(
+    x: Payment | CostEntry | import("../domain/model.ts").Warranty,
+  ) {
     ensure(
       stamp(x.created) &&
         stamp(x.updated) &&
@@ -271,14 +287,18 @@ function history(data: Data, today: string) {
     rows(x.payments);
     let prior = -1;
     for (const v of x.changes ?? []) {
-      shape(v, "index anchor rule currency amountMinor unit count");
+      shape(
+        v,
+        "index anchor rule currency amountMinor unit count" + extra(v, "offer"),
+      );
+      if ("offer" in v) ensure(v.offer === true && v.index > 0);
       price(v);
       ensure(
         integer(v.index) &&
           v.index > prior &&
           v.unit !== "once" &&
           x.unit !== "once" &&
-          v.amountMinor !== null &&
+          (v.offer || v.amountMinor !== null) &&
           valid(v.anchor) &&
           ["anchor", "last", "quarter"].includes(v.rule),
       );
@@ -327,6 +347,57 @@ function history(data: Data, today: string) {
   }
   for (const x of data.items) {
     rows(x.entries);
+    if ("mode" in x) ensure(modes.includes(x.mode!));
+    if ("usage" in x) {
+      ensure(Array.isArray(x.usage) && x.usage.length);
+      observations += x.usage.length;
+      if (observations > usageLimit) throw RangeError("capacity");
+      const seen = new Set<string>();
+      for (const row of x.usage) {
+        ensure(Array.isArray(row) && row.length === 3);
+        const [mode, date, n] = row,
+          key = mode + date;
+        ensure(
+          (mode === "uses" || mode === "useDays") &&
+            valid(date) &&
+            date >= x.acquired &&
+            date <= today &&
+            (!x.end || date <= x.end) &&
+            integer(n) &&
+            n <= (mode === "uses" ? dailyLimit : 1) &&
+            !seen.has(key),
+        );
+        seen.add(key);
+      }
+    }
+    if ("warranties" in x) {
+      ensure(
+        Array.isArray(x.warranties) &&
+          x.warranties.length &&
+          x.warranties.length <= 20,
+      );
+      const seen = new Set<string>();
+      for (const w of x.warranties) {
+        shape(
+          w,
+          "id name provider start end reminderDays url notes created updated",
+        );
+        audit(w);
+        ensure(
+          id(w.id) &&
+            !seen.has(w.id) &&
+            text(w.name) &&
+            typeof w.provider === "string" &&
+            w.provider.length <= 120 &&
+            valid(w.end) &&
+            (w.start === null || (valid(w.start) && w.start <= w.end)) &&
+            integer(w.reminderDays) &&
+            w.reminderDays <= 365 &&
+            (!w.url ? w.url === "" : safeUrl(w.url)),
+        );
+        seen.add(w.id);
+      }
+    }
     if (x.evidence !== undefined) {
       shape(
         x.evidence,
@@ -382,6 +453,8 @@ export function futureFacts(data: Data, day: string) {
       )
         facts.add(canonical([x.id, p]));
   for (const x of data.items) {
+    for (const row of x.usage ?? [])
+      if (row[1] > day) facts.add(canonical([x.id, row]));
     if ((x.evidence?.settlement?.date ?? "") > day)
       facts.add(canonical([x.id, x.evidence]));
     for (const e of x.entries ?? [])
@@ -391,8 +464,26 @@ export function futureFacts(data: Data, day: string) {
   return facts;
 }
 
+export function volume(data: Data) {
+  const sum = (field: "usage" | "entries" | "warranties") =>
+    data.items.reduce((n, x) => n + (x[field]?.length ?? 0), 0);
+  const phases = data.expenses.reduce(
+    (n, x) => n + (x.changes?.length ?? 0),
+    0,
+  );
+  return {
+    usage: sum("usage"),
+    warranties: sum("warranties"),
+    presets: data.presets?.length ?? 0,
+    phases,
+    financial:
+      phases +
+      sum("entries") +
+      data.expenses.reduce((n, x) => n + (x.payments?.length ?? 0), 0),
+  };
+}
 export function validate(data: Data, today: string, stored = false) {
-  shape(data, "categories expenses items fx");
+  shape(data, "categories expenses items fx" + extra(data, "presets"));
   validateFX(data.fx, today, stored);
   ensure([data.categories, data.expenses, data.items].every(Array.isArray));
   ensure(
@@ -405,7 +496,9 @@ export function validate(data: Data, today: string, stored = false) {
     seen.add(x.id);
   }
   for (const c of data.categories) {
-    shape(c, "id name icon");
+    shape(c, "id name icon" + extra(c, "defaultType"));
+    if ("defaultType" in c)
+      ensure(isExpenseType(c.defaultType) && applies(c, "expenses"));
     unique(c);
   }
   const categories = new Set(seen);
@@ -424,6 +517,42 @@ export function validate(data: Data, today: string, stored = false) {
     );
     ensure(stamp(x.created) && stamp(x.updated) && x.created <= x.updated);
   }
+  if ("presets" in data) {
+    ensure(
+      Array.isArray(data.presets) &&
+        data.presets.length &&
+        data.presets.length <= 200,
+    );
+    for (const p of data.presets) {
+      unique(p);
+      shape(
+        p,
+        "id name label categoryId icon currency amountMinor family " +
+          (p.family === "items"
+            ? "mode"
+            : "type unit count renewal reminderDays"),
+      );
+      ensure(
+        text(p.label) &&
+          categories.has(p.categoryId) &&
+          code(p.currency) &&
+          (p.amountMinor === null || minor(p.amountMinor, p)),
+      );
+      if (p.family === "items") ensure(modes.includes(p.mode));
+      else
+        ensure(
+          p.family === "expenses" &&
+            isExpenseType(p.type) &&
+            ["day", "week", "month", "year", "once"].includes(p.unit) &&
+            integer(p.count) &&
+            p.count > 0 &&
+            p.count <= 10000 &&
+            ["automatic", "manual", "none"].includes(p.renewal) &&
+            integer(p.reminderDays) &&
+            (p.unit !== "once" || (p.count === 1 && p.renewal === "none")),
+        );
+    }
+  }
   history(data, stored ? last : today);
   for (const x of data.expenses) expense(x);
   for (const x of data.items) item(x, stored ? last : today);
@@ -434,7 +563,7 @@ export function validate(data: Data, today: string, stored = false) {
 export function portable(data: Data) {
   return JSON.stringify({
     app: "LifeCost",
-    version: extension(data) ? 6 : 5,
+    version: refined(data) ? 7 : extension(data) ? 6 : 5,
     scaleVersion,
     data,
   });
@@ -445,11 +574,11 @@ export function encode(data: Data, today: string, stored = false) {
 }
 function bounded(data: Data) {
   const raw = portable(data);
-  if (extension(data)) {
+  if (refined(data) || extension(data)) {
     const base = portable({
       ...data,
       expenses: data.expenses.map(({ payments, changes, ...x }) => x),
-      items: data.items.map(({ entries, evidence, ...x }) => x),
+      items: data.items.map(({ entries, evidence, usage, ...x }) => x),
     });
     if (
       new TextEncoder().encode(base).length > maxBytes ||
@@ -477,9 +606,10 @@ export function readBackup(raw: string, today: string, stored = false) {
   ensure(size <= historyBytes);
   const obj = JSON.parse(raw);
   ensure(obj?.app === "LifeCost");
-  ensure([1, 2, 3, 4, 5, 6].includes(obj.version));
+  ensure([1, 2, 3, 4, 5, 6, 7].includes(obj.version));
   ensure(Array.isArray(obj.data?.expenses) && Array.isArray(obj.data?.items));
-  ensure(extension(obj.data) === (obj.version === 6));
+  ensure(refined(obj.data) === (obj.version === 7));
+  if (obj.version !== 7) ensure(extension(obj.data) === (obj.version === 6));
   if (obj.version < 6) {
     ensure(size <= maxBytes);
     obj.data.items = obj.data.items.map(migrateItem);
@@ -510,7 +640,7 @@ export function readBackup(raw: string, today: string, stored = false) {
   ensure(obj.scaleVersion === scaleVersion);
   if (obj.version >= 4) {
     const original = validate(obj.data, today, stored);
-    if (obj.version === 6) bounded(original);
+    if (obj.version >= 6) bounded(original);
     return { original, snapshot: original };
   }
   ensure(
@@ -559,14 +689,15 @@ export function compare(local: Data, incoming: Data) {
       });
     } else same++;
   }
-  const keys = ["categories", "expenses", "items"] as const;
+  const keys = ["categories", "expenses", "items", "presets"] as const;
   const existing = new Map(
-    keys.flatMap((k) => local[k].map((v) => [v.id, { k, v }] as const)),
+    keys.flatMap((k) => (local[k] ?? []).map((v) => [v.id, { k, v }] as const)),
   );
   for (const k of keys)
-    for (const value of incoming[k]) {
+    for (const value of incoming[k] ?? []) {
       const prev = existing.get(value.id);
       if (!prev) {
+        if (k === "presets") merged.presets ??= [];
         (merged[k] as Category[]).push(value);
         added++;
       } else if (prev.k === k && canonical(prev.v) === canonical(value)) same++;

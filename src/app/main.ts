@@ -157,6 +157,7 @@ function render() {
     }),
   );
   main.replaceChildren(el("div", "split", el("h1", "", t(route))));
+  if (snapshot?.near) main.append(notice("status", t("nearCap")));
   if (failed)
     main.append(state("error", t("blocked"), () => location.reload()));
   else if (!snapshot) main.append(state("loading"));

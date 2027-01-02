@@ -1,7 +1,14 @@
 import { ahead } from "../domain/cost.ts";
-import { decode, encode, futureFacts } from "../backup/codec.ts";
+import {
+  volume,
+  usageLimit,
+  historyBytes,
+  decode,
+  encode,
+  futureFacts,
+} from "../backup/codec.ts";
 import { empty, type Data } from "../domain/model.ts";
-export type Snapshot = { revision: number; data: Data };
+export type Snapshot = { near?: boolean; revision: number; data: Data };
 const database = "lifecost-local";
 const channel = "lifecost-invalidate";
 export function reassign(data: Data, from: string, to = "other") {
@@ -150,6 +157,13 @@ export function connect(
                   data: next,
                 };
               } else result = { revision: row.revision, data };
+              const v = volume(result.data),
+                bytes = raw ?? row.raw;
+              result.near =
+                v.usage >= usageLimit * 0.9 ||
+                v.financial >= 9000 ||
+                (bytes.length > historyBytes * 0.3 &&
+                  new TextEncoder().encode(bytes).length >= historyBytes * 0.9);
             } catch (error) {
               reason = error;
               try {

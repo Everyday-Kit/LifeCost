@@ -6,7 +6,13 @@ import { csv } from "../backup/csv";
 import { read, write } from "../app/preferences";
 import { valid } from "../domain/dates";
 import type { Modal } from "./records";
-import { compare, readBackup, encode, historyBytes } from "../backup/codec";
+import {
+  volume,
+  compare,
+  readBackup,
+  encode,
+  historyBytes,
+} from "../backup/codec";
 import { empty, draft, type Data } from "../domain/model";
 import { t, formatDate } from "../i18n";
 import { fileInput, el, button, labels } from "../ui/elements";
@@ -236,6 +242,7 @@ export function backups(
       const d = dialog({ id: "restore", title: t("review"), trigger: upload });
       const problem = notice("alert");
       const card = panel("stack");
+      const counts = volume(data);
       for (const [label, n] of [
         ["categories", data.categories.length],
         ["recurring", data.expenses.length],
@@ -248,6 +255,10 @@ export function backups(
           "costHistory",
           data.items.reduce((n, x) => n + (x.entries?.length ?? 0), 0),
         ],
+        ["phases", counts.phases],
+        ["usage", counts.usage],
+        ["warranties", counts.warranties],
+        ["presets", counts.presets],
         ["added", diff.added],
         ["same", diff.same],
         ["conflicts", diff.conflicts],

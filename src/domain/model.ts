@@ -23,6 +23,7 @@ export type Revision = {
   offset: number;
 };
 export type Expense = RecordBase & {
+  freeFrom?: Civil;
   payments?: Payment[];
   changes?: Change[];
   outstandingIndex?: number;
@@ -47,6 +48,9 @@ export type Expense = RecordBase & {
   reminderDays: number;
 };
 export type Item = RecordBase & {
+  warranties?: Warranty[];
+  mode?: UsageMode;
+  usage?: Observation[];
   entries?: CostEntry[];
   evidence?: Evidence;
   purchaseMinor: string;
@@ -58,8 +62,14 @@ export type Item = RecordBase & {
   expectedDays: number | null;
   targetMinor: string | null;
 };
-export type Category = { id: string; name: string; icon: string };
+export type Category = {
+  defaultType?: ExpenseType;
+  id: string;
+  name: string;
+  icon: string;
+};
 export type Data = {
+  presets?: Preset[];
   fx: Preferences;
   categories: Category[];
   expenses: Expense[];
@@ -111,7 +121,12 @@ export type Price = {
   unit: Expense["unit"];
   count: number;
 };
-export type Change = Price & { index: number; anchor: Civil; rule: Rule };
+export type Change = Price & {
+  offer?: true;
+  index: number;
+  anchor: Civil;
+  rule: Rule;
+};
 export type Cash = { currency: Currency; minor: string; date: Civil };
 export type Reference = {
   source: Currency;
@@ -143,3 +158,25 @@ export const kinds = [
 export type CostEntry = Audit &
   Cash &
   Evidence & { kind: (typeof kinds)[number]; name: string };
+
+export type Warranty = Audit & {
+  name: string;
+  provider: string;
+  start: Civil | null;
+  end: Civil;
+  reminderDays: number;
+  url: string;
+};
+export type UsageMode = "off" | "uses" | "useDays";
+// Parent, mode and civil date are the identity. Zero is an explicit observation.
+export type Observation = [Exclude<UsageMode, "off">, Civil, number];
+export type Preset = Pick<
+  RecordBase,
+  "id" | "name" | "categoryId" | "icon" | "currency"
+> & { label: string; amountMinor: string | null } & (
+    | ({ family: "expenses" } & Pick<
+        Expense,
+        "type" | "unit" | "count" | "renewal" | "reminderDays"
+      >)
+    | { family: "items"; mode: UsageMode }
+  );

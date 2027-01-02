@@ -3,6 +3,15 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  nearCap: [
+    "Storage is nearing a limit. Back up now. Payments and changes share 10,000 financial rows with item entries. Usage has 80,000 separate rows. All share 6 MiB.",
+    "接近容量上限，请及时备份。付款、变价和物品收支共限 10,000 条，使用记录另限 80,000 条。合计限 6 MiB。",
+  ],
+  presets: ["Presets", "预设"],
+  warranties: ["Warranties", "保修计划"],
+  usage: ["Usage History", "使用记录"],
+  phases: ["Pricing Phases", "价格阶段"],
+
   capacity: [
     "Capacity reached. Keep the previous backup. Limit 2 MiB of core records, 10,000 history rows and 6 MiB overall. Nothing was truncated.",
     "已达容量上限，请保留原备份。主数据限 2 MiB，历史限 10,000 条，合计限 6 MiB。未截断数据。",
