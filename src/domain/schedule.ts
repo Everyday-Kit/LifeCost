@@ -19,7 +19,7 @@ function base(x: Expense): Revision {
     offset: x.billingDateOffsetDays,
   };
 }
-function active(x: Expense, i: number) {
+export function active(x: Expense, i: number) {
   return x.revisions.findLast((r) => r.index <= i) ?? base(x);
 }
 export function occurrence(x: Expense, i: number): Occurrence | null {
@@ -180,6 +180,9 @@ export function correct(
     } else x.revisions = [...x.revisions.filter((a) => a.index < index), next];
   }
   validateSchedule(x);
+  const marker = outstanding(x);
+  if (x.outstandingIndex !== undefined && !within(x, marker))
+    conflict("termination");
   const preview = Array.from({ length: 4 }, (_, j) =>
     occurrence(x, index + j),
   ).filter((o) => within(x, o));
@@ -197,9 +200,10 @@ export function status(
   scheduled = nextDue(x, today),
 ) {
   if (x.archived) return "archived";
-  if (x.serviceEnd && x.serviceEnd < today) return "expired";
+
   const due = x.renewal === "manual" && outstanding ? outstanding : scheduled;
   if (due && due.due < today) return "overdue";
+  if (x.serviceEnd && x.serviceEnd < today) return "expired";
   if (due?.due === today) return "due";
   if (
     [x.serviceEnd, x.contractEnd, x.billingEnd].some(
@@ -209,4 +213,34 @@ export function status(
     return "ending";
   if (x.status === "trial") return "trial";
   return due && diff(today, due.due) <= x.reminderDays ? "upcoming" : "active";
+}
+
+// Only explicit user intent creates an outstanding reminder. Advancing the
+// calendar never confirms payment or invents a missed payment.
+export function outstanding(x: Expense) {
+  return x.renewal === "manual" && x.outstandingIndex !== undefined
+    ? occurrence(x, x.outstandingIndex)
+    : null;
+}
+export function payable(x: Expense, today: Civil) {
+  const tracked = outstanding(x),
+    next = nextDue(x, today);
+  return tracked && (!next || tracked.index < next.index) ? tracked : next;
+}
+export function previousBill(x: Expense, today: Civil) {
+  // Binary search also covers an ended contract whose next due is null.
+  let lo = 0,
+    hi = 4000001;
+  while (lo < hi) {
+    const i = Math.floor((lo + hi) / 2),
+      o = occurrence(x, i);
+    if (within(x, o) && o.due < today) lo = i + 1;
+    else hi = i;
+  }
+  return occurrence(x, lo - 1);
+}
+export function expiry(x: Expense) {
+  return [x.serviceEnd, x.contractEnd, x.billingEnd]
+    .filter((d): d is string => d !== null)
+    .sort()[0];
 }

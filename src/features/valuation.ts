@@ -4,7 +4,7 @@ import { utcDay } from "../data/provider";
 import type { Exchange } from "../data/fx-cache";
 import { formatMoney, t } from "../i18n";
 import { button, el } from "../ui/elements";
-import { metric, panel, infoRow } from "../ui/display";
+import { moneyDisplay, metric, panel, infoRow } from "../ui/display";
 import { fetchInfo } from "../ui/fx-status";
 
 export function valuation(p: Preferences, service: Exchange, today: string) {
@@ -102,5 +102,42 @@ export function summary(
         originals,
       ),
     );
+  return root;
+}
+
+// Keep exact originals visible even if the estimate rounds to zero.
+export function valued(
+  c: Currency,
+  v: Fraction,
+  p: Preferences,
+  service: Exchange,
+  today: string,
+) {
+  const original = moneyDisplay(round(v), c);
+  if (p.mode === "original" || c === p.base) return original;
+  const result = valuation(p, service, today)(c, v);
+  if (!result)
+    return el("div", "field", original, el("small", "warning", t("noRate")));
+  const estimate = "≈ " + formatMoney(round(result.value), p.base);
+  const root =
+    p.mode === "mixed"
+      ? el("div", "field", original, el("small", "", estimate))
+      : el(
+          "div",
+          "field",
+          el("strong", "amount", estimate),
+          el("small", "", original.textContent!),
+        );
+  const age = Math.max(0, ...result.evidence.map((q) => q.level));
+  root.append(
+    el(
+      "small",
+      age === 2 ? "danger-text" : age ? "warning" : "muted",
+      (result.kind === "manual" ? t("manual") : "Frankfurter v2") +
+        " · " +
+        result.evidence.map((q) => q.date).join(" / ") +
+        (age ? " · " + t(age === 2 ? "veryOldFX" : "oldFX") : ""),
+    ),
+  );
   return root;
 }

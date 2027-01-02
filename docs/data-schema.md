@@ -17,3 +17,7 @@ Portable JSON v2 has exactly app="LifeCost", version=2, scaleVersion=1 and data.
 Business date pickers preserve the existing civil wire format. Linked amounts use the currency of their parent record.
 
 Category editing keeps the ID. Deleting any category except other requires choosing a remaining target and confirming the affected count across both collections including archives. Apply reassign and removal in the same snapshot transaction. A higher DB version fails closed. Date display style (lc-date-format) is device-local and never affects wire dates.
+
+### Manual reminders
+
+JSON v3 is used only when one or more expenses contain an explicit outstandingIndex (a zero-based valid scheduled ordinal on a manual record within billingEnd). It has the same scale and FX shape as v2. Reject this field on v1/v2 and reject empty v3 extensions. When the last marker is removed the next export uses v2 again. No inferred marker on legacy imports. Store remains DB v2. Older apps fail closed on v3. A reminder is not payment history.

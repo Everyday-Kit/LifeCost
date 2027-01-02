@@ -56,7 +56,7 @@ def fx_ui(p):
         p.get_by_test_id('add').click()
         p.get_by_test_id('name').fill('Local Fixture')
         choose(p,p.locator('.money-row button'),'USDT')
-        p.locator('.money').fill('1.05')
+        p.locator('#expense .money').first.fill('1.05')
         save(p)
         original=records(p)['expenses']
         val=p.get_by_test_id('valuation')
@@ -97,7 +97,7 @@ def fx_ui(p):
         assert 'Manual Rates' in val.inner_text()
         assert records(p)['expenses']==original
         p.get_by_test_id('edit').click()
-        assert p.locator('.money').input_value()=='1.05'
+        assert p.locator('#expense .money').first.input_value()=='1.05'
         p.keyboard.press('Escape')
         p.get_by_test_id('add').click()
         p.locator('.money-row button').click()
@@ -132,7 +132,7 @@ def fx_tabs(p):
         q.goto(origin.url)
         q.get_by_test_id('add').click()
         q.get_by_test_id('name').fill('Unchanged Draft')
-        q.locator('.money').fill('15.00')
+        q.locator('#expense .money').first.fill('15.00')
         choose(p,p.get_by_test_id('base'),'USD')
         q.wait_for_function("document.querySelector('[data-testid=base]').value==='USD'",timeout=5000)
         assert q.get_by_test_id('name').input_value()=='Unchanged Draft'

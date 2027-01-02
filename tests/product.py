@@ -79,4 +79,59 @@ def categories(p):
     assert records(p)["expenses"][0]["categoryId"]==new
     assert len(records(p)["categories"])==3
 
-if __name__=='__main__':run([precision,categories])
+def pick(p,control,day):
+    assert not control.is_editable()
+    control.click()
+    p.locator(f'[data-day="{day}"]').click()
+    p.locator('#picker footer .primary').click()
+
+def billing(p):
+    from sample import fill
+    fixed(p)
+    with server() as origin:
+        p.goto(origin.url)
+        wait_ready(p)
+        p.set_viewport_size(dict(width=320,height=720))
+        fill(p)
+        choose(p,p.get_by_test_id('type'),'rent')
+        p.locator('#expense .money').last.fill('7200')
+        choose(p,p.get_by_test_id('rule'),'quarter')
+        pick(p,p.locator('#expense .date-row input').nth(2),'2027-01-31')
+        fit(p)
+        save(p)
+        assert p.locator('.metric').inner_text()=='CNY 3,600.00'
+        origin.down=True
+        for scope in ['single','offset','future']:
+            p.get_by_test_id('due').click()
+            d=p.locator('#adjust')
+            if scope!='single':choose(p,d.get_by_test_id('scope'),scope)
+            d.get_by_text('−1',exact=True).click()
+            fit(p)
+            assert ('Apr 29, 2027' if scope=='future' else 'Apr 30, 2027') in d.inner_text()
+            assert ('Jul 31, 2027 (0)' if scope=='single' else 'Jul 30, 2027 (-1)' if scope=='offset' else 'Jul 29, 2027 (0)') in d.inner_text()
+            d.locator('footer .primary').click()
+            d.wait_for(state='detached')
+            p.reload()
+            p.get_by_test_id('due').wait_for()
+            x=records(p)['expenses'][0]
+            assert x['serviceEnd']=='2027-01-31' and x['depositMinor']=='720000'
+            assert p.locator('.metric').inner_text()=='CNY 3,600.00'
+            if scope=='single':
+                assert x['overrides']==[dict(id=x['id']+':0',date='2027-01-30')]
+                p.get_by_test_id('due').click()
+                d.get_by_text('Reset This Override').click()
+                d.locator('footer .primary').click()
+                d.wait_for(state='detached')
+            elif scope=='offset':assert x['billingDateOffsetDays']==-1 and x['anchor']=='2027-01-31'
+            else:assert x['anchor']=='2027-01-29' and x['billingDateOffsetDays']==0
+        p.locator("article").get_by_text("Details").click()
+        p.get_by_text("Archive",exact=True).click()
+        p.locator('#expense-detail').wait_for(state='detached')
+        assert records(p)['expenses'][0]['archived']
+        p.get_by_text("Search and Filters").click()
+        choose(p,p.locator("main").get_by_test_id("status"),"archived")
+        p.locator("article").get_by_text("Details").click()
+        p.get_by_text("Unarchive",exact=True).click()
+        p.locator('#expense-detail').wait_for(state='detached')
+        assert not records(p)['expenses'][0]['archived']
+if __name__=='__main__':run([billing])

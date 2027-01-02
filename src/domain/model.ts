@@ -21,6 +21,7 @@ export type Revision = {
   offset: number;
 };
 export type Expense = RecordBase & {
+  outstandingIndex?: number;
   type: "subscription" | "rent" | "other";
   amountMinor: string | null;
   unit: "day" | "week" | "month" | "year" | "once";

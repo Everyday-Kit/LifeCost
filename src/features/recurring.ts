@@ -1,55 +1,131 @@
-import { category } from "./categories";
-import { summary, valuation } from "./valuation";
-import type { Exchange } from "../data/fx-cache";
-import { formatMoney } from "../i18n";
-import type { Preferences } from "../domain/fx";
-import { draft, type Expense } from "../domain/model";
-import { diff } from "../domain/dates";
-import { decimal, round } from "../domain/money";
-import { monthlyTotals, rates } from "../domain/cost";
-import { nextDue, status } from "../domain/schedule";
-import { formatDate, t } from "../i18n";
-import { dialog } from "../ui/dialog";
-import { pureSelect } from "../ui/select";
-import { dateInput } from "../ui/date";
-import { moneyInput } from "../ui/money";
-import {
-  card,
-  panel as createPanel,
-  list as createList,
-  infoRow,
-  notice,
-  badge,
-  countdown,
-  moneyDisplay,
-} from "../ui/display";
-import {
-  button,
-  el,
-  field,
-  iconButton,
-  radios,
-  textInput,
-  submitButton,
-  state,
-} from "../ui/elements";
 import type { Port } from "../data/port";
-// A partial editor must never flatten a schedule from a more capable client.
-function supported(x: Expense) {
-  return (
-    x.unit === "month" &&
-    [1, 3].includes(x.count) &&
-    x.rule === "anchor" &&
-    !x.revisions.length &&
-    !x.overrides.length &&
-    !x.billingDateOffsetDays &&
-    x.amountMinor !== null &&
-    x.status === "active" &&
-    x.renewal === "automatic" &&
-    !x.billingEnd &&
-    !x.serviceEnd &&
-    !x.contractEnd &&
-    !x.depositMinor
+import type { Exchange } from "../data/fx-cache";
+import { type Expense } from "../domain/model";
+import type { Preferences } from "../domain/fx";
+import { diff } from "../domain/dates";
+import { monthlyTotals } from "../domain/cost";
+import {
+  payable,
+  status,
+  outstanding,
+  expiry,
+  previousBill,
+  nextDue,
+  occurrence,
+  type Occurrence,
+} from "../domain/schedule";
+import { formatDate, t, countdown } from "../i18n";
+import { button, el, iconButton, state } from "../ui/elements";
+import { card, infoRow, list, badge, moneyDisplay } from "../ui/display";
+import { dialog } from "../ui/dialog";
+import { category } from "./categories";
+import { actions, filters, compareCost, saveRecord } from "./records";
+import { adjust, corrections } from "./correction";
+import { editor, ratePanel, period, dates, renewal } from "./expense-editor";
+import { summary, valued } from "./valuation";
+export function expenseDetail(
+  port: Port,
+  service: Exchange,
+  x: Expense,
+  trigger: HTMLElement,
+  preferences = () => port.data.fx,
+) {
+  const d = dialog({ id: "expense-detail", title: x.name, trigger });
+  const today = port.today(),
+    previous = previousBill(x, today),
+    next = nextDue(x, today),
+    track = outstanding(x);
+  const amount = () =>
+    x.amountMinor === null
+      ? t("unknown")
+      : valued(
+          x.currency,
+          { n: BigInt(x.amountMinor), d: 1n },
+          preferences(),
+          service,
+          today,
+        );
+  const totals = list();
+  function update() {
+    totals.replaceChildren(
+      infoRow(amount(), t(x.type) + " · " + period(x)),
+      ratePanel(x, preferences(), service, today),
+    );
+  }
+  update();
+  window.addEventListener("lc-fx", update, { signal: d.signal });
+  d.body.append(
+    totals,
+    infoRow(
+      category(port.data.categories.find((c) => c.id === x.categoryId)!),
+      t(renewal[x.renewal]),
+      badge(status(x, today, track ?? undefined, next)),
+    ),
+  );
+  function line(bill: Occurrence, label: string) {
+    const change = button(formatDate(bill.due), () =>
+      adjust(port, x, bill, change, d.done),
+    );
+    const row = infoRow(label, change);
+    if (!track && x.renewal === "manual")
+      row.append(
+        button(t("outstanding"), () =>
+          saveRecord(port, d, error, { ...x, outstandingIndex: bill.index }),
+        ),
+      );
+    d.body.append(row);
+  }
+  if (previous) line(previous, t("previous") + " · " + t("unverified"));
+  if (next) line(next, t("nextDue"));
+  if (x.renewal === "manual") {
+    d.body.append(el("small", "", t("outstandingHelp")));
+    if (track)
+      d.body.append(
+        button(t("stopTracking") + " · " + formatDate(track.due), () => {
+          const copy = { ...x };
+          delete copy.outstandingIndex;
+          saveRecord(port, d, error, copy);
+        }),
+      );
+  }
+  for (const k of dates)
+    if (x[k]) d.body.append(infoRow(t(k), formatDate(x[k]!)));
+  if (x.depositMinor !== null)
+    d.body.append(
+      infoRow(t("deposit"), moneyDisplay(BigInt(x.depositMinor), x.currency)),
+    );
+  if (x.url) {
+    const a = el("a", "", t("manageLink"));
+    a.href = x.url;
+    a.target = "_blank";
+    a.rel = "noreferrer noopener";
+    d.body.append(a);
+  }
+  if (x.notes) d.body.append(el("p", "", x.notes));
+  const history = corrections(x);
+  if (history.childElementCount) {
+    const set = new Set([
+      ...x.overrides.map((o) => Number(o.id.split(":")[1])),
+      ...x.revisions.map((r) => r.index),
+    ]);
+    if (x.billingDateOffsetDays) set.add(0);
+    const details = el(
+      "details",
+      "",
+      el("summary", "control-label", t("corrections")),
+      history,
+    );
+    for (const i of set) {
+      const o = occurrence(x, i)!;
+      const edit = button(t("adjust") + " · " + formatDate(o.due), () =>
+        adjust(port, x, o, edit, d.done),
+      );
+      details.append(edit);
+    }
+    d.body.append(details);
+  }
+  const error = actions(port, d, x, (b) =>
+    editor(port, service, preferences, b, x, d.done),
   );
 }
 export function recurring(
@@ -59,8 +135,7 @@ export function recurring(
   preferences: () => Preferences,
 ) {
   const today = port.today(),
-    list = port.data.expenses.filter((x) => !x.archived);
-  const records = list.filter(supported),
+    records = port.data.expenses,
     view = el("section", "stack");
   const add = button(
     t("add"),
@@ -69,39 +144,7 @@ export function recurring(
     "add",
   );
   add.dataset.testid = "add";
-  const totals = monthlyTotals(records, today),
-    display = createList(),
-    rows = new Map<Expense, HTMLElement>();
-  function update() {
-    if (!records.length) return;
-    const fx = preferences();
-    const expanded = display.querySelector("details")?.open;
-    display.replaceChildren(summary(totals, fx, service, today));
-    const details = display.querySelector("details");
-    if (details && expanded) details.open = true;
-    const evaluate = valuation(fx, service, today);
-    for (const [x, row] of rows) {
-      const original = moneyDisplay(BigInt(x.amountMinor!), x.currency);
-      row.replaceChildren(original);
-      if (fx.mode === "original" || x.currency === fx.base) continue;
-      const result = evaluate(x.currency, { n: BigInt(x.amountMinor!), d: 1n });
-      if (!result) {
-        row.append(el("small", "warning", t("noRate")));
-        continue;
-      }
-      const estimate = "≈ " + formatMoney(round(result.value), fx.base);
-      if (fx.mode === "mixed") row.append(el("small", "", estimate));
-      else
-        row.replaceChildren(
-          el("strong", "amount", estimate),
-          el("small", "", original.textContent!),
-        );
-    }
-  }
-  window.addEventListener("lc-fx", update, { signal });
-  if (records.length) {
-    view.append(display, infoRow(el("h3", "", t("scheduleList")), add));
-  } else
+  if (!records.length) {
     view.append(
       card(
         "section",
@@ -112,235 +155,131 @@ export function recurring(
         ]),
       ),
     );
-  if (records.length !== list.length)
-    view.append(el("small", "", t("readOnly")));
-  for (const x of records) {
-    const due = nextDue(x, today),
-      edit = iconButton("edit", t("edit") + " · " + x.name, () =>
+    return view;
+  }
+  const display = list(),
+    cards = list();
+  const lookup = new Map(
+    records.map((x) => {
+      const bill = payable(x, today),
+        state = status(x, today, outstanding(x) ?? undefined, bill);
+      return [x, { bill, state }] as const;
+    }),
+  );
+  const amounts = new Map<Expense, HTMLElement>();
+  const totals = monthlyTotals(records, today);
+  function update() {
+    const fx = preferences(),
+      open = display.querySelector("details")?.open;
+    display.replaceChildren(
+      ...(totals.size ? [summary(totals, fx, service, today)] : []),
+    );
+    if (open && display.querySelector("details"))
+      display.querySelector("details")!.open = true;
+    for (const [x, node] of amounts)
+      node.replaceChildren(
+        x.amountMinor === null
+          ? t("unknown")
+          : valued(
+              x.currency,
+              { n: BigInt(x.amountMinor), d: 1n },
+              fx,
+              service,
+              today,
+            ),
+      );
+  }
+  function show(rows: Expense[]) {
+    amounts.clear();
+    cards.replaceChildren();
+    if (!rows.length) cards.append(state("empty", t("noOptions")));
+    for (const x of rows) {
+      const { bill, state: kind } = lookup.get(x)!;
+      const edit = iconButton("edit", t("edit") + " · " + x.name, () =>
         editor(port, service, preferences, edit, x),
       );
-    edit.dataset.testid = "edit";
-    const amounts = el("div", "field");
-    rows.set(x, amounts);
-    const row = card(
-      "article",
-      infoRow(
-        el("h3", "grow", x.name),
-        badge(status(x, today, undefined, due)),
-        edit,
-      ),
-      infoRow(
-        amounts,
-        el("small", "", t(x.count === 1 ? "monthly" : "quarterly")),
-      ),
-      infoRow(
-        el(
-          "span",
-          "",
-          due ? t("nextDue") + " · " + formatDate(due.due) : t("noDue"),
-        ),
-        el(
-          "small",
-          "",
-          due && due.due !== today ? countdown(diff(today, due.due)) : "",
-        ),
-      ),
-    );
-    view.append(row);
-  }
-  if (records.length) view.append(el("small", "", t("estimate")));
-  update();
-  return view;
-}
-function editor(
-  port: Port,
-  service: Exchange,
-  preferences: () => Preferences,
-  trigger: HTMLElement,
-  existing?: Expense,
-) {
-  const x =
-    existing ??
-    draft(crypto.randomUUID(), port.today(), new Date().toISOString());
-  if (!existing) x.currency = port.data.fx.entry;
-  const name = textInput(x.name),
-    nameField = field(t("name"), name);
-  name.maxLength = 120;
-  name.required = true;
-  name.dataset.testid = "name";
-  const { control: categories } = pureSelect(
-    port.data.categories.map((c) => ({ value: c.id, label: category(c) })),
-    x.categoryId,
-  );
-  const money = moneyInput(
-    x.currency,
-    x.amountMinor === null ? "" : decimal(BigInt(x.amountMinor), x.currency),
-    0n,
-    port.data.fx.enabled,
-  );
-  money.amount.required = true;
-  const day = dateInput({ today: port.today, value: x.anchor });
-  let count = x.count,
-    saving = false;
-  const cycle = radios(
-    t("interval"),
-    { "1": t("monthly"), "3": t("quarterly") },
-    String(count),
-    (v) => {
-      count = Number(v);
-      preview();
-    },
-  );
-  const signature = () =>
-    JSON.stringify([
-      name.value,
-      categories.value,
-      money.choice.value,
-      money.amount.value,
-      day.control.value,
-      count,
-    ]);
-  const initial = signature();
-  const d = dialog({
-    id: "expense",
-    title: t(existing ? "edit" : "add"),
-    trigger,
-    dirty: () => signature() !== initial,
-  });
-  const panel = createPanel(),
-    error = notice("alert"),
-    form = el("form", "stack");
-  panel.setAttribute("aria-live", "polite");
-  panel.dataset.testid = "preview";
-  function record(report = false): Expense | null {
-    const price = money.value(report),
-      valid = day.check(report);
-    if (!valid || !price) return null;
-    return {
-      ...x,
-      name: name.value.trim(),
-      categoryId: categories.value,
-      currency: price.currency,
-      amountMinor: price.minor.toString(),
-      anchor: day.control.value,
-      count,
-    };
-  }
-  function preview() {
-    const value = record();
-    panel.replaceChildren();
-    const anchor = day.control.value;
-    panel.hidden = !day.check();
-    if (!panel.hidden) {
-      const next = nextDue({ ...x, count, anchor }, port.today());
-      panel.append(
-        infoRow(
-          el("strong", "", t("nextDue")),
-          el("strong", "", next ? formatDate(next.due) : t("noDue")),
-        ),
+      edit.dataset.testid = "edit";
+      const detail = button(t("details"), () =>
+        expenseDetail(port, service, x, detail, preferences),
       );
-    }
-    if (!value) return;
-    const r = rates(value)!;
-    for (const [label, v] of [
-      ["monthlyRate", r.monthly],
-      ["yearlyRate", r.yearly],
-      ["dailyRate", r.daily],
-    ] as const)
-      panel.append(
-        infoRow(
-          el("span", "", t(label)),
-          moneyDisplay(round(v), value.currency, "numeric"),
-        ),
+      const amount = el("div", "field");
+      amounts.set(x, amount);
+      const row = card(
+        "article",
+        infoRow(el("h3", "grow", x.name), badge(kind), edit),
+        infoRow(amount, el("small", "", t(x.type) + " · " + period(x))),
       );
-    const fx = preferences();
-    if (fx.mode !== "original" && fx.base !== value.currency) {
-      const estimate = valuation(
-        fx,
-        service,
-        port.today(),
-      )(value.currency, r.monthly);
-      panel.append(
-        el(
-          "small",
-          "",
-          estimate
-            ? t("monthlyRate") +
-                " ≈ " +
-                formatMoney(round(estimate.value), fx.base) +
-                " · " +
-                (estimate.kind === "manual" ? t("manual") : "Frankfurter v2") +
-                " · " +
-                estimate.evidence.map((q) => q.date).join(" / ")
-            : t("noRate"),
-        ),
-      );
-      const level = Math.max(
-        0,
-        ...(estimate?.evidence.map((e) => e.level) ?? []),
-      );
-      if (level)
-        panel.append(
-          el(
-            "strong",
-            level === 2 ? "danger-text" : "warning",
-            t(level === 2 ? "veryOldFX" : "oldFX"),
-          ),
+      if (bill) {
+        const due = button(
+          t(kind === "overdue" ? "overdue" : "nextDue") +
+            " · " +
+            formatDate(bill.due),
+          () => adjust(port, x, bill, due),
         );
-    }
-    panel.append(el("small", "", t("estimate")));
-  }
-  async function save() {
-    if (saving) return;
-    nameField.report(name.value.trim() ? "" : t("invalid"));
-    const value = record(true);
-    if (!value || !value.name) {
-      form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-      return;
-    }
-    saving = true;
-    d.pending(true);
-    value.updated = new Date().toISOString();
-    const data = port.data;
-    try {
-      await port.commit({
-        ...data,
-        expenses: existing
-          ? data.expenses.map((e) => (e.id === x.id ? value : e))
-          : [...data.expenses, value],
-      });
-      d.done();
-    } catch (e) {
-      saving = false;
-      d.pending(false);
-      error.textContent = t(
-        e instanceof Error && e.message === "conflict" ? "stale" : "error",
+        due.dataset.testid = "due";
+        row.append(
+          infoRow(due, el("small", "", countdown(diff(today, bill.due)))),
+        );
+      } else row.append(el("small", "", t("noDue")));
+      for (const k of ["serviceEnd", "contractEnd"] as const)
+        if (x[k]) row.append(infoRow(t(k), formatDate(x[k]!)));
+      row.append(
+        infoRow(
+          el(
+            "small",
+            "",
+            category(port.data.categories.find((c) => c.id === x.categoryId)!),
+          ),
+          detail,
+        ),
       );
-      error.focus();
+      cards.append(row);
     }
+    update();
   }
-  form.noValidate = true;
-  form.id = "expense-form";
-  form.append(
-    nameField.root,
-    field(t("category"), categories).root,
-    money.root,
-    cycle,
-    day.root,
-    panel,
-    error,
+  const tools = filters(
+    port.data,
+    records,
+    [
+      "active",
+      "all",
+      "trial",
+      "due",
+      "upcoming",
+      "overdue",
+      "ending",
+      "expired",
+      "archived",
+    ],
+    ["nextDue", "expiry", "name", "price"],
+    (x, v) =>
+      v === "all" ||
+      (v === "active"
+        ? !x.archived
+        : v === "trial"
+          ? !x.archived && x.status === v
+          : lookup.get(x)!.state === v),
+    (a, b, s) => {
+      if (s === "price")
+        return compareCost(a, b, (x) =>
+          "amountMinor" in x && x.amountMinor !== null
+            ? { n: BigInt(x.amountMinor), d: 1n }
+            : null,
+        );
+      const key = (x: Expense) =>
+        (s === "expiry" ? expiry(x) : lookup.get(x)!.bill?.due) ?? "~";
+      return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0;
+    },
+    show,
+    ["all", "subscription", "rent", "other"],
   );
-  for (const control of [day.control, money.amount])
-    control.addEventListener("input", preview);
-  for (const event of ["lc-fx", "lc-data"])
-    window.addEventListener(event, preview, { signal: d.signal });
-  document.addEventListener("visibilitychange", preview, { signal: d.signal });
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    void save();
-  };
-  const submit = submitButton(form, t("save"));
-  d.body.append(form);
-  d.right.append(d.cancel, submit);
-  preview();
+  view.append(
+    display,
+    infoRow(el("h3", "", t("scheduleList")), add),
+    tools,
+    cards,
+    el("small", "", t("estimate")),
+  );
+  window.addEventListener("lc-fx", update, { signal });
+  return view;
 }

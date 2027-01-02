@@ -3,7 +3,7 @@ import { valid } from "../domain/dates.ts";
 import { initialFX, ratio, type Preferences } from "../domain/fx.ts";
 import { active, scaleVersion, isActive } from "../domain/catalog.ts";
 import { precision, ceiling } from "../domain/money.ts";
-import { validateSchedule } from "../domain/schedule.ts";
+import { validateSchedule, outstanding } from "../domain/schedule.ts";
 import { ownership } from "../domain/cost.ts";
 export const maxBytes = 2 * 1024 * 1024;
 function ensure(ok: unknown): asserts ok {
@@ -46,7 +46,8 @@ function expense(x: Expense) {
   shape(
     x,
     base +
-      " type amountMinor unit count anchor rule billingDateOffsetDays revisions overrides renewal status serviceStart serviceEnd contractStart contractEnd billingEnd depositMinor url reminderDays",
+      " type amountMinor unit count anchor rule billingDateOffsetDays revisions overrides renewal status serviceStart serviceEnd contractStart contractEnd billingEnd depositMinor url reminderDays" +
+      (Object.hasOwn(x, "outstandingIndex") ? " outstandingIndex" : ""),
   );
   ensure(
     ["subscription", "rent", "other"].includes(x.type) &&
@@ -90,6 +91,14 @@ function expense(x: Expense) {
     ensure(["anchor", "last", "quarter"].includes(r.rule));
   for (const o of x.overrides) shape(o, "id date");
   validateSchedule(x);
+  if (Object.hasOwn(x, "outstandingIndex")) {
+    const bill = outstanding(x);
+    ensure(
+      integer(x.outstandingIndex!) &&
+        bill &&
+        (!x.billingEnd || bill.due <= x.billingEnd),
+    );
+  }
 }
 function item(x: Item, today: string) {
   shape(
@@ -189,7 +198,11 @@ export function validate(data: Data, today: string, stored = false) {
 export function portable(data: Data) {
   return JSON.stringify({
     app: "LifeCost",
-    version: 2,
+    // Keep older readers compatible until a manual reminder needs a
+    // stable ordinal. Never let a v2 reader discard that new information.
+    version: data.expenses.some((x) => x.outstandingIndex !== undefined)
+      ? 3
+      : 2,
     scaleVersion,
     data,
   });
@@ -208,6 +221,7 @@ export function decode(raw: string, today: string, stored = false): Data {
     shape(obj.data, "categories expenses items");
     // v1 never defined scales outside these eight fiat codes. Do not guess.
     const data = validate({ fx: initialFX(), ...obj.data }, today);
+    ensure(!data.expenses.some((x) => Object.hasOwn(x, "outstandingIndex")));
     for (const x of [...data.expenses, ...data.items])
       ensure(
         ["CNY", "USD", "EUR", "GBP", "HKD", "JPY", "KWD", "PLN"].includes(
@@ -217,7 +231,19 @@ export function decode(raw: string, today: string, stored = false): Data {
     return data;
   }
   shape(obj, "app version scaleVersion data");
-  ensure(obj.version === 2 && obj.scaleVersion === scaleVersion);
+  ensure(
+    (obj.version === 2 || obj.version === 3) &&
+      obj.scaleVersion === scaleVersion,
+  );
+  ensure(
+    Array.isArray(obj.data.expenses) &&
+      obj.version ===
+        (obj.data.expenses.some((x: Expense) =>
+          Object.hasOwn(x, "outstandingIndex"),
+        )
+          ? 3
+          : 2),
+  );
   return validate(obj.data, today, stored);
 }
 function canonical(x: unknown): string {

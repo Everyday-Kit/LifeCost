@@ -15,7 +15,7 @@ def fill(p):
     p.get_by_test_id('add').click()
     d=p.locator('#expense')
     assert d.evaluate("e=>document.activeElement===e||document.activeElement===e.querySelector('.dialog-body')")
-    assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio]),button[role=combobox],.date-row button,.segments')].every(c=>c.getBoundingClientRect().height===34)""")
+    assert d.evaluate("""e=>[...e.querySelectorAll('input:not([type=radio],[type=checkbox]),button[role=combobox],.date-row button,.segments')].filter(c=>c.getClientRects().length).every(c=>c.getBoundingClientRect().height===34)""")
     name=p.get_by_test_id('name')
     name.fill('Apartment')
     assert name.evaluate("e=>(getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect)!=='none'")
@@ -26,9 +26,9 @@ def fill(p):
           && e.getBoundingClientRect().height===34
     }""")
     choose(p,p.locator('#expense button[role=combobox]').first,'home')
-    p.locator('.money').fill('10800')
-    p.locator('.segments label').last.click()
-    anchor=p.locator('.date-row input').first
+    p.locator('#expense .money').first.fill('10800')
+    choose(p,p.locator('#expense').get_by_test_id('interval'),'quarterly')
+    anchor=p.locator('#expense .date-row input').first
     assert not anchor.is_editable()
     anchor.click()
     if not p.locator('[data-day="2027-01-31"]').count():
@@ -61,16 +61,16 @@ def sample(p):
         fill(p)
         preview=p.get_by_test_id('preview')
         assert all(s in preview.inner_text() for s in ['3,600.00','43,200.00','118.36','Jan 31, 2027'])
-        p.locator('.date-row button').click()
+        p.locator('#expense .date-row button').first.click()
         p.locator('[data-day="2027-01-01"]').click()
         p.keyboard.press('Escape')
-        assert p.locator('.date-row input').input_value()=='2027-01-31'
-        p.locator('.date-row button').click()
+        assert p.locator('#expense .date-row input').first.input_value()=='2027-01-31'
+        p.locator('#expense .date-row button').first.click()
         choose(p,p.locator('#picker [role=combobox]').first,'2')
         p.locator('[data-day="2027-02-28"]').click()
         p.locator('#picker footer .primary').click()
-        assert p.locator('.date-row input').input_value()=='2027-02-28'
-        day=p.locator('.date-row input').first
+        assert p.locator('#expense .date-row input').first.input_value()=='2027-02-28'
+        day=p.locator('#expense .date-row input').first
         day.focus()
         p.keyboard.type("2027-02-29")
         assert day.input_value()=="2027-02-28"
@@ -104,20 +104,20 @@ def sample(p):
         }""")
         choose(p,p.locator('.money-row button'),'JPY')
         p.locator('#confirmation footer button').first.click()
-        assert p.locator('.money').input_value()=='10800' and p.locator('.money-row button').evaluate('e=>e.value')=='CNY'
+        assert p.locator('#expense .money').first.input_value()=='10800' and p.locator('.money-row button').evaluate('e=>e.value')=='CNY'
         choose(p,p.locator('.money-row button'),'JPY')
         p.locator('#confirmation .danger').click()
-        assert not p.locator('.money').input_value()
-        p.locator('.money').fill('1.1')
+        assert not p.locator('#expense .money').first.input_value()
+        p.locator('#expense .money').first.fill('1.1')
         p.locator('#expense button[type=submit]').click()
-        assert p.locator('.money').get_attribute('aria-invalid')=='true'
+        assert p.locator('#expense .money').first.get_attribute('aria-invalid')=='true'
         choose(p,p.locator('.money-row button'),'KWD')
         p.locator('#confirmation .danger').click()
-        p.locator('.money').fill('1.234')
+        p.locator('#expense .money').first.fill('1.234')
         assert 'KWD' in preview.inner_text()
         choose(p,p.locator('.money-row button'),'CNY')
         p.locator('#confirmation .danger').click()
-        p.locator('.money').fill('10800')
+        p.locator('#expense .money').first.fill('10800')
         p.evaluate("document.activeElement.blur()")
         capture(p,'sample')
         for w in WIDTHS:

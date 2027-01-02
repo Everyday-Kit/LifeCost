@@ -1,0 +1,275 @@
+import type { Port } from "../data/port";
+import type { Data, Expense, Item } from "../domain/model";
+import { t, type Key } from "../i18n";
+import { categoryOptions } from "./categories";
+import {
+  el,
+  button,
+  field,
+  searchInput,
+  textInput,
+  textArea,
+  submitButton,
+} from "../ui/elements";
+import { dialog, confirmDialog } from "../ui/dialog";
+import { notice, list, infoRow } from "../ui/display";
+import { pureSelect } from "../ui/select";
+import { decimal, type Currency, type Fraction } from "../domain/money";
+type RecordValue = Expense | Item;
+export type Modal = ReturnType<typeof dialog>;
+export const optional = (label: Key) => t(label) + " · " + t("optional");
+export const raw = (v: string | null, c: Currency) =>
+  v === null ? "" : decimal(BigInt(v), c);
+export function choice<T extends string>(
+  label: Key,
+  values: readonly T[],
+  initial: T,
+  names: Partial<Record<T, Key>> = {},
+) {
+  const { control, set } = pureSelect(
+    values.map((value) => ({
+      value,
+      label: t(names[value] ?? (value as Key)),
+    })),
+    initial,
+  );
+  control.dataset.testid = label;
+  return {
+    ...field(t(label), control),
+    control,
+    set,
+    value: () => control.value as T,
+  };
+}
+export function recordFields(data: Data, x: RecordValue) {
+  const name = textInput(x.name),
+    notes = textArea(x.notes);
+  name.maxLength = 120;
+  name.required = true;
+  name.dataset.testid = "name";
+  notes.maxLength = 4000;
+  const category = pureSelect(categoryOptions(data), x.categoryId).control;
+  const title = field(t("name"), name);
+  return {
+    title: title.root,
+    category: field(t("category"), category).root,
+    notes: field(optional("notes"), notes).root,
+    read(report: boolean) {
+      if (report) title.report(name.value.trim() ? "" : t("invalid"));
+      return {
+        name: name.value.trim(),
+        notes: notes.value,
+        categoryId: category.value,
+      };
+    },
+  };
+}
+export function saveRecord(
+  port: Port,
+  d: Modal,
+  error: HTMLElement,
+  x: RecordValue,
+  remove = false,
+) {
+  if (d.node.getAttribute("aria-busy") === "true") return;
+  const data = port.data;
+  function update<T extends RecordValue>(rows: T[], record: T) {
+    const exists = rows.some((r) => r.id === record.id);
+    if (remove) return rows.filter((r) => r.id !== record.id);
+    const next = { ...record, updated: new Date().toISOString() };
+    return exists
+      ? rows.map((r) => (r.id === record.id ? next : r))
+      : [...rows, next];
+  }
+  d.pending(true);
+  void port
+    .commit(
+      "unit" in x
+        ? { ...data, expenses: update(data.expenses, x) }
+        : { ...data, items: update(data.items, x) },
+    )
+    .then(d.done, (e) => {
+      d.pending(false);
+      error.textContent = t(
+        e instanceof Error && e.message === "conflict" ? "stale" : "error",
+      );
+      error.focus();
+    });
+}
+export function actions(
+  port: Port,
+  d: Modal,
+  x: RecordValue,
+  edit: (trigger: HTMLElement) => void,
+) {
+  const error = notice("alert");
+  const remove = button(
+    t("remove"),
+    () =>
+      confirmDialog(
+        t("remove"),
+        t("deleteWarning"),
+        () => saveRecord(port, d, error, x, true),
+        t("remove"),
+        remove,
+      ),
+    "danger",
+  );
+  const change = button(
+    t("unit" in x ? "edit" : "editItem"),
+    () => edit(change),
+    "primary",
+  );
+  d.body.append(
+    error,
+    infoRow(
+      button(t(x.archived ? "unarchive" : "archive"), () =>
+        saveRecord(port, d, error, { ...x, archived: !x.archived }),
+      ),
+      remove,
+    ),
+  );
+  d.right.append(button(t("close"), d.done), change);
+  return error;
+}
+export function editorForm(
+  port: Port,
+  id: string,
+  title: Key,
+  trigger: HTMLElement,
+  read: (report: boolean) => RecordValue | null,
+  onSave?: () => void,
+) {
+  const form = el("form", "stack"),
+    error = notice("alert");
+  form.noValidate = true;
+  form.id = id + "-form";
+  const signature = () =>
+    JSON.stringify(
+      Array.from(
+        form.querySelectorAll<HTMLInputElement>(
+          "input,textarea,button[role=combobox]",
+        ),
+        (v) => [v.value, v.checked],
+      ),
+    );
+  let initial = "";
+  const d = dialog({
+    id,
+    title: t(title),
+    trigger,
+    dirty: () => !!initial && initial !== signature(),
+    onClose: (r) => {
+      if (r === "save") onSave?.();
+    },
+  });
+  d.body.append(form, error);
+  d.right.append(d.cancel, submitButton(form, t("save")));
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    error.textContent = "";
+    const value = read(true);
+    if (value?.name) {
+      saveRecord(port, d, error, value);
+      return;
+    }
+    const invalid = form.querySelector<HTMLElement>("[aria-invalid=true]");
+    if (invalid) {
+      const section = invalid.closest("details");
+      if (section) section.open = true;
+      invalid.focus();
+    } else {
+      if (!error.textContent) error.textContent = t("invalid");
+      error.focus();
+    }
+  };
+  return {
+    d,
+    form,
+    error,
+    finish: () => {
+      initial = signature();
+    },
+  };
+}
+export function compareCost(
+  a: RecordValue,
+  b: RecordValue,
+  get: (x: RecordValue) => Fraction | null,
+) {
+  // Do not rank unrelated currencies. Compare rational amounts before rounding.
+  if (a.currency !== b.currency) return a.currency.localeCompare(b.currency);
+  const x = get(a),
+    y = get(b);
+  if (!x || !y) return Number(!x) - Number(!y);
+  const delta = y.n * x.d - x.n * y.d;
+  return delta > 0n ? 1 : delta < 0n ? -1 : 0;
+}
+export function filters<T extends RecordValue>(
+  data: Data,
+  rows: T[],
+  states: Key[],
+  sorts: Key[],
+  match: (x: T, v: string) => boolean,
+  compare: (a: T, b: T, sort: string) => number,
+  show: (rows: T[]) => void,
+  types: Key[] = [],
+) {
+  const search = searchInput(),
+    input = search.input as HTMLInputElement;
+  const any = { value: "*", label: t("all") };
+  const category = pureSelect([any, ...categoryOptions(data)], "*").control;
+  const currency = pureSelect(
+    [
+      any,
+      ...[...new Set(rows.map((x) => x.currency))]
+        .sort()
+        .map((value) => ({ value, label: value })),
+    ],
+    "*",
+  ).control;
+  const status = choice("status", states, states[0]),
+    sort = choice("sort", sorts, sorts[0]);
+  const type = types.length ? choice("type", types, "all") : null;
+  const root = el(
+    "details",
+    "",
+    el("summary", "control-label", t("filters")),
+    list(
+      search.root,
+      ...(type ? [type.root] : []),
+      status.root,
+      field(t("category"), category).root,
+      field(t("currency"), currency).root,
+      sort.root,
+    ),
+  );
+  function update() {
+    const q = input.value.trim().toLowerCase();
+    show(
+      rows
+        .filter(
+          (x) =>
+            (!q ||
+              [x.name, x.notes].some((s) => s.toLowerCase().includes(q))) &&
+            (category.value === "*" || category.value === x.categoryId) &&
+            (currency.value === "*" || currency.value === x.currency) &&
+            (!type ||
+              type.value() === "all" ||
+              ("type" in x && type.value() === x.type)) &&
+            match(x, status.value()),
+        )
+        .sort((a, b) =>
+          sort.value() === "name"
+            ? a.name.localeCompare(b.name)
+            : compare(a, b, sort.value()),
+        ),
+    );
+  }
+  root.oninput = (e) => {
+    if (!(e as InputEvent).isComposing) update();
+  };
+  input.addEventListener("compositionend", update);
+  update();
+  return root;
+}

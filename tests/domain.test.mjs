@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { empty, draft } from "../src/domain/model.ts";
 import {
   forecast,
+  payable,
+  outstanding,
+  previousBill,
   nextDue,
   correct,
   status,
@@ -220,4 +223,36 @@ test("far-future lookup matches continuous schedules and inclusive end", () => {
   const y = build({ anchor: "2027-01-31" });
   assert.equal(nextDue(y, "2027-03-01").due, "2027-03-31");
   assert.equal(nextDue({ ...y, billingEnd: "2027-02-28" }, "2027-03-01"), null);
+});
+test("outstanding follows the corrected ordinal without altering unverified bills", () => {
+  const x = build({ renewal: "manual", outstandingIndex: 1 });
+  for (const change of [
+    single("2027-02-12"),
+    offset(-3),
+    anchor("2027-02-12"),
+  ]) {
+    const corrected = adjust(x, change, 1);
+    const raw = encode({ ...empty(), expenses: [corrected] }, today);
+    assert.equal(JSON.parse(raw).version, 3);
+    const restored = decode(raw, today).expenses[0];
+    assert.deepEqual(restored, corrected);
+    assert.equal(payable(restored, "2027-02-14").due, "2027-02-12");
+    assert.equal(previousBill(restored, "2027-02-14").id, x.id + ":1");
+    assert.equal(
+      status(restored, "2027-02-14", outstanding(restored)),
+      "overdue",
+    );
+    assert.equal(nextDue(restored, "2027-02-14").index, 2);
+    assert.throws(() =>
+      decode(raw.replace('"version":3', '"version":2'), today),
+    );
+  }
+  for (const patch of [
+    { outstandingIndex: -1 },
+    { renewal: "automatic" },
+    { billingEnd: "2027-01-31" },
+  ])
+    assert.throws(() =>
+      encode({ ...empty(), expenses: [{ ...x, ...patch }] }, today),
+    );
 });

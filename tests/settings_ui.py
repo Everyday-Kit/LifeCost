@@ -47,8 +47,8 @@ def weeks(p):
             return week.locator('input:checked').input_value()
         def grid(start,first,last):
             p.get_by_test_id('add').click()
-            assert not p.locator('.date-row input').first.is_editable()
-            p.locator('.date-row button').click()
+            assert not p.locator('#expense .date-row input').first.is_editable()
+            p.locator('#expense .date-row button').first.click()
             controls=p.locator('#picker .calendar-nav [role=combobox]')
             zh=start.startswith('周')
             assert controls.evaluate_all('es=>es.map(e=>e.getAttribute("aria-label"))')==(['年份','月份'] if zh else ['Month','Year'])
