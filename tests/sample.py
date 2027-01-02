@@ -63,8 +63,20 @@ def sample(p):
               && e.getBoundingClientRect().height===34
         }""")
         day.fill('2027-01-31')
-        assert day.evaluate("""e=>e.getAttribute('aria-invalid')==='false'
-          && getComputedStyle(e).outlineColor==='rgb(32, 104, 153)'""")
+        assert day.evaluate("""e=>{
+            // Resolve the semantic focus token to a computed color. The palette
+            // contract independently tests the exact theme values.
+            const probe=document.createElement('span')
+            probe.style.color='var(--focus)'
+            e.parentElement.append(probe)
+            const expected=getComputedStyle(probe).color
+            probe.remove()
+            const s=getComputedStyle(e)
+            return e===document.activeElement && e.getAttribute('aria-invalid')==='false'
+              && s.outlineStyle==='solid' && s.outlineWidth==='2px'
+              && s.outlineOffset==='-2px' && s.outlineColor===expected
+              && s.borderTopColor===expected && e.getBoundingClientRect().height===34
+        }""")
         choose(p,p.locator('.money-row button'),'JPY')
         p.locator('#confirmation footer button').first.click()
         assert p.locator('.money').input_value()=='10800' and p.locator('.money-row button').evaluate('e=>e.value')=='CNY'

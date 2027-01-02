@@ -38,7 +38,15 @@ def gallery(p):
                 control.focus()
                 assert control.evaluate("""e=>{
                   const s=getComputedStyle(e)
-                  return s.outlineStyle==='solid' && s.outlineWidth==='2px' && s.outlineOffset==='-2px'
+                  // Selects use the TimeAtlas outer ring; ordinary text fields retain the inset ring.
+                  const offset=e.matches('.pure-select')?'1px':'-2px'
+                  const probe=document.createElement('span')
+                  probe.style.color='var(--focus)'
+                  e.parentElement.append(probe)
+                  const expected=getComputedStyle(probe).color
+                  probe.remove()
+                  return s.outlineStyle==='solid' && s.outlineWidth==='2px'
+                    && s.outlineOffset===offset && s.outlineColor===expected
                 }""")
         fit(p)
         d.locator('.date-row button').click()

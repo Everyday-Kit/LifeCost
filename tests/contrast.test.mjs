@@ -49,7 +49,14 @@ for (const [i, block] of readFileSync("src/styles/tokens.css", "utf8")
       check("on-primary", bg, 4.5);
     for (const bg of ["button-fill", "button-fill-hover", "button-fill-pressed"])
       check("button-fill-text", bg, 4.5);
-    assert.equal(c.border, lum(i ? "303d50" : "dce3ed"));
+    // Exact tokens are independently pinned; behavior tests resolve CSS variables.
+    for (const [name, expected] of Object.entries({
+      border: i ? "303d50" : "dce3ed",
+      focus: i ? "a0b9ff" : "174bd1",
+    })) {
+      const match = block.match(new RegExp("--" + name + ":\\s*#([a-f0-9]{6})\\s*;", "i"));
+      assert.equal(match?.[1].toLowerCase(), expected, name + " palette");
+    }
     check("control-ink", "select-soft", 4.5);
   });
 }
