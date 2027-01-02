@@ -20,6 +20,7 @@
   "full": "bash scripts/browser.sh full"
  },
  "devDependencies": {
+  "postcss": "8.5.35",
   "prettier": "3.8.1",
   "typescript": "5.9.3",
   "vite": "7.3.8"
