@@ -40,6 +40,7 @@ export function priceFields(
     trialAction.textContent = active
       ? t("remove") + " · " + t("freeTrial")
       : t("addTrial");
+    trialAction.setAttribute("aria-label", trialAction.textContent);
     trial.replaceChildren();
     if (active)
       trial.append(
@@ -115,6 +116,7 @@ export function priceFields(
           (unit !== "byDate" && report && !size.check())
         )
           throw RangeError("price");
+        if (unit === "byDate" && !date.check(report)) throw RangeError("date");
         return {
           index: boundary(
             record,
@@ -140,6 +142,7 @@ export function priceFields(
       rows.at(-1)!.block.querySelector("button")?.focus();
     }
   });
+  add.setAttribute("aria-label", t("newPrice"));
   body.append(el("small", "", t("phaseHelp")), trialAction, trial, stages, add);
   return {
     root,
@@ -148,6 +151,15 @@ export function priceFields(
       add.disabled = rows.length + base + 1 >= 100;
       if (trial.childElementCount) {
         record.freeFrom = start.value()!;
+        if (
+          !start.check(report) ||
+          !length.check() ||
+          diff(record.freeFrom, occurrence(record, 0)!.due) !==
+            Number(length.control.value)
+        ) {
+          if (report) length.report(t("phaseDateError"));
+          throw RangeError("trial");
+        }
         if (!record.serviceStart) record.serviceStart = record.freeFrom;
         if (
           record.freeFrom !== x.freeFrom &&

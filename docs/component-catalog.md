@@ -70,3 +70,9 @@ Unavailable picker dates use --day-disabled with regular weight and no decoratio
 chart(title, points, format, target) uses plotSurface, max 128 points, gaps for unknowns, a signed axis, dots, optional observed diamond and dashed target. Use an accessible title and expandable exact text alternatives. No animation or inferred data from pixels.
 
 eventCalendar(day, view) reuses picker grid, roving focus, month/year selectors and week preference. Only the event variant underlines marked days and includes the count in the accessible name. All visible days remain actionable. Provide selected-day text and month list.
+
+## P2 compositions
+
+Use choice and dateInput for phase boundaries, moneyInput for each price and numberInput for bounded durations and observations. moneyInput.applyPreset(code, raw) is reserved for explicitly confirmed replacement with a validated, enabled code. It clears linked drafts and emits input. Pure Select emits lc-choice on a committed option even for re-selection. Silent set never emits it. Ordinary input/change remain change-only. The expense editor uses this distinction for type pinning.
+
+Reuse editorForm for warranties and observations, paged for history, toggle for selection, dialog for review and confirmDialog for deletion. Reuse the existing calendar, chart alternatives and shared rows for additional metrics. The Gallery includes phase, warranty, selection and crypto examples.

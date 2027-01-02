@@ -16,6 +16,7 @@ function exportEvents(port: Port, trigger: HTMLElement) {
     d = dialog({ id: "ics", title: t("ics"), trigger });
   const from = dateInput({ today, label: t("fromDay"), value: today }),
     to = dateInput({ today, label: t("toDay"), value: yearEnd(today) });
+  const saved = toggle(t("useLeads"));
   const amount = toggle(t("includeAmount")),
     lead = numberInput(t("reminderDays"), "integer", 0, 365),
     error = notice("alert");
@@ -25,6 +26,8 @@ function exportEvents(port: Port, trigger: HTMLElement) {
     to.root,
     amount,
     lead.root,
+    saved,
+    el("small", "", t("leadHelp")),
     error,
   );
   d.right.append(
@@ -60,6 +63,7 @@ function exportEvents(port: Port, trigger: HTMLElement) {
                 }
               : undefined,
             lead.control.value ? Number(lead.control.value) : undefined,
+            saved.querySelector("input")!.checked,
           );
           const link = el("a");
           link.download = "LifeCost-" + a + "-" + b + ".ics";

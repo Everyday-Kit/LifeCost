@@ -3,6 +3,25 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  moveCategory: ["Change Category", "调整分类"],
+  warrantyHint: ["Suggested Warranty (Years)", "建议保修时长（年）"],
+  hintOnly: [
+    "Review this suggestion when adding a warranty in Details. No coverage has been created.",
+    "在详情中添加保修时请核对建议时长，当前未创建保修。",
+  ],
+  phaseDateError: [
+    "Set the first bill to match the trial days or correct the duration.",
+    "请按免费天数设置首期扣款日，或修正天数。",
+  ],
+  useLeads: [
+    "Use Saved Phase and Warranty Reminders",
+    "采用已保存的阶段和保修提醒",
+  ],
+  leadHelp: [
+    "An explicit lead overrides saved reminders. With no lead, only enabled saved reminders from 1 to 365 days are included.",
+    "填写提前天数可覆盖已保存的提醒。留空时仅包含已勾选使用的 1 至 365 天阶段和保修提醒。",
+  ],
+
   deltaHelp: [
     "Regular minus current monthly equivalent in the same currency. Upcoming transitions cover the next 12 months. These are estimates, not recorded cash.",
     "按同一原币比较常规与当前折合月成本之差。列出未来 12 个月的阶段变化，仅属估算，不计入实付。",
@@ -129,8 +148,8 @@ const copy = {
   phases: ["Pricing Phases", "价格阶段"],
 
   capacity: [
-    "Capacity reached. Keep the previous backup. Limit 2 MiB of core records, 10,000 history rows and 6 MiB overall. Nothing was truncated.",
-    "已达容量上限，请保留原备份。主数据限 2 MiB，历史限 10,000 条，合计限 6 MiB。未截断数据。",
+    "Capacity reached. Keep the previous backup. Limit 2 MiB of core records, 10,000 financial rows, 80,000 usage rows and 6 MiB overall. Nothing was truncated.",
+    "已达容量上限，请保留原备份。主数据限 2 MiB，财务历史限 10,000 条，使用记录另限 80,000 条，合计限 6 MiB。未截断数据。",
   ],
   otherRecovery: ["Other Recovery", "其他回收"],
   lockRate: ["Keep Historical Quote with Record", "随记录保留历史报价"],
@@ -450,8 +469,8 @@ const copy = {
   ],
   unknown: ["Amount Unknown", "金额未知"],
   trialHelp: [
-    "For trials only, leave an unknown price empty. Include a known price in estimates. Use service expiry for the trial end.",
-    "试用价格未知可留空，已知价格计入估算。服务到期日可标记试用结束。",
+    "Trial status keeps scheduled bills. For free access before the first bill use Pricing Phases. Leave unknown trial prices blank.",
+    "试用状态保留计划账单。首期扣款前的免费试用请使用「价格阶段」。试用价格未知时留空。",
   ],
   prepaidDaily: ["Prepaid per Service Day", "预付日均成本"],
   all: ["All", "全部"],

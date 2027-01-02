@@ -212,11 +212,15 @@ export function itemEditor(
     const item = read(false);
     preview.replaceChildren(...(item ? [itemCost(item, port, service)] : []));
   }
+  const warrantyHint = el("small");
   if (!existing)
     form.append(
       choosePreset(port, "items", (p) => {
         fields.apply(p);
         tracking.set(p.mode);
+        warrantyHint.textContent = p.warrantyYears
+          ? t("warrantyHint") + " " + p.warrantyYears + " · " + t("hintOnly")
+          : "";
         price.applyPreset(p.currency, raw(p.amountMinor, p.currency));
       }),
     );
@@ -231,6 +235,7 @@ export function itemEditor(
     disposal,
     preview,
     tracking.root,
+    warrantyHint,
     el("small", "", t("usageHelp")),
     fields.notes,
   );

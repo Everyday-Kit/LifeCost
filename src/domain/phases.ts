@@ -27,7 +27,12 @@ export function boundary(x: Expense, start: number, span: Span) {
   const date =
     span.unit === "byDate" ? span.date : move(first.due, span.length);
   const next = firstBill({ ...x, billingEnd: null, serviceEnd: null }, date);
-  if (!next || next.due !== date || next.index <= start)
+  if (
+    !next ||
+    next.due !== date ||
+    next.index <= start ||
+    next.index - start > 10000
+  )
     throw RangeError("boundary");
   return next.index;
 }

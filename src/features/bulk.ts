@@ -116,7 +116,7 @@ export function selection(port: Port, scope: Scope, update: () => void) {
     }
     d.body.append(
       field(t("category"), target).root,
-      button(t("reassign"), () => void commit("category")),
+      button(t("moveCategory"), () => void commit("category")),
       error,
       el("small", "warning", t("cascade")),
       del,

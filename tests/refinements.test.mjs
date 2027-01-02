@@ -408,3 +408,62 @@ test("monthly delta excludes cash, unknown and incompatible denominations", () =
     null,
   );
 });
+test("calendar quarters, leap-day restoration, alarm opt-in, future-only changes", () => {
+  const q = withOffers(
+    { ...plan, unit: "month", rule: "quarter", count: 3, anchor: "2027-01-31" },
+    [offer(1, "10")],
+    today,
+  );
+  assert.equal(occurrence(q, 2).due, "2027-07-31");
+  const leap = withOffers(
+    { ...plan, unit: "year", anchor: "2028-02-29" },
+    [offer(1, "25")],
+    today,
+  );
+  assert.equal(occurrence(leap, 4).due, "2032-02-29");
+  const list = events([q], today, "2027-12-31", today, true, [
+    { ...item, warranties: [w] },
+  ]);
+  assert.ok(!ics(list, stamp, (k) => k).includes("VALARM"));
+  assert.equal(
+    ics(list, stamp, (k) => k, undefined, undefined, true).match(
+      /BEGIN:VALARM/g,
+    ).length,
+    3,
+  );
+  assert.throws(() =>
+    withOffers({ ...plan, anchor: "9999-12-25" }, [offer(1, null)], today),
+  );
+  const paid = resolveBill(
+    q,
+    0,
+    {
+      state: "paid",
+      notes: "",
+      actual: { date: "2027-02-12", currency: "CNY", minor: "1000" },
+    },
+    "2027-02-12",
+    stamp,
+  );
+  assert.deepEqual(
+    withOffers(paid, [offer(1, "22")], "2027-02-12").payments,
+    paid.payments,
+  );
+});
+test("v7 validation refuses duplicate warranties, ambiguous templates and oversized usage without truncation", () => {
+  const valid = { ...template(item, "p"), warrantyYears: 2 };
+  const data = replacePreset(empty(), valid);
+  assert.deepEqual(decode(encode(data, today), today), data);
+  assert.throws(() =>
+    encode(replacePreset(data, { ...valid, warrantyYears: 0 }), today),
+  );
+  assert.throws(() =>
+    encode({ ...data, items: [{ ...item, warranties: [w, w] }] }, today),
+  );
+  const usage = Array(80001).fill(["uses", today, 1]);
+  assert.throws(
+    () => encode({ ...data, items: [{ ...item, usage }] }, today),
+    /capacity/,
+  );
+  assert.equal(usage.length, 80001);
+});

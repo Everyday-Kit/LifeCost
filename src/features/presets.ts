@@ -27,7 +27,10 @@ function description(port: Port, p: Preset) {
         p.count +
         " " +
         t(p.unit === "month" ? "months" : p.unit === "year" ? "years" : p.unit)
-      : t(p.mode),
+      : t(p.mode) +
+        (p.warrantyYears
+          ? " · " + t("warrantyHint") + " " + p.warrantyYears
+          : ""),
   ].join(" · ");
 }
 export function choosePreset<F extends Preset["family"]>(
@@ -161,8 +164,23 @@ function manage(
     };
   } else {
     const mode = modeField(p);
-    d.body.append(mode.root);
-    read = () => ({ ...p, ...base(), mode: mode.value() });
+    const years = pureSelect(
+      [0, 1, 2, 3, 5].map((n) => ({
+        value: String(n),
+        label: n ? String(n) : "—",
+      })),
+      String(p.warrantyYears ?? 0),
+    ).control;
+    d.body.append(
+      mode.root,
+      field(t("warrantyHint"), years, t("hintOnly")).root,
+    );
+    read = () => {
+      const next = { ...p, ...base(), mode: mode.value() };
+      if (years.value === "0") delete next.warrantyYears;
+      else next.warrantyYears = Number(years.value);
+      return next;
+    };
   }
   if (!usable(port.data, p)) error.textContent = t("invalidPreset");
   d.body.append(error);

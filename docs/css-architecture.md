@@ -27,3 +27,5 @@ The guard does not prove equivalence of arbitrary code or resolve dynamic tag na
 ### History and calendar
 
 The shared chart lives in src/ui/chart.ts with the SVG factory in elements.ts. Its responsive geometry and data marks belong to layout.css. Numeric viewBox units never size form controls. Calendar markers live in controls.css. Interactive event days are independent of the disabled picker palette in tokens.css. Feature code owns ordering alone.
+
+P2 uses the shared stack, field, panel, split, row, warning and numeric roles only. Keep disclosures, history pagination and selection reset in their semantic owners. Do not introduce a separate warranty or pricing skin. Review the localized Gallery and run the CSS audit after changes.

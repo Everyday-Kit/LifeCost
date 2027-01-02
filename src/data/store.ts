@@ -3,6 +3,8 @@ import {
   volume,
   usageLimit,
   historyBytes,
+  coreBytes,
+  maxBytes,
   decode,
   encode,
   futureFacts,
@@ -166,6 +168,8 @@ export function connect(
               result.near =
                 v.usage >= usageLimit * 0.9 ||
                 v.financial >= 9000 ||
+                (bytes.length >= maxBytes * 0.3 &&
+                  coreBytes(result.data) >= maxBytes * 0.9) ||
                 (bytes.length > historyBytes * 0.3 &&
                   new TextEncoder().encode(bytes).length >= historyBytes * 0.9);
             } catch (error) {

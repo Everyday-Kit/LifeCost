@@ -178,5 +178,5 @@ export type Preset = Pick<
         Expense,
         "type" | "unit" | "count" | "renewal" | "reminderDays"
       >)
-    | { family: "items"; mode: UsageMode }
+    | { family: "items"; mode: UsageMode; warrantyYears?: number }
   );

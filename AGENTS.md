@@ -59,3 +59,10 @@ Only an explicit Preferences action may additionally request https://api.frankfu
 
 ### P1 persistence and reporting
 Keep payment and item history inside the validated parent. Never renumber an occurrence, infer a payment, sum across currencies, mix a forecast with paid cash, or use a current price for missing history. Preserve the 2 MiB core, 2,500 parents, 10,000 historical rows and 6 MiB extended JSON limits. Require a reviewed capacity study for changes. Keep calculations exact until display. Only the selected blended legs may travel with an explicitly pinned transaction. Keep chart, calendar and money input implementations shared. Release checks count all JavaScript chunks and verify the version and hash of each. Run the P1 tests in docs/testing-strategy.md.
+
+### P2 lifecycle and local data
+
+- Keep one ordinal schedule. Price-only changes preserve calendar origins, offsets and resolved evidence. Distinguish non-billable access, explicit zero and unknown prices. A scheduled expiry or reminder never creates cash.
+- Keep warranty and usage children with the item. Calendar IDs must survive date and language changes. Never treat absence as non-use, mix modes, rank incomplete valuations or silently change coverage.
+- Only allowlisted fields travel into presets. Explicit type selection, including re-selection and applying a preset, pins the draft. Reassign preset references atomically on category deletion. Require a captured revision, reviewed visible IDs and one transaction for a bulk action.
+- Enforce [v7 limits](docs/data-schema.md), including the separate 80,000 usage ceiling under the existing 6 MiB total. Reject incompatible fields and preserve old bytes on any failure. JSON is the sole restore format. No photos, attachments, media storage or ZIP. P3 needs a separate decision. Run the P2 gates in [testing](docs/testing-strategy.md).

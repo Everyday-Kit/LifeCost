@@ -531,7 +531,7 @@ export function validate(data: Data, today: string, stored = false) {
         p,
         "id name label categoryId icon currency amountMinor family " +
           (p.family === "items"
-            ? "mode"
+            ? "mode" + extra(p, "warrantyYears")
             : "type unit count renewal reminderDays"),
       );
       ensure(
@@ -540,7 +540,12 @@ export function validate(data: Data, today: string, stored = false) {
           code(p.currency) &&
           (p.amountMinor === null || minor(p.amountMinor, p)),
       );
-      if (p.family === "items") ensure(modes.includes(p.mode));
+      if (p.family === "items")
+        ensure(
+          modes.includes(p.mode) &&
+            (!("warrantyYears" in p) ||
+              [1, 2, 3, 5].includes(p.warrantyYears!)),
+        );
       else
         ensure(
           p.family === "expenses" &&
@@ -574,16 +579,20 @@ export function encode(data: Data, today: string, stored = false) {
   data = { ...data, items: data.items.map(migrateItem) };
   return bounded(validate(data, today, stored));
 }
-function bounded(data: Data) {
-  const raw = portable(data);
-  if (refined(data) || extension(data)) {
-    const base = portable({
+export function coreBytes(data: Data) {
+  return new TextEncoder().encode(
+    portable({
       ...data,
       expenses: data.expenses.map(({ payments, changes, ...x }) => x),
       items: data.items.map(({ entries, evidence, usage, ...x }) => x),
-    });
+    }),
+  ).length;
+}
+function bounded(data: Data) {
+  const raw = portable(data);
+  if (refined(data) || extension(data)) {
     if (
-      new TextEncoder().encode(base).length > maxBytes ||
+      coreBytes(data) > maxBytes ||
       new TextEncoder().encode(raw).length > historyBytes
     )
       throw RangeError("capacity");

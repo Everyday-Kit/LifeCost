@@ -36,3 +36,7 @@ First applicable label wins for summary. Independent events retain their own dat
 The four routes and toolbar are unchanged. Overview adds month-to-date recorded cash and Calendar. The calendar retains day selection while opening details. Recurring detail holds full-term payment totals, a twelve-month scheduled projection and a bounded list for backfill, payment correction, skip, undo and future changes. Item detail separates actual entries from simulation. Preferences holds the only public history request. General includes a separate History CSV.
 
 Insights uses the shared Recurring and Items segments. The recurring side retains monthly run-rate drill-down, adds a date filter and search for actuals and a separate future projection. Items displays active totals plus lifetime comparisons by population and currency. Deferred modules are part of the offline inventory. The open page can be used without a service request.
+
+## P2 entry points
+
+Recurring add/edit → Pricing Phases. Recurring detail → current and regular terms, planned bills and actual history. Items edit → Usage Tracking. Item detail → usage, correction, independent warranties and Save as Preset. Both new editors expose Choose Preset when that family has templates. Preferences contains Presets and Categories. Select Records is local to an existing list. Overview and Calendar aggregate expiry events. Insights keeps the same two tabs, with upcoming transitions, unit cost populations and warranty dates. No additional route, media handling, account or background service.

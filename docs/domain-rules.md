@@ -44,3 +44,25 @@ Cash charts use original codes. A missing month leaves a gap. An explicit zero p
 ## Calendar interchange
 
 Calendar shows actual dates, skipped due dates, unresolved due states, configured payment reminders and independent end dates. Archive retains past decisions and removes future plans. ICS represents at most 2,000 explicit unresolved bills and independent expiries across 367 inclusive civil days. UID derives from parent, event kind and ordinal or end marker, independent of date and language. Use RFC 5545 date-only DTSTART, exclusive next-day DTEND, UTC DTSTAMP, escaped text and 75-octet physical lines. Fail the whole export when a next day cannot be represented. Optional display alarms are client-dependent. No calendar sync or background wake-up guarantee.
+
+## Pricing, access and termination
+
+The main price starts at ordinal zero. Free access starts at freeFrom, matching serviceStart when supplied. The last free day is the earliest of the day before the first effective charge, service end and billing end. The first charge remains ordinal zero. A cancellation inside the trial can therefore have zero bills. Keep legacy trial status and scheduled zero bills intact. Only the normalized current estimate uses zero during free access. A blank post-trial amount or future Change remains null. Preserve actuals and planned evidence independently.
+
+A finite price interval ends immediately before the next effective charge. Enter cycles, a civil-day count or a specific next date. Day and date choices must land on an existing due date. Review the dates in preview. No partial-cycle assumptions. Each price-only Change references its ordinal, nominal anchor, rule and unchanged cadence. The active recurrence still comes from the base, last full Change or later calendar revision. A single override moves the billed boundary with its ordinal. Clamp and restore the original day even when a price changes in February. Each change begins one interval and only the last interval can remain open. Service and billing termination bound new phased schedules. Future changes and removals cannot cross saved decisions, later schedule edits or incompatible overrides. A full terms revision after an offer locks the preceding intervals.
+
+Compare monthly equivalents using exact fractions. Subtract current from terminal only for known like-currency values. This is a change in estimated monthly cost. The next twelve months of planned charges and actual cash each retain their own time basis. Trial and offer end events use the parent, event kind and free marker or transition ordinal. A reminder is separate from expiry.
+
+## Warranties and recorded use
+
+Each warranty has an inclusive end. Dates can overlap or start in the future. With an unknown start omit elapsed percentage. With a known start, use inclusive elapsed days divided by inclusive term days, bounded to 0–100%. A one-day term is 100% on its date. Ending begins within the configured lead. The suggested end is one civil day before the clamped anniversary of the chosen start or acquisition. Review actual terms before saving. Coverage carries no monetary amount. Use a separate dated cost entry for a fee. Suppress calendar events after disposal or archive and retain the plans. UID combines item ID, event kind and warranty ID. An optional ICS lead overrides saved leads. When opted in, positive saved phase/warranty leads up to 365 days become alarms. System calendar behavior varies.
+
+Count mode aggregates same-day increments. Days mode marks one day once. Setting a daily total replaces only that mode and date. Explicit zero is an observation. Undo removes the observation after confirmation. An absent observation says nothing about use. Turning tracking off retains both histories. Require acquisition ≤ observation ≤ disposal or today. Future facts from clock travel remain intact, with affected metrics withheld. No new use on archived items.
+
+Divide signed original net per code by the positive recorded total for the active mode. No observations or zero yield no unit cost. Count mode has no utilization. Days mode divides recorded positive days by inclusive holding days, rounding to hundredths of a percent only for display. Later recovery may change unit cost after disposal without changing the denominator. Never interpret the result as complete lifetime coverage.
+
+## Reuse and selection
+
+Explicit category preferences override the stable-ID suggestion for new drafts alone. Reset restores it. Category and type remain independent. Templates copy main terms only and applying one pins its type. A suggestion in years creates no warranty. A category removal must show linked template count and reassign all references.
+
+Selection covers checked loaded records only. Loading more preserves checks without selecting new rows. Search, filters, sort, navigation and leaving selection reset scope. Accept only homogeneous archive or restore, compatible category reassignment or separately confirmed deletion. An archive changes visibility alone. Preview linked histories, then commit once against the captured revision. A stale, aborted or over-limit batch changes nothing.

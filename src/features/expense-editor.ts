@@ -151,9 +151,9 @@ export function editor(
   const suggestion = () =>
     recommendType(fields.categoryControl.value, port.data.categories);
   if (!pinned) type.set(suggestion());
-  type.control.oninput = () => {
+  type.control.addEventListener("lc-choice", () => {
     pinned = true;
-  };
+  });
   fields.categoryControl.oninput = () => {
     if (!pinned) type.set(suggestion());
   };

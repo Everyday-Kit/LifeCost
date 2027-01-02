@@ -213,6 +213,9 @@ export function pureSelect(
         const changed = control.value !== o.value;
         set(o.value);
         control.focus({ preventScroll: true });
+        // A repeated explicit choice can pin a recommendation without
+        // emitting a false change or reacting to programmatic set().
+        control.dispatchEvent(new Event("lc-choice"));
         if (changed) {
           control.dispatchEvent(new Event("input", { bubbles: true }));
           control.dispatchEvent(new Event("change", { bubbles: true }));

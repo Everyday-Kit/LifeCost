@@ -21,6 +21,7 @@ type Kind =
 export type EventRow = {
   x: Expense | Item;
   detail?: string;
+  lead?: number;
   date: string;
   kind: Kind;
   index?: number;
@@ -45,6 +46,10 @@ export function events(
         date,
         kind,
         index,
+        lead:
+          kind === "trialEnd" || kind === "promoEnd"
+            ? x.reminderDays
+            : undefined,
         uid: [x.id, kind, index ?? marker].join(".") + "@lifecost.local",
       });
     }
@@ -96,6 +101,7 @@ export function events(
       kind,
       uid: [x.id, kind, w.id].join(".") + "@lifecost.local",
       detail: w.name,
+      lead: w.reminderDays,
     });
   }
   return result.sort((a, b) =>
@@ -140,6 +146,7 @@ export function ics(
   label: (k: Kind) => string,
   amount?: (e: EventRow) => string,
   lead?: number,
+  useSaved = false,
 ) {
   if (
     !rows.length ||
@@ -183,12 +190,21 @@ export function ics(
     );
     if (amount && e.kind === "payments")
       lines.push("DESCRIPTION:" + escape(amount(e)));
-    if (lead !== undefined)
+    const alarm =
+      lead ??
+      (useSaved &&
+      e.lead &&
+      Number.isInteger(e.lead) &&
+      e.lead > 0 &&
+      e.lead <= 365
+        ? e.lead
+        : undefined);
+    if (alarm !== undefined)
       lines.push(
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
         "DESCRIPTION:" + name,
-        "TRIGGER:" + (lead ? "-P" + lead + "D" : "PT0S"),
+        "TRIGGER:" + (alarm ? "-P" + alarm + "D" : "PT0S"),
         "END:VALARM",
       );
     lines.push("END:VEVENT");

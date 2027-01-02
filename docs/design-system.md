@@ -61,3 +61,7 @@ Unavailable picker dates use --day-disabled with regular weight and no decoratio
 chart(title, points, format, target) uses plotSurface, max 128 points, gaps for unknowns, a signed axis, dots, optional observed diamond and dashed target. Use an accessible title and expandable exact text alternatives. No animation or inferred data from pixels.
 
 eventCalendar(day, view) reuses picker grid, roving focus, month/year selectors and week preference. Only the event variant underlines marked days and includes the count in the accessible name. All visible days remain actionable. Provide selected-day text and month list.
+
+## P2
+
+Keep pricing optional under a disclosure following Dates and Options. Retain the simple editor order and name actions inside collapsed content explicitly. Separate preview, actuals and projected costs with text. Use compact textual ratios with units, dates and unknown indicators. Use shared wrapping rows, existing heading levels, read-only dates, linked money and standard footer groups. Show counts in a live region while selecting. Keep ordinary record values selectable. No new control sizes or feature-specific styling.

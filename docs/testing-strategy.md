@@ -61,3 +61,11 @@ Run `bash scripts/browser.sh expense_types` for offline suggestions, draft reten
 ### P1
 
 Run npm run full after building. The lifecycle and historic_rates checks cover offline create/confirm/correct/skip/undo, future revisions, calendar, ICS, simulation isolation, CSV, v6 replacement and opt-in CORS request shape. Run bash scripts/browser.sh history_cache for cache eviction, cancellation and multi-client reservations. Use python3 tests/history_scale.py and python3 tests/history_matrix.py for the disposable 3,653-row IndexedDB and localized 320–1280px cases. Keep the previous 270102-044 dist outside the build tree. In a disposable runner pass that Path as baseline to upgrade(p, baseline) from tests/upgrade.py. Exercise both engines with an open dirty second tab. Compare normal and failed releases. Use live GET only for an explicitly selected public test day. Hardware acceptance remains separate.
+
+## P2
+
+Run the Node suite under both specified zones, including refinements.test.mjs. The combined 1/5/10-year samples use the same P1 workload plus 20 daily items, 40 warranties and 20 presets. Compare UTF-8 bytes and validate both directions. Run npm run full against an immutable build. The refinements and refinement_scale fixtures exercise real controls offline, ICS, v7 replacement, 73,060 tuples, 40+2 pagination and a single bulk commit with stale revision, quota and abort injection. Keep prior assertions and the 150 KiB all-chunk limit.
+
+Repeat history_cache, history_matrix and history_scale. For a cross-release upgrade build the previous production revision separately. Pass its absolute dist Path to upgrade(page, baseline) and update the expected old version when the production baseline changes. Let both clients finish registration against the old bytes before serving a new worker. Verify corrupt candidate rejection, dirty-tab data, exact installed version, offline route reload, public scope and per-file digests. Use two independent calendar parsers outside application dependencies. Retain P0.9 for real phones, accessibility and calendar clients.
+
+Run python3 tests/preset_review.py for the additional offline category-default, preset isolation, reassignment and confirmed bulk deletion checks in both engines.

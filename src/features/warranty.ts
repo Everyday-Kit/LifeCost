@@ -32,7 +32,7 @@ export function warranties(port: Port, x: Item, d: Modal) {
       today: port.today,
       value: old?.start ?? null,
       optional: true,
-      label: optional("warrantyStart"),
+      label: t("warrantyStart"),
     });
     const end = dateInput({
       today: port.today,

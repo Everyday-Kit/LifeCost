@@ -60,8 +60,12 @@ def upgrade(p,baseline=None):
         wait_ready(q)
         q.get_by_test_id('edit').first.click()
         q.get_by_test_id('name').fill('Still editing')
-        origin.root=Path('dist').resolve()
         p.get_by_test_id('settings').click()
+        # Finish background registration against the old release before
+        # publishing. A late label change must never turn Check into Apply.
+        q.evaluate("async()=>{const r=await navigator.serviceWorker.ready;await r.update()}")
+        assert not p.evaluate("async()=>!!(await navigator.serviceWorker.ready).waiting")
+        origin.root=Path('dist').resolve()
         # Background registration may already have prepared the new build.
         # Require a real waiting worker before skipping an explicit check.
         apply=p.get_by_role('button',name='Update and Reload',exact=True)
