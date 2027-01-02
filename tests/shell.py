@@ -11,7 +11,21 @@ def exercise(p,origin,APP):
     for w in WIDTHS:
         p.set_viewport_size(dict(width=w,height=844))
         assert p.locator('.page-footer').evaluate("e=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<=1")
-        fit(p)
+        toggle=p.get_by_test_id('language-toggle')
+        base=p.get_by_test_id('base')
+        gear=p.get_by_test_id('settings')
+        def geometry():return [x.bounding_box() for x in (base,toggle,gear)]
+        initial=geometry()
+        assert initial[0]['x']<initial[1]['x']<initial[2]['x']
+        assert initial[1]['width']==initial[1]['height']==40
+        assert all(x['y']==initial[0]['y'] for x in initial)
+        assert abs(p.locator('header img').bounding_box()['y']-initial[0]['y'])<6
+        for key,before,after in [('Enter','中','EN'),('Space','EN','中')]:
+            assert toggle.inner_text()==before
+            toggle.press(key)
+            assert toggle.inner_text()==after and geometry()==initial
+            assert toggle.evaluate("e=>e===document.activeElement && !e.hasAttribute('aria-pressed')")
+            fit(p)
     p.set_viewport_size(dict(width=390,height=844))
     language=p.get_by_test_id('language-toggle')
     gear=p.get_by_test_id('settings')

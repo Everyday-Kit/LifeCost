@@ -2,6 +2,8 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  targetLanguage: ["中", "EN"],
+
   unarchived: ["Not Archived", "未归档"],
   observation: ["Observation Date", "报价日期"],
   outOfRange: [

@@ -6,6 +6,7 @@ import {
   field,
   fileInput,
   iconButton,
+  languageToggle,
   labels,
   numberInput,
   radios,
@@ -356,7 +357,15 @@ function show() {
     section(t("version"), states),
     section(
       t("currency"),
-      toolbar,
+      el(
+        "div",
+        "row",
+        toolbar,
+        languageToggle(() => {
+          setLanguage(lang === "en" ? "zh-CN" : "en");
+          show();
+        }).control,
+      ),
       moneyInput("ETH", "0.000000000000000001").root,
     ),
     palette,

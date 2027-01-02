@@ -308,3 +308,8 @@ button.square {
     appearance: auto;
   }
 }
+
+.language-glyph {
+  font-size: var(--body);
+  line-height: var(--tight);
+}

@@ -6,3 +6,5 @@
 - U0 032 · SVG alpha and generated PNG negative space checked. Dark theme outlines the navy strokes. Check, 25 tests, build, verify, Chromium and WebKit brand and matrix pass.
 
 - U1 033 · Removed popup width exception. Shared code-list variant positions tick independently. Check, 25 tests, verify and both gallery matrices pass with measured text centers, selected and unselected.
+
+- U2 034 · Native square action with localized target glyph and full accessible name. Check, 25 tests, verify, six-width keyboard shell on both engines passed.

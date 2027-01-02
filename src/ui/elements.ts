@@ -18,7 +18,6 @@ const paths = {
   next: "M9 5l7 7-7 7",
   calendar: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2",
   settings: "M3 7h5m4 0h9M3 17h9m4 0h5M8 5h4v4H8zm4 10h4v4h-4z",
-  language: "M3 5h12M9 3v2M6 5c0 4 3 7 6 9M12 5c0 4-3 7-8 10M13 21l4-10 4 10m-7-3h6",
   overview: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
   recurring:
     "M4 10a8 8 0 0114-3l2 2m0-5v5h-5M20 14a8 8 0 01-14 3l-2-2m0 5v-5h5",
@@ -68,6 +67,20 @@ export function iconButton(
   b.setAttribute("aria-label", label);
   b.title = label;
   return b;
+}
+// Keep the action mounted across language changes, including keyboard focus.
+export function languageToggle(action: () => void) {
+  const control = button("", action, "square toolbar");
+  const glyph = el("span", "language-glyph");
+  glyph.setAttribute("aria-hidden", "true");
+  control.append(glyph);
+  function update() {
+    control.title = t("switchLanguage");
+    control.setAttribute("aria-label", control.title);
+    glyph.textContent = t("targetLanguage");
+  }
+  update();
+  return { control, update };
 }
 export function state(
   kind: "loading" | "empty" | "error",

@@ -29,6 +29,7 @@ import {
   button,
   icon,
   iconButton,
+  languageToggle,
   el,
   labels,
   radios,
@@ -70,16 +71,12 @@ const toolbar = pureSelect(
 toolbar.control.dataset.testid = "base";
 const footer = pageFooter();
 const gear = iconButton("settings", t("settings"), settings, "toolbar");
-const languageButton = iconButton(
-  "language",
-  t("switchLanguage"),
-  () => {
-    const ok = setLanguage(lang === "en" ? "zh-CN" : "en");
-    render();
-    if (!ok) main.prepend(notice("alert", t("preferenceError")));
-  },
-  "toolbar",
-);
+const language = languageToggle(() => {
+  const ok = setLanguage(lang === "en" ? "zh-CN" : "en");
+  render();
+  if (!ok) main.prepend(notice("alert", t("preferenceError")));
+});
+const languageButton = language.control;
 gear.dataset.testid = "settings";
 languageButton.dataset.testid = "language-toggle";
 app.classList.add("app-shell");
@@ -149,8 +146,7 @@ function render() {
   const route = routes.find((r) => location.hash === "#" + r) ?? "recurring";
   gear.setAttribute("aria-label", t("settings"));
   gear.title = t("settings");
-  languageButton.title = t("switchLanguage");
-  languageButton.setAttribute("aria-label", languageButton.title);
+  language.update();
   nav.replaceChildren(
     ...routes.map((r) => {
       const a = el("a", "", icon(r), t(r));

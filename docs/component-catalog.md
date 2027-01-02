@@ -57,3 +57,5 @@ enabled codes to moneyInput argument four. The current record code is
 retained, even when disabled. Date input accepts click, Space or Enter.
 Use dialog.stable for tabbed preferences, with a single scrolling body.
 Use money.linked(label, raw) for an optional same-code amount. value(true) returns a minor string, null for empty or undefined for invalid. A confirmed currency change clears all linked drafts.
+
+Use `languageToggle(action)` for a square target-language toolbar action. Mount control once and call update after preference changes. The text glyph is decorative and the native button provides the localized target name and keyboard handling.

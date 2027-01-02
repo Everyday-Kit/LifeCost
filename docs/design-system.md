@@ -40,3 +40,5 @@ height cap. No estimated value replaces the original in an input.
 Business dates always use the read-only dateInput. Display a localized hint, return canonical civil strings. The set method is reserved for validated calendar steps. Use moneyInput.linked for optional deposits and recoveries with the same currency.
 
 Use infoRow for label/value pairs. Its text arguments become separate flex children so adjacent strings cannot collapse into one run. Keep ordinary data selectable. Use metric-grid with stack for paired summary panels. It uses the existing group basis and wraps before narrowing a panel below its content column. Keep forecast, normalized and ownership labels visible alongside currency codes. Use the shared disclosure pattern for advanced options, filter groups and correction history.
+
+The toolbar language action uses a 14px strong text glyph. Show EN in Chinese and 中 in English. Keep its normal toolbar appearance with no selected state.
