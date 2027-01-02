@@ -132,6 +132,7 @@ function editRate(port: Port, trigger: HTMLElement, existing?: Manual) {
   source.disabled = base.disabled = !!existing;
   const date = dateInput({
     today: port.today,
+    label: t("observation"),
     value: existing?.date ?? port.today(),
     max: port.today(),
   });

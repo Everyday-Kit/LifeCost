@@ -1,7 +1,7 @@
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import { overview, type Entry } from "../domain/overview";
-import { monthlyTotals, ownership } from "../domain/cost";
+import { ahead, monthlyTotals, ownership } from "../domain/cost";
 import { diff } from "../domain/dates";
 import type { Expense } from "../domain/model";
 import { formatDate, countdown, t, type Key } from "../i18n";
@@ -127,6 +127,8 @@ export function dashboard(
       ),
       el("small", "", t("ownershipHelp")),
     );
+    if (data.items.some((x) => !x.archived && ahead(x, today)))
+      items.append(el("small", "warning", t("outOfRange")));
     const breakdowns = card("section", el("h2", "", t("breakdown")));
     if (insights) {
       for (const c of data.categories) {

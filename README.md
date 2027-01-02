@@ -1,28 +1,28 @@
 # LifeCost
 
-[简体中文](README.zh-CN.md) · [Acceptance report and screenshots](docs/foundation-acceptance.md) · [Remaining scope](TODO.md)
+[Open LifeCost](https://everyday-kit.github.io/LifeCost/) · [简体中文](README.zh-CN.md) · [Roadmap](TODO.md)
 
-Foundation preview for design review. The automatic monthly/quarterly expense sample includes local settings, optional currency estimates and JSON backup. Overview, Items and Insights are placeholders. No example is inserted automatically.
+LifeCost tracks recurring commitments and the daily cost of owning items in this browser. Start with your own data or choose **Settings → General → Add Examples** for three fictional records. Nothing is inserted automatically.
 
-## Try the sample
-1. With Node 24, run `npm ci` then `npm run dev`. Open the printed address ending in `/LifeCost/`. For the development gallery append `gallery.html`. This entry is omitted from the production build and cache.
-2. Choose **Add Expense**, name a fictional expense, choose a category and enter CNY 10800. Select **Quarterly**, choose an anchor and confirm. Review CNY 3,600.00 monthly, 43,200.00 annually and 118.36 daily. These are unrounded ratios displayed to currency precision. Upcoming dates are scheduled, never assumed paid.
-3. Save, reload and edit via the pencil. Try closing a dirty editor and cancelling a child calendar. Use Settings to switch language/theme, export JSON or preview imports. An import with conflicting IDs blocks merge. Replacement erases existing local records after a second confirmation.
-4. For offline testing run `npm run build` and `npm run preview`. Wait for **Offline Ready** in Settings before disconnecting. Development and preview origins have separate data. Check for updates in Settings, then reload explicitly. The first-ever visit needs network. Installation support varies by platform. A static app cannot guarantee reminders when closed.
+## Using LifeCost
 
-## Privacy and durability
-No accounts, telemetry, runtime CDN or remote data sync. Data stays in this browser profile's IndexedDB, display language and theme in localStorage. Clearing site data, private browsing, device loss or eviction may destroy records. Same-origin apps share the browser security boundary. JSON backups are unencrypted. Keep private off-device copies and verify them. A download alone cannot establish that a backup is safe.
+1. **Recurring** opens by default. Choose **Add Expense** for a subscription, rent or other bill. Pick weekly, monthly, quarterly, semiannual, annual, custom days/weeks/months/years or a one-time prepaid term. Select dates in the calendar. Use **Dates and Options** for service and contract dates, last billable date, refundable deposit, trial, reminders, link and notes. For a trial, a blank price is unknown, zero is a known price.
+2. For quarterly rent of CNY 10,800 and a refundable CNY 7,200 deposit, the run-rate is CNY 3,600 per month, 43,200 per year and 118.36 per day. The deposit stays outside cost. A February 15 anniversary bills again on May 15. Calendar Quarter needs a January, April, July or October anchor. The original day returns after a short month. Last Day of Month follows the month end explicitly.
+3. Tap a due date to pick the platform date or step one day. **This Occurrence Only** overrides one ordinal. **This and Future Occurrences** revises the anchor and resets the offset unless you retain it. **Fixed Offset Every Cycle** shifts each nominal date independently. Review the next four dates and resolve conflicts before saving. Reset individual overrides or the ongoing offset separately. To stop future billing, use the inclusive last billable date. Contract and service dates remain independent.
+4. **Details** shows original terms, corrections and archive/delete actions. Under manual renewal, track a bill as outstanding to surface overdue reminders. Removing the marker makes no payment entry. Use search and filters to find archived records. Prices are compared within currency groups.
+5. **Items** counts both acquisition and disposal days. Purchase less actual recovery divided by ownership days can be negative. A sale or retirement freezes the result. Archiving only hides the record from active totals. For example, CNY 7,999 over 365 days is CNY 21.92 per day.
+6. **Overview** separates annualized recurring costs, overdue markers, 7 or 30 days of scheduled bills starting today, expirations, and active holding costs. Day and week rates use a 365-day year. Known commitments count through the final billing or service day. Prepaid service has a separate daily rate. **Insights** groups monthly costs by category and lists active item rates. Open details to inspect the source. Scheduled amounts are estimates. There is no payment ledger or background alarm.
 
-## Development and deployment
-Read [AGENTS](AGENTS.md), [architecture](docs/architecture.md) and [test strategy](docs/testing-strategy.md). Run `npm run check`, `npm test`, `npm run build`, `npm run verify` and `npm run smoke` or `npm run full`. Python Playwright setup is documented in the test strategy. Main pushes other than changes confined to root Markdown, `docs/**`, and root `LICENSE` automatically run the fast gate and publish dist to GitHub Pages after checks pass. Pull requests verify without publishing. Manually run **LifeCost Checks and Publish** on main with `full_validation` enabled for complete Chromium and WebKit regression before deployment. The deployment also compares live files with the published artifact. The [public preview](https://everyday-kit.github.io/LifeCost/) is for foundation design review; remaining product work still requires owner approval.
+## Currencies and privacy
 
-## Optional currency estimates
+**Settings → Preferences** manages categories, enabled codes, default entry currency, display base and Original, Converted or Mixed display. Removing a category requires confirming reassignment, including archived records. The header currency changes the display base only. Disabled currencies remain in old records. Original minor units stay exact. Estimates sum unrounded amounts and identify missing or stale rates. Manual rates apply in one direction. Automatic updates are off by default. Refresh sends a fixed public USD request to Frankfurter, exposing ordinary network metadata including IP but no records. [FX policy](docs/fx.md)
 
-Choose **Settings → Preferences** to enable currencies, set entry and display
-defaults, and choose Original, Converted or Mixed. The header changes the
-display currency only. Estimates show missing coverage, observation dates and
-old rates. Manual rates override only their selected direction. Automatic
-updates are off by default. Refresh contacts Frankfurter with a fixed public
-USD query, exposing ordinary network metadata including IP but no records.
-Currency preferences and manual rates live in IndexedDB and JSON v2. The
-reference cache is separate. [Catalog, terms and limits](docs/fx.md).
+## Back up and work offline
+
+**General** controls language, theme, week start and date display. Export unencrypted JSON and keep a private copy off-device. Review counts and conflicting values before import. Merge skips identical records and blocks divergent IDs or manual pairs. Replace and Clear All Data require confirmation. Clear resets business data and FX preferences, retaining device appearance and public caches. JSON v2 or v3 includes currency preferences and manual rates. V3 adds explicit outstanding markers. Imports never grant network consent. CSV is a readable export only. Import columns as text in spreadsheets to preserve precision.
+
+First visit requires network. Wait for **Offline Ready** before disconnecting. Use **Installation and Storage** for device instructions and to request persistence where supported. Use the footer or Settings to check for updates. Each browser profile or installation may have separate storage. Clearing site data, loss, eviction and private sessions can destroy records. Other apps on this origin share its security boundary. No account, telemetry or remote sync.
+
+## Development and publishing
+
+Use Node 24 and run `npm ci`, then `npm run dev`. Open the printed /LifeCost/ URL. Append gallery.html for the development-only Gallery. Use `npm run build` and `npm run preview` for offline tests on a separate origin. Read [AGENTS](AGENTS.md), [architecture](docs/architecture.md), [schema](docs/data-schema.md), [domain rules](docs/domain-rules.md) and [tests](docs/testing-strategy.md). Main application changes run fast checks then deploy and compare every live file. Root Markdown, docs and root LICENSE alone skip publishing. Pull requests only verify. Manual full_validation adds both browser engines.

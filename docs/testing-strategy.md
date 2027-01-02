@@ -45,3 +45,7 @@ quota and timeout, rollback, 30-day retention, keyboard, offline reload,
 and a second tab changing base while editing. Cross-check the [audit](fx.md)
 independently of fixtures with a credential-free browser GET from Pages.
 Never make CI or domain tests depend on an external rate feed.
+
+## P0 release
+
+Run bash scripts/browser.sh product for offline precision, reassignment, adjustments, disposal, drills, conflicts, manual overdue and prepaid flows. The full suite also injects quota failures, exercises the pilot DB and an unknown newer database, rejects a damaged worker installation and reloads every route after a verified upgrade with real records. Retain a copy of the previously published build outside dist for a separate cross-release check. Test on disposable origins and verify that an offline edit persists. Check the production version, worker scope and every published file separately.

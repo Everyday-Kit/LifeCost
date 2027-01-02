@@ -72,5 +72,5 @@ export function moneyInput(
     }
   }
   amount.onblur = () => value(true);
-  return { linked, root: f.root, amount, value, choice };
+  return { linked, root: f.root, amount, value, choice, report: f.report };
 }

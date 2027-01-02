@@ -2,6 +2,12 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  unarchived: ["Not Archived", "未归档"],
+  observation: ["Observation Date", "报价日期"],
+  outOfRange: [
+    "Some items are dated after today. Their costs are temporarily unavailable. Check your device date.",
+    "部分物品的日期晚于今天，暂不计算其成本。请检查设备日期。",
+  ],
 
   install: ["Installation and Storage", "安装与存储"],
   installInfo: [
@@ -350,10 +356,6 @@ const copy = {
     "Add a subscription, rent or another scheduled expense to see upcoming bills.",
     "添加订阅、租金或其他周期支出，查看应付计划。",
   ],
-  readOnly: [
-    "Other schedules in this backup are preserved outside the sample.",
-    "备份中的其他计费方案已保留，样板暂不展示。",
-  ],
   saved: ["Saved", "已保存"],
   stale: [
     "Another tab changed this data. Copy your changes and reopen the editor.",
@@ -403,11 +405,6 @@ const copy = {
   items: ["Items", "物品"],
   insights: ["Insights", "统计"],
   settings: ["Settings", "设置"],
-  foundation: ["Foundation Preview", "基础版预览"],
-  soon: [
-    "This page is outside the foundation preview.",
-    "本页功能将在基础设计验收后开发。",
-  ],
   local: ["Stored in This Browser", "本浏览器存储"],
   dataSize: ["Data Size", "数据大小"],
   checking: ["Checking", "检查中"],

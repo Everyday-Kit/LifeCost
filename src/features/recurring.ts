@@ -168,12 +168,22 @@ export function recurring(
   );
   const amounts = new Map<Expense, HTMLElement>();
   const totals = monthlyTotals(records, today);
+  const unknown = records.filter(
+    (x) =>
+      !x.archived &&
+      x.amountMinor === null &&
+      x.unit !== "once" &&
+      (!x.serviceEnd || x.serviceEnd >= today) &&
+      (!x.billingEnd || x.billingEnd >= today),
+  ).length;
   function update() {
     const fx = preferences(),
       open = display.querySelector("details")?.open;
     display.replaceChildren(
       ...(totals.size ? [summary(totals, fx, service, today)] : []),
     );
+    if (unknown)
+      display.append(el("small", "warning", t("unknownSum") + " · " + unknown));
     if (open && display.querySelector("details"))
       display.querySelector("details")!.open = true;
     for (const [x, node] of amounts)
@@ -241,8 +251,9 @@ export function recurring(
     port.data,
     records,
     [
-      "active",
+      "unarchived",
       "all",
+      "active",
       "trial",
       "due",
       "upcoming",
@@ -254,7 +265,7 @@ export function recurring(
     ["nextDue", "expiry", "name", "price"],
     (x, v) =>
       v === "all" ||
-      (v === "active"
+      (v === "unarchived"
         ? !x.archived
         : v === "trial"
           ? !x.archived && x.status === v
@@ -276,8 +287,9 @@ export function recurring(
   view.append(
     display,
     infoRow(el("h3", "", t("scheduleList")), add),
-    tools,
+    tools.container,
     cards,
+    tools.more,
     el("small", "", t("estimate")),
   );
   window.addEventListener("lc-fx", update, { signal });

@@ -14,7 +14,7 @@ Use local 24-unit line icons with 1.8 stroke. Square icon targets, 8px row gaps,
 
 Control labels, legends, button text, segmented and select options, and navigation actions must not be text-selectable in either language or theme. Apply the shared user-select rule (including the WebKit prefix); never disable selection on the whole document or editable values and ordinary data. Use .control-label for non-form action section labels.
 
-Settings use 14px/600 labels for language, theme, week start, backup and version. Backup actions share one split row. Keep Version, the copyable number, status and right-aligned 34px action in one horizontal row. When measured content exceeds the available width, use the short action then the short status while keeping full accessible names. Preserve all nine update states at 320px in both languages. Week Starts On uses Sunday and Monday segments. Storage statistics describe the UTF-8 v2 data envelope in decimal KB/MB/GB, excluding caches, browser overhead and other applications on the same origin. The dialog body retains equal 14px padding on all four sides.
+Settings use 14px/600 labels for language, theme, week start, backup and version. Backup actions share one split row. Keep Version, the copyable number, status and right-aligned 34px action in one horizontal row. When measured content exceeds the available width, use the short action then the short status while keeping full accessible names. Preserve all nine update states at 320px in both languages. Week Starts On uses Sunday and Monday segments. Storage statistics describe the UTF-8 portable data envelope in decimal KB/MB/GB, excluding caches, browser overhead and other applications on the same origin. The dialog body retains equal 14px padding on all four sides.
 
 ## Foundation UI contract
 
@@ -38,3 +38,5 @@ full bilingual names in Preferences, and place the selector before language
 and Settings. The stable Settings body shares the wide dialog token as its
 height cap. No estimated value replaces the original in an input.
 Business dates always use the read-only dateInput. Display a localized hint, return canonical civil strings. The set method is reserved for validated calendar steps. Use moneyInput.linked for optional deposits and recoveries with the same currency.
+
+Use infoRow for label/value pairs. Its text arguments become separate flex children so adjacent strings cannot collapse into one run. Keep ordinary data selectable. Use metric-grid with stack for paired summary panels. It uses the existing group basis and wraps before narrowing a panel below its content column. Keep forecast, normalized and ownership labels visible alongside currency codes. Use the shared disclosure pattern for advanced options, filter groups and correction history.

@@ -57,3 +57,9 @@ export function ownership(x: Item, today: string) {
     net = BigInt(x.purchaseMinor) - BigInt(x.recoveryMinor ?? 0);
   return { days, net, daily: { n: net, d: BigInt(days) } };
 }
+
+// A westward timezone change can make a previously valid item look
+// future-dated. Never invent days or erase the source to repair that gap.
+export function ahead(x: Item, today: string) {
+  return [x.acquired, x.firstUse, x.end].some((d) => d !== null && d > today);
+}

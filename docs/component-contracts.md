@@ -15,8 +15,8 @@ Use [pureSelect and comboBox](../src/ui/select.ts) with unique nonempty string v
 - Use native disabled and field.report(message). Clear errors through report() or a new input. Wrap label-less triggers with a localized aria-label. Arrows navigate, Home/End jump and Enter chooses. Pure Select supports prefix typing and Space. ComboBox retains native editing shortcuts. Tab moves on. Both expose combobox, listbox, expanded, active descendant and selection state.
 - Numeric ranges are inclusive. Generate fixed-height rows only for the viewport, overscan and active descendant. Expose absolute position and total size. Keep variable-height ordinary choices separate from this optimization. See [popup lifecycle](dialog-system.md).
 
-## Display and sample
-moneyDisplay and metric consume rounded minor units with catalog codes. badge maps status to localized text and tone. countdown consumes civil day differences. The recurring row uses shared card and split layout. Charts, filters and specialized item cards are deferred until their first business use. Data ports bind the editing session to the revision it read. The sample never rewrites complex schedules imported from another client. Unsupported records remain in storage and exports.
+## Display and records
+moneyDisplay and metric consume rounded minor units with catalog codes. badge maps status to localized text and tone. countdown consumes civil day differences. The recurring row uses shared card and split layout. infoRow keeps adjacent strings in separate spans. Use shared forms, selects and record cards across screens. Data ports bind a draft to the revision it read. Record drafts retain unsupported fields. Changes to a corrected schedule require explicit resolution.
 
 ## Currency controls
 

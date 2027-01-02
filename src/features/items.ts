@@ -2,7 +2,7 @@ import type { Item } from "../domain/model";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import { t, formatDate } from "../i18n";
-import { ownership } from "../domain/cost";
+import { ahead, ownership } from "../domain/cost";
 import { moneyInput } from "../ui/money";
 import { dateInput } from "../ui/date";
 import { el, button, state, iconButton } from "../ui/elements";
@@ -23,6 +23,7 @@ function itemCost(x: Item, port: Port, service: Exchange) {
   const today = port.today(),
     c = x.currency,
     p = port.data.fx;
+  if (ahead(x, today)) return panel("field", t("dateAhead"));
   const { days, daily, net } = ownership(x, today);
   return panel(
     "stack",
@@ -81,16 +82,17 @@ export function itemEditor(
     value: x.acquired,
     max: today,
   });
-  const start: ReturnType<typeof dateInput> = dateInput({
+  let end: ReturnType<typeof dateInput> | undefined;
+  const start = dateInput({
     today: port.today,
     label: t("firstUse"),
     value: x.firstUse,
     optional: true,
     max: today,
     disabled: (d) =>
-      d < acquired.control.value || (!!end.value() && d > end.control.value),
+      d < acquired.control.value || (!!end?.value() && d > end.control.value),
   });
-  const end: ReturnType<typeof dateInput> = dateInput({
+  const disposalDate = dateInput({
     today: port.today,
     label: t("end"),
     value: x.end,
@@ -98,6 +100,7 @@ export function itemEditor(
     max: today,
     disabled: (d) => d < acquired.control.value || d < start.control.value,
   });
+  end = disposalDate;
   const status = choice(
     "status",
     ["owned", "sold", "retired"] as const,
@@ -122,16 +125,20 @@ export function itemEditor(
       purchase = price.value(report),
       proceeds = recovery.value(report);
     const owned = status.value() === "owned";
-    disposal.hidden = owned && !end.value() && !recovery.control.value;
+    disposal.hidden = owned && !disposalDate.value() && !recovery.control.value;
     if (
       !acquired.check(report) ||
       !start.check(report) ||
-      !end.check(report) ||
+      !disposalDate.check(report) ||
       !purchase ||
       proceeds === undefined
     )
       return null;
-    if (owned ? !!end.value() || proceeds !== null : !end.value()) {
+    if (
+      owned
+        ? !!disposalDate.value() || proceeds !== null
+        : !disposalDate.value()
+    ) {
       if (report) error.textContent = t("disposalHelp");
       return null;
     }
@@ -143,7 +150,7 @@ export function itemEditor(
       acquired: acquired.value()!,
       firstUse: start.value(),
       status: status.value(),
-      end: end.value(),
+      end: disposalDate.value(),
       recoveryMinor: proceeds,
     };
     try {
@@ -216,13 +223,17 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
     today = port.today();
   if (!rows.length)
     return card("section", state("empty", [el("p", "", t("noItems")), add]));
-  const metrics = new Map(rows.map((x) => [x, ownership(x, today)]));
+  const metrics = new Map(
+    rows.map((x) => [x, ahead(x, today) ? null : ownership(x, today)]),
+  );
   const cards = list(),
     amounts = new Map<Item, HTMLElement>();
   function update() {
     for (const [x, a] of amounts)
       a.replaceChildren(
-        valued(x.currency, metrics.get(x)!.daily, data.fx, service, today),
+        metrics.get(x)
+          ? valued(x.currency, metrics.get(x)!.daily, data.fx, service, today)
+          : t("dateAhead"),
       );
   }
   function show(selected: Item[]) {
@@ -248,8 +259,13 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
           ),
           infoRow(t("itemDaily"), amount),
           infoRow(
-            t("holding") + " · " + metrics.get(x)!.days,
-            moneyDisplay(BigInt(x.purchaseMinor), x.currency, "numeric"),
+            t("holding") + " · " + (metrics.get(x)?.days ?? "—"),
+            el(
+              "span",
+              "row",
+              t("purchase"),
+              moneyDisplay(BigInt(x.purchaseMinor), x.currency, "numeric"),
+            ),
             detail,
           ),
         ),
@@ -272,15 +288,20 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
       s === "acquired"
         ? b.acquired.localeCompare(a.acquired)
         : s === "holding"
-          ? metrics.get(b)!.days - metrics.get(a)!.days
+          ? (metrics.get(b)?.days ?? 0) - (metrics.get(a)?.days ?? 0)
           : compareCost(a, b, (v) =>
               "purchaseMinor" in v
                 ? s === "price"
                   ? { n: BigInt(v.purchaseMinor), d: 1n }
-                  : metrics.get(v)!.daily
+                  : (metrics.get(v)?.daily ?? null)
                 : null,
             ),
     show,
   );
-  return list(infoRow(el("small", "", t("ownershipHelp")), add), tools, cards);
+  return list(
+    infoRow(el("small", "", t("ownershipHelp")), add),
+    tools.container,
+    cards,
+    tools.more,
+  );
 }

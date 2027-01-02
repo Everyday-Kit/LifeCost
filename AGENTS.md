@@ -35,3 +35,10 @@ original amounts and portable restore must work without this service.
 Keep FX data separate from SW and domain records. Review availability, CORS,
 terms, provenance, precision, byte/time limits and offline failure behavior
 before changing the integration. Other endpoints require explicit approval.
+
+## Product invariants
+
+- Business dates, including rates, always use dateInput and the shared dialog calendar. Do not enable keyboard entry, paste or native date controls. Keep canonical values and derive localized display. Use civil arithmetic for correction steps only.
+- Use the existing catalog, exact money functions, linked amount drafts and valuation service across routes. Preserve original codes, scales, inactive codes, directed manual rates and explicit missing coverage. Never value deposits as costs. Keep renewable, prepaid, scheduled and ownership measures separate.
+- Use stable occurrence ordinals for corrections and manual reminders. Do not infer settlement, access changes or cancellation. Review any attempt to discard corrections explicitly. Protect imported fields even if no editor exists for them.
+- Use a captured Port and one validated, revision-checked transaction per save. Preserve drafts on failure. Never send records to a provider, infer consent on import or expose private values in logs or URLs. Include existing and future schema fixtures and offline route upgrades in product acceptance.

@@ -90,7 +90,7 @@ def fx_ui(p):
         d.locator('.primary').click()
         d.wait_for(state='detached')
         p.locator('#settings').get_by_text('Converted',exact=True).click()
-        p.locator('main details').wait_for(state='attached')
+        p.locator('main details').filter(has=p.get_by_text('Original',exact=True)).wait_for(state='attached')
         manage(['USDT'])
         p.keyboard.press('Escape')
         val.get_by_text('≈ CNY 8.40').wait_for()

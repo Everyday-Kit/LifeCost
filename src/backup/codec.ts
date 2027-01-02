@@ -1,5 +1,5 @@
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
-import { valid } from "../domain/dates.ts";
+import { valid, last } from "../domain/dates.ts";
 import { initialFX, ratio, type Preferences } from "../domain/fx.ts";
 import { active, scaleVersion, isActive } from "../domain/catalog.ts";
 import { precision, ceiling } from "../domain/money.ts";
@@ -190,7 +190,7 @@ export function validate(data: Data, today: string, stored = false) {
     ensure(stamp(x.created) && stamp(x.updated) && x.created <= x.updated);
   }
   for (const x of data.expenses) expense(x);
-  for (const x of data.items) item(x, today);
+  for (const x of data.items) item(x, stored ? last : today);
   return data;
 }
 // An observation can temporarily be ahead of local today after travel.
@@ -220,7 +220,7 @@ export function decode(raw: string, today: string, stored = false): Data {
     shape(obj, "app version data");
     shape(obj.data, "categories expenses items");
     // v1 never defined scales outside these eight fiat codes. Do not guess.
-    const data = validate({ fx: initialFX(), ...obj.data }, today);
+    const data = validate({ fx: initialFX(), ...obj.data }, today, stored);
     ensure(!data.expenses.some((x) => Object.hasOwn(x, "outstandingIndex")));
     for (const x of [...data.expenses, ...data.items])
       ensure(

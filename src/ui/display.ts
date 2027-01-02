@@ -16,7 +16,14 @@ export function list(...rows: HTMLElement[]) {
   return el("div", "stack", ...rows);
 }
 export function infoRow(...items: Content[]) {
-  return el("div", "split", ...items);
+  // Adjacent text nodes otherwise share one anonymous flex item.
+  return el(
+    "div",
+    "split",
+    ...items.map((item) =>
+      typeof item === "string" ? el("span", "", item) : item,
+    ),
+  );
 }
 export function notice(role: "alert" | "status", text = "") {
   const node = el("div", role === "status" ? "hint" : "", text);

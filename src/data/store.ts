@@ -1,3 +1,4 @@
+import { ahead } from "../domain/cost.ts";
 import { decode, encode } from "../backup/codec.ts";
 import { empty, type Data } from "../domain/model.ts";
 export type Snapshot = { revision: number; data: Data };
@@ -116,6 +117,17 @@ export function connect(
                 // A future local date is allowed only for an unchanged,
                 // previously saved observation after a timezone change.
                 const next = decode(raw, day, true);
+                for (const x of next.items)
+                  if (ahead(x, day)) {
+                    const prior = data.items.find((v) => v.id === x.id);
+                    if (
+                      !prior ||
+                      prior.acquired !== x.acquired ||
+                      prior.end !== x.end ||
+                      prior.firstUse !== x.firstUse
+                    )
+                      throw Error("date");
+                  }
                 for (const m of next.fx.manual)
                   if (
                     m.date > day &&

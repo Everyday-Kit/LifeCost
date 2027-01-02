@@ -335,6 +335,7 @@ function show() {
       panel(
         "field",
         infoRow(t("name"), badge("active")),
+        infoRow(t("serviceEnd"), "2027-01-31"),
         infoRow(t("category"), badge("overdue")),
       ),
       list(

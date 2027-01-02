@@ -244,32 +244,42 @@ export function filters<T extends RecordValue>(
       sort.root,
     ),
   );
+  // Sorting and totals cover the full dataset. Mount only requested
+  // cards so a large restore cannot block the first usable screen.
+  let limit = 40;
+  const more = button(t("more"), () => {
+    limit += 40;
+    update();
+  });
+  const container = el("div", "field", root);
   function update() {
     const q = input.value.trim().toLowerCase();
-    show(
-      rows
-        .filter(
-          (x) =>
-            (!q ||
-              [x.name, x.notes].some((s) => s.toLowerCase().includes(q))) &&
-            (category.value === "*" || category.value === x.categoryId) &&
-            (currency.value === "*" || currency.value === x.currency) &&
-            (!type ||
-              type.value() === "all" ||
-              ("type" in x && type.value() === x.type)) &&
-            match(x, status.value()),
-        )
-        .sort((a, b) =>
-          sort.value() === "name"
-            ? a.name.localeCompare(b.name)
-            : compare(a, b, sort.value()),
-        ),
-    );
+    const selected = rows
+      .filter(
+        (x) =>
+          (!q || [x.name, x.notes].some((s) => s.toLowerCase().includes(q))) &&
+          (category.value === "*" || category.value === x.categoryId) &&
+          (currency.value === "*" || currency.value === x.currency) &&
+          (!type ||
+            type.value() === "all" ||
+            ("type" in x && type.value() === x.type)) &&
+          match(x, status.value()),
+      )
+      .sort((a, b) =>
+        sort.value() === "name"
+          ? a.name.localeCompare(b.name)
+          : compare(a, b, sort.value()),
+      );
+    show(selected.slice(0, limit));
+    more.hidden = selected.length <= limit;
   }
   root.oninput = (e) => {
-    if (!(e as InputEvent).isComposing) update();
+    if (!(e as InputEvent).isComposing) {
+      limit = 40;
+      update();
+    }
   };
   input.addEventListener("compositionend", update);
   update();
-  return root;
+  return { container, more };
 }

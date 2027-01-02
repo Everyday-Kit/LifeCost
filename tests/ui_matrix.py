@@ -2,8 +2,9 @@
 from browser import APP,DEV,WIDTHS,fit,run
 
 def matrix(p):
-    p.goto(DEV+'gallery.html')
-    p.get_by_test_id('nested').wait_for()
+    p.goto(DEV+"gallery.html")
+    p.get_by_test_id("nested").wait_for()
+    assert p.locator(".split").filter(has_text="Service Expires").last.evaluate("e=>e.children.length===2 && e.lastElementChild.innerText==='2027-01-31'")
     for language in range(2):
         p.locator('fieldset').first.locator('label').nth(language).click()
         for theme in (1,2):

@@ -265,6 +265,7 @@ export function editor(
       anchor.value() !== x.anchor ||
       rule.value() !== x.rule;
     warning.hidden = !changed || !schedule.childElementCount;
+    if (warning.hidden) reset.querySelector("input")!.checked = false;
     const values = fields.read(report),
       price = money.value(report),
       dep = deposit.value(report);
@@ -299,7 +300,7 @@ export function editor(
       if (!anchor.check(true) || !dates.every((k) => dateFields[k].check(true)))
         return null;
       if (!price && (money.amount.value || record.status !== "trial")) {
-        money.amount.setAttribute("aria-invalid", "true");
+        if (!money.amount.value) money.report(t("invalid"));
         return fail("invalid");
       }
       if (dep === undefined) return null;

@@ -1,6 +1,6 @@
 import { diff, last, move } from "./dates.ts";
 import { plus, type Fraction, type Currency } from "./money.ts";
-import { monthlyTotals, ownership } from "./cost.ts";
+import { ahead, monthlyTotals, ownership } from "./cost.ts";
 import { forecast, outstanding } from "./schedule.ts";
 import type { Data, Expense } from "./model.ts";
 type Totals = Map<Currency, Fraction>;
@@ -28,7 +28,9 @@ export function overview(data: Data, today: string, days: 7 | 30) {
     net: Totals = new Map(),
     daily: Totals = new Map();
   for (const [c, v] of monthly) annual.set(c, { n: v.n * 12n, d: v.d });
-  const items = data.items.filter((x) => !x.archived && x.status === "owned");
+  const items = data.items.filter(
+    (x) => !x.archived && x.status === "owned" && !ahead(x, today),
+  );
   for (const item of items) {
     const cost = ownership(item, today);
     add(net, item.currency, { n: cost.net, d: 1n });

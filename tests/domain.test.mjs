@@ -284,3 +284,29 @@ test("horizons include today, bound daily events and never turn expiries or over
   assert.equal(round(a.annual.get("CNY")), 365n);
   assert.equal(overview(data, today, 30).unknown, 1);
 });
+test("local clock rollback preserves the snapshot without admitting future imports", () => {
+  const x = {
+    ...draft("owned", today, "2027-01-01T00:00:00.000Z"),
+    name: "Kit",
+    purchaseMinor: "100",
+    acquired: today,
+    firstUse: today,
+    status: "owned",
+    end: null,
+    recoveryMinor: null,
+    targetMinor: null,
+    expectedDays: null,
+  };
+  const fields =
+    "id name categoryId icon currency notes archived created updated purchaseMinor acquired firstUse status end recoveryMinor expectedDays targetMinor".split(
+      " ",
+    );
+  const item = Object.fromEntries(fields.map((k) => [k, x[k]]));
+  const raw = encode({ ...empty(), items: [item] }, today),
+    yesterday = "2026-12-31";
+  assert.throws(() => decode(raw, yesterday));
+  const saved = decode(raw, yesterday, true);
+  assert.equal(encode(saved, yesterday, true), raw);
+  assert.equal(overview(saved, yesterday, 7).daily.size, 0);
+  assert.equal(overview(saved, today, 7).daily.get("CNY").n, 100n);
+});

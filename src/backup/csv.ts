@@ -1,7 +1,7 @@
 import type { Data } from "../domain/model.ts";
 import { decimal, type Currency } from "../domain/money.ts";
 import { payable } from "../domain/schedule.ts";
-import { ownership } from "../domain/cost.ts";
+import { ahead, ownership } from "../domain/cost.ts";
 import { round } from "../domain/money.ts";
 
 // CSV quoting alone does not neutralize formulas. Treat leading whitespace,
@@ -47,7 +47,7 @@ export function csv(data: Data, today: string, names: Record<string, string>) {
         manageLink: x.url,
       });
     else {
-      const value = ownership(x, today);
+      const value = ahead(x, today) ? null : ownership(x, today);
       Object.assign(row, {
         type: "item",
         purchase: amount(x.purchaseMinor),
@@ -55,9 +55,9 @@ export function csv(data: Data, today: string, names: Record<string, string>) {
         firstUse: x.firstUse,
         end: x.end,
         recovery: amount(x.recoveryMinor),
-        net: decimal(value.net, currency),
-        holding: String(value.days),
-        itemDaily: decimal(round(value.daily), currency),
+        net: value ? decimal(value.net, currency) : "",
+        holding: value ? String(value.days) : "",
+        itemDaily: value ? decimal(round(value.daily), currency) : "",
       });
     }
     rows.push(columns.map((k) => cell(row[k] ?? "")).join(","));
