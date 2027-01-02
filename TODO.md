@@ -177,16 +177,10 @@ Reminder limitation: pure static offline PWA cannot guarantee alarms while close
 
 ### P2 — Refinements
 
-Detailed execution plan and acceptance: [P2-TODO.md](P2-TODO.md). Use PROGRESS-P2.md; execute in order and synchronize this summary. No photos, image uploads, attachments, media storage or ZIP backup; these features are cancelled, not deferred. Keep JSON and CSV.
+[P2 acceptance · 270102-053](P2-REPORT.md) covers pricing phases, multiple warranties, use counts and days, independent presets, category recommendations, four atomic bulk actions, Insights, JSON v7 and CSV. See the [approved checklist](https://github.com/Everyday-Kit/LifeCost/blob/3982235f75220cbf146932a324309dd90790dc9d/P2-TODO.md) for the original sequence. Photos, uploads, thumbnails, media, attachments and ZIP backups remain excluded.
 
-- [ ] P2.0 P1 UX/shared-control audit, new-model and capacity/migration design.
-- [ ] P2.1 Free trial, introductory/promotional and staged pricing on the existing schedule/revision engine; preserve actuals and stable ordinals.
-- [ ] P2.2 Multiple item warranties, independent expiry and reminder/calendar/ICS integration.
-- [ ] P2.3 Optional count/day usage tracking, dated history, cost per recorded use/day and recorded utilization.
-- [ ] P2.4 Editable presets, independent draft copies, configurable category default expense type.
-- [ ] P2.5 Limited atomic bulk archive/restore, category reassignment and confirmed delete; entry efficiency.
-- [ ] P2.6 Insights, shared UX/accessibility/performance and JSON/CSV integration.
-- [ ] P2.7 Complete regression, migration/offline upgrade and verified Pages publication; P2-REPORT.md.
+- [ ] Include P2 in P0.9 on installed iPhone and Android devices. Check offline edits and upgrades, large-history recovery, screen readers, native keyboards, trial and warranty calendar imports and client reminder behavior.
+- [ ] Complete owner product acceptance and stabilization before evaluating P3.
 
 ### P3 — Evaluate only, not automatic implementation
 - [ ] Optional encrypted portable backup with vetted Web Crypto and recovery limitations.
