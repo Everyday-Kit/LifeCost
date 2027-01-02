@@ -20,9 +20,20 @@ await initWasm(
 const icons = [{ src: "icon.svg", sizes: "any", type: "image/svg+xml" }];
 for (const n of [192, 512]) {
   const src = "icon-" + n + ".png";
-  const png = Buffer.from(
-    new Resvg(vector, { fitTo: { mode: "width", value: n } }).render().asPng(),
-  );
+  const rendered = new Resvg(vector, {
+    fitTo: { mode: "width", value: n },
+  }).render();
+  // Require transparent negative space as well as a transparent perimeter.
+  const pixels = rendered.pixels;
+  for (const [x, y] of [
+    [0, 0],
+    [63, 63],
+    [24, 26],
+    [35, 44],
+  ]) {
+    assert.equal(pixels[(n * ((n * y) / 64) + (n * x) / 64) * 4 + 3], 0);
+  }
+  const png = Buffer.from(rendered.asPng());
   assert.equal(png.readUInt32BE(16), n);
   assert.equal(png.readUInt32BE(20), n);
   if (!process.argv.includes("--verify")) write(src, png);
@@ -65,6 +76,12 @@ const html = read("index.html").toString(),
 assert.equal(manifest.version, version);
 assert.equal(manifest.scope, base);
 assert.deepEqual(manifest.icons, icons);
+assert(html.includes('rel="apple-touch-icon" href="' + base + 'icon-192.png"'));
+assert(
+  html.includes(
+    'rel="icon" type="image/svg+xml" sizes="any" href="' + base + 'icon.svg"',
+  ),
+);
 assert(html.includes('name="version" content="' + version + '"'));
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())

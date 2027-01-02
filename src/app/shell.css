@@ -32,6 +32,7 @@ main {
 .bar img {
   width: var(--brand-size);
   height: var(--brand-size);
+  filter: var(--brand-filter);
 }
 nav a:hover {
   color: var(--hover);

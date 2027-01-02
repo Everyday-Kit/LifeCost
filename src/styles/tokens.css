@@ -58,6 +58,7 @@
   --s4: 16px;
   --s5: 24px;
   --brand-size: 32px;
+  --brand-filter: none;
   --compact: 28px;
   --normal: 34px;
   --toolbar: 40px;
@@ -94,6 +95,11 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  /* Outline only the transparent glyph, without tinting its navy stroke. */
+  --brand-filter: drop-shadow(var(--stroke) 0 0 var(--primary))
+    drop-shadow(calc(-1 * var(--stroke)) 0 0 var(--primary))
+    drop-shadow(0 var(--stroke) 0 var(--primary))
+    drop-shadow(0 calc(-1 * var(--stroke)) 0 var(--primary));
   --page: #101a29;
   --surface: #19293e;
   --soft: #243952;

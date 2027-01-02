@@ -66,10 +66,15 @@ def brand(p):
       const text=document.createRange();text.selectNode(logo.nextSibling);
       const a=logo.getBoundingClientRect(),b=text.getBoundingClientRect();
       if(Math.abs(a.top+a.height/2-b.top-b.height/2)>3)return false;
+      for (const theme of ['dark','light']){
+        document.documentElement.dataset.theme=theme;
+        if((getComputedStyle(logo).filter==='none')!==(theme==='light'))return false;
+      }
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
       for(const n of [16,32]){
         canvas.width=canvas.height=n;ctx.drawImage(logo,0,0,n,n);
         const data=ctx.getImageData(0,0,n,n).data;
+        if(data[3] || data.filter((v,i)=>i%4===3 && v===0).length<n*n*.25)return false;
         if(data.filter((v,i)=>i%4===0 && v<140 && data[i+3]>128).length<n*n*.12)return false;
       }
       return true;
