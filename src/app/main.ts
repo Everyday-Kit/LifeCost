@@ -5,7 +5,7 @@ import { backups } from "../features/backup";
 import "../styles/base.css";
 import "./shell.css";
 import { connect, type Repository, type Snapshot } from "../data/store";
-import { lang, t, setLanguage } from "../i18n";
+import { languages, lang, t, setLanguage } from "../i18n";
 import { pageFooter, versionRow } from "../ui/version";
 import { setTheme, theme, weekStart, saveWeekStart } from "./preferences";
 import { refreshClock, today } from "./clock";
@@ -148,18 +148,13 @@ function settings() {
       true,
     );
     d.body.replaceChildren(
-      radios(
-        t("language"),
-        { en: "English", "zh-CN": "简体中文" },
-        lang,
-        (v) => {
-          const ok = setLanguage(v);
-          render();
-          draw();
-          if (!ok) error.textContent = t("preferenceError");
-          d.body.querySelector<HTMLInputElement>("input:checked")?.focus();
-        },
-      ),
+      radios(t("language"), languages, lang, (v) => {
+        const ok = setLanguage(v);
+        render();
+        draw();
+        if (!ok) error.textContent = t("preferenceError");
+        d.body.querySelector<HTMLInputElement>("input:checked")?.focus();
+      }),
       radios(t("theme"), labels("system", "light", "dark"), theme, (v) => {
         if (!setTheme(v)) error.textContent = t("preferenceError");
       }),

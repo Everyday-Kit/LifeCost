@@ -1,0 +1,61 @@
+.version-row {
+  gap: var(--s1);
+  flex-wrap: nowrap;
+}
+.version-row > * {
+  flex: none;
+  white-space: nowrap;
+}
+.version-row > button {
+  margin-left: auto;
+  display: inline-grid;
+}
+.version-row > :is(button, .badge) {
+  padding-inline: var(--s1);
+}
+
+.page-footer {
+  margin: var(--footer-gap) auto 0;
+  max-width: var(--reading);
+  padding: var(--inset) calc(var(--s4) + var(--side))
+    calc(var(--s4) + var(--bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s1) var(--s3);
+  border-top: var(--stroke) solid var(--divider);
+  color: var(--muted);
+  font-size: var(--metadata);
+}
+.page-footer a,
+button.version-link {
+  text-decoration: underline;
+  text-underline-offset: var(--hair-gap);
+}
+.page-footer a {
+  color: inherit;
+}
+button.version-link,
+button.version-link:disabled {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  min-height: var(--compact);
+  border: none;
+}
+.page-footer .release-status {
+  display: block;
+  flex-basis: 100%;
+  min-height: 1lh;
+}
+.version-row > button > span,
+.version-row > button::after {
+  grid-area: 1 / 1;
+}
+.version-row > button::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+}

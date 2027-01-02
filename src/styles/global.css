@@ -1,0 +1,50 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* Product viewport policy: allow scrolling, not gesture zoom where supported. */
+html,
+body {
+  touch-action: pan-x pan-y;
+}
+body {
+  font: var(--regular) var(--body)/var(--leading) var(--family);
+  background: var(--page);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* Programmatic focus anchors (main, dialog, error messages) do not have
+   control chrome. Restore visible focus only for interactive elements.
+   Editable fields also show focus after touch, not just keyboard navigation. */
+:focus {
+  outline: none;
+}
+:where(
+  button,
+  input,
+  textarea,
+  a[href],
+  summary,
+  [contenteditable]:not([contenteditable="false"]),
+  [tabindex]:not([tabindex="-1"])
+):focus-visible,
+:where(
+  input:not([type="radio"], [type="checkbox"], [type="file"]),
+  textarea
+):focus {
+  /* Resolve the color on this element, not at :root where validation and
+     filled-control overrides do not exist. */
+  outline: var(--focus-width) solid var(--control-focus, var(--focus));
+  outline-offset: var(--focus-offset);
+  border-color: var(--control-focus, var(--focus));
+}
+[hidden] {
+  display: none !important;
+}
+.field small:empty,
+[role="alert"]:empty,
+[role="status"]:empty {
+  display: none;
+}

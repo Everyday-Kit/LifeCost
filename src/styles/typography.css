@@ -1,0 +1,29 @@
+h1,
+h2,
+h3,
+.metric,
+.amount {
+  font-weight: var(--strong);
+}
+h1,
+h2,
+.metric,
+.amount {
+  line-height: var(--tight);
+}
+h1,
+.metric {
+  font-size: var(--metric);
+}
+h2,
+.amount {
+  font-size: var(--title);
+}
+h3 {
+  font-size: var(--section);
+}
+small,
+.hint {
+  font-size: var(--aux);
+  color: var(--muted);
+}

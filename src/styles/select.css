@@ -1,0 +1,126 @@
+.pure-select,
+.combo,
+.option-list {
+  color: var(--control-ink);
+  font-size: var(--body);
+  font-weight: var(--regular);
+}
+.pure-select,
+.combo {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--normal);
+  gap: var(--s1);
+  padding-inline: var(--s2);
+}
+/* One frame with a dedicated 28px arrow area, matching TimeAtlas. */
+.pure-select,
+.combo:has(button) {
+  padding-inline-end: 0;
+}
+.pure-select .select-end,
+.combo button.square {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--compact);
+  align-self: stretch;
+  border-radius: 0;
+}
+.pure-select .select-end {
+  border-inline-start: var(--stroke) solid var(--border);
+  height: 100%;
+}
+.pure-select .grow {
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* Calendar captions are centered within the value area, not the arrow. */
+.calendar-nav .pure-select {
+  padding-inline-start: var(--hair-gap);
+}
+.calendar-nav .pure-select .grow {
+  text-align: center;
+}
+.combo:has(input:disabled) button {
+  color: var(--muted);
+  cursor: default;
+}
+.combo input,
+.combo button.square {
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+}
+.combo input {
+  flex: 1;
+}
+.combo button.square {
+  border-inline-start: var(--stroke) solid var(--border);
+  color: inherit;
+}
+.combo:has(input:disabled) {
+  background: var(--disabled);
+}
+.pure-select:focus,
+.combo:focus-within {
+  outline: var(--focus-width) solid var(--control-focus, var(--focus));
+  outline-offset: var(--stroke);
+  border-color: var(--border);
+}
+.pure-select[aria-invalid="true"],
+.combo:has([aria-invalid="true"]) {
+  --control-focus: var(--danger);
+  border-color: var(--danger);
+}
+.option-list {
+  position: fixed;
+  inset: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  border-radius: var(--tool-radius);
+  box-shadow: var(--popup-shadow);
+  z-index: var(--popup-layer);
+}
+.choices {
+  position: relative;
+}
+.choice,
+.choices .control-label {
+  display: flex;
+  gap: var(--s1);
+  align-items: center;
+  min-height: var(--normal);
+  width: 100%;
+  padding: var(--option-pad);
+}
+.choice[role] {
+  cursor: pointer;
+}
+.choice[aria-disabled="true"] {
+  cursor: default;
+  color: var(--muted);
+}
+.choice[aria-selected="true"] {
+  background: var(--select-soft);
+  font-weight: var(--selected-weight);
+}
+.choice[aria-selected="true"] svg:last-child {
+  color: var(--focus);
+}
+@media (hover: hover) {
+  .choice[aria-disabled="false"]:hover {
+    background: var(--select-soft);
+  }
+}
+.choice.active {
+  box-shadow: inset var(--marker) 0 var(--focus);
+}

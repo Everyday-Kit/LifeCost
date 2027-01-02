@@ -1,0 +1,78 @@
+.stack,
+.field {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack,
+.state {
+  gap: var(--s3);
+}
+.field {
+  gap: var(--s1);
+}
+.row,
+.split {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.split {
+  justify-content: space-between;
+}
+.grow {
+  flex: 1;
+}
+.inline-actions {
+  flex-wrap: nowrap;
+}
+.card,
+.panel {
+  border-radius: var(--card-radius);
+  padding: var(--s4);
+}
+.card {
+  background: var(--card);
+  border: var(--stroke) solid var(--divider);
+  box-shadow: var(--shadow);
+}
+.panel,
+.badge {
+  background: var(--soft);
+}
+.badge {
+  display: inline-flex;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  font-size: var(--aux);
+  font-weight: var(--strong);
+  color: var(--info);
+}
+.danger-text,
+[role="alert"] {
+  color: var(--danger);
+}
+.success {
+  color: var(--success);
+}
+.warning {
+  color: var(--warning);
+}
+.muted {
+  color: var(--muted);
+}
+.state {
+  min-height: calc(3 * var(--target));
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  color: var(--muted);
+}
+.state[role="alert"] {
+  color: var(--danger);
+}
+.row > fieldset:has(.segments) {
+  flex: 1 1 var(--group-basis);
+}

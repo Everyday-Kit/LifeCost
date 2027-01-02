@@ -3,6 +3,7 @@ import {
   button,
   el,
   field,
+  fileInput,
   iconButton,
   labels,
   numberInput,
@@ -14,19 +15,38 @@ import {
   toggle,
 } from "./src/ui/elements";
 import { pureSelect, comboBox, type Option } from "./src/ui/select";
-import { dialog } from "./src/ui/dialog";
+import { confirmDialog, dialog } from "./src/ui/dialog";
 import { moneyInput } from "./src/ui/money";
 import { dateInput } from "./src/ui/date";
-import { lang, setLanguage, t } from "./src/i18n";
+import { versionRow } from "./src/ui/version";
+import {
+  panel,
+  card,
+  list,
+  infoRow,
+  notice,
+  badge,
+  metric,
+} from "./src/ui/display";
+import {
+  languages,
+  localized as local,
+  lang,
+  setLanguage,
+  t,
+} from "./src/i18n";
 import { theme, setTheme } from "./src/app/preferences";
 import tokens from "./src/styles/tokens.css?raw";
 const main = document.querySelector("main")!;
 main.className = "stack";
 main.style.cssText = "max-width:var(--reading);padding:var(--s4);margin:auto";
+let session = new AbortController();
 function show() {
-  const local = (en: string, zh: string) => (lang === "en" ? en : zh);
+  session.abort();
+  session = new AbortController();
+  document.title = local("Component Gallery", "控件展示室");
   const section = (title: string, ...controls: HTMLElement[]) =>
-    el("section", "card stack", el("h3", "", title), ...controls);
+    card("section", el("h3", "", title), ...controls);
   const launch = button(
     local("Nested Dialogs", "多级弹窗"),
     () => example(1, launch),
@@ -55,8 +75,7 @@ function show() {
       optional: true,
       disabled: (v) => v === "2027-01-02",
     });
-    const fail = el("div");
-    fail.setAttribute("role", "alert");
+    const fail = notice("alert");
     d.body.append(
       field(title, name).root,
       date.root,
@@ -166,6 +185,41 @@ function show() {
       swatch.style.borderLeft = "20px solid " + value;
     palette.append(swatch);
   }
+  const locked = comboBox({ items: examples, leading: "edit" });
+  locked.input.disabled = true;
+  const lockedToggle = toggle(t("light"), true, true);
+  lockedToggle.querySelector("input")!.disabled = true;
+  const readonly = textArea(t("privacy"));
+  readonly.disabled = true;
+  const upload = fileInput(t("importData"), ".json");
+  const confirm = button(
+    t("discard"),
+    () => confirmDialog(t("dirty"), t("lost"), () => {}, t("discard"), confirm),
+    "danger",
+  );
+  const states = list(
+    ...(
+      [
+        "ready",
+        "latest",
+        "preparing",
+        "checking",
+        "downloading",
+        "update",
+        "applying",
+        "unavailable",
+        "checkFailed",
+      ] as const
+    ).map((value) => {
+      const row = versionRow(() => {}, session.signal);
+      row.update(value);
+      return row.root;
+    }),
+  );
+  const focusTarget = textInput();
+  const focus = button(local("Focus Field", "聚焦输入框"), () =>
+    focusTarget.focus(),
+  );
   main.replaceChildren(
     el(
       "div",
@@ -176,15 +230,10 @@ function show() {
     el(
       "div",
       "row",
-      radios(
-        t("language"),
-        { en: "English", "zh-CN": "简体中文" },
-        lang,
-        (v) => {
-          setLanguage(v);
-          show();
-        },
-      ),
+      radios(t("language"), languages, lang, (v) => {
+        setLanguage(v);
+        show();
+      }),
       radios(t("theme"), labels("system", "light", "dark"), theme, (v) => {
         setTheme(v);
         show();
@@ -218,7 +267,7 @@ function show() {
             "prev",
             "next",
           ] as const
-        ).map((i) => iconButton(i, i, () => {}, "compact")),
+        ).map((i) => iconButton(i, t(i), () => {}, "compact")),
       ),
     ),
     section(
@@ -267,6 +316,30 @@ function show() {
       state("loading"),
       state("error", t("error"), show),
     ),
+    section(
+      local("Layout and Feedback", "布局与反馈"),
+      metric("monthlyRate", 1200n, "CNY"),
+      panel(
+        "field",
+        infoRow(t("name"), badge("active")),
+        infoRow(t("category"), badge("overdue")),
+      ),
+      list(
+        infoRow(badge("expired"), badge("due")),
+        notice("status", t("saved")),
+        notice("alert", t("error")),
+      ),
+      confirm,
+      upload.trigger,
+      upload.input,
+      lockedToggle,
+      field(t("category"), locked.input, "", locked.root).root,
+      field(t("name"), readonly).root,
+      focus,
+      field(t("search"), focusTarget, t("privacy")).root,
+      button(local("Very Long Action", "超长操作文字").repeat(9), () => {}),
+    ),
+    section(t("version"), states),
     palette,
   );
 }

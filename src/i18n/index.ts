@@ -182,7 +182,10 @@ export let lang =
   (!read("language") && navigator.language.startsWith("zh"))
     ? "zh-CN"
     : "en";
-export const t = (key: Key) => copy[key][lang === "en" ? 0 : 1];
+// Development fixtures use the same locale without bundling gallery copy.
+export const localized = (en: string, zh: string) => (lang === "en" ? en : zh);
+export const t = (key: Key) => localized(...(copy[key] as [string, string]));
+export const languages = { en: "English", "zh-CN": "简体中文" };
 export function setLanguage(value: string) {
   lang = value === "zh-CN" ? "zh-CN" : "en";
   document.documentElement.lang = lang;

@@ -1,0 +1,71 @@
+.locked,
+.locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+dialog {
+  --width: var(--modal-width);
+  position: fixed;
+  inset: auto 0;
+  top: calc(
+    var(--vy, 0%) + (var(--vh, 100dvh) + var(--top) - var(--bottom)) / 2
+  );
+  transform: translateY(-50%);
+  margin: 0 auto;
+  max-height: calc(var(--vh, 100dvh) - var(--top) - var(--bottom) - var(--s5));
+  width: min(var(--width), 100% - 2 * var(--side) - var(--s5));
+  max-width: none;
+  border: none;
+  border-radius: var(--card-radius);
+  padding: 0;
+  background: var(--dialog);
+  color: var(--text);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+dialog.wide {
+  --width: var(--wide-width);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: var(--overlay);
+}
+dialog[inert]::backdrop {
+  background: transparent;
+}
+dialog > header,
+dialog > footer {
+  padding: var(--chrome);
+  flex: none;
+  gap: var(--chrome);
+}
+dialog > header.split {
+  min-height: var(--header);
+  padding-left: var(--inset);
+  border-bottom: var(--stroke) solid var(--divider);
+  flex-wrap: nowrap;
+}
+dialog h2 {
+  flex: 1;
+}
+.dialog-body {
+  padding: var(--inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scroll-padding: var(--inset);
+}
+dialog > footer {
+  border-top: var(--stroke) solid var(--divider);
+}
+dialog > footer > :last-child {
+  margin-left: auto;
+  justify-content: end;
+}
+dialog > footer button {
+  min-width: var(--footer-button);
+  padding-inline: var(--s1);
+}

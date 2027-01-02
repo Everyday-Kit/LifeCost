@@ -17,6 +17,7 @@ export function versionRow(onCheck: () => void, signal: AbortSignal) {
   const label = el("strong", "control-label"),
     status = el("span", "badge"),
     action = button("", onCheck),
+    caption = el("span"),
     root = el(
       "section",
       "row version-row",
@@ -25,6 +26,7 @@ export function versionRow(onCheck: () => void, signal: AbortSignal) {
       status,
       action,
     );
+  action.append(caption);
   status.setAttribute("role", "status");
   let state: State = "preparing";
   // Measure actual localized text, including platform fallback fonts.
@@ -33,16 +35,27 @@ export function versionRow(onCheck: () => void, signal: AbortSignal) {
     label.textContent = t("version");
     const refresh = state === "update";
     status.setAttribute("aria-label", (status.title = t(state)));
-    status.textContent = t(
-      state === "checkFailed" ? "checkFailedShort" : state,
-    );
     action.setAttribute(
       "aria-label",
-      (action.title = action.textContent = t(refresh ? "refresh" : "check")),
+      (action.title = t(refresh ? "refresh" : "check")),
     );
+    // Start compact before attachment. Reserve the longer action in the same
+    // grid cell and use one threshold across ready/checking/downloading.
+    function labelAction(compact: boolean) {
+      const next = compact ? "refreshShort" : "refresh",
+        idle = compact ? "checkShort" : "check";
+      caption.textContent = t(refresh ? next : idle);
+      action.dataset.reserve = t(refresh ? idle : next);
+    }
+    const full = t(state === "checkFailed" ? "checkFailedShort" : state);
+    status.textContent = t(short[state]);
+    labelAction(true);
     if (!root.clientWidth) return;
-    if (root.scrollWidth > root.clientWidth)
-      action.textContent = t(refresh ? "refreshShort" : "checkShort");
+    status.textContent = t("downloading");
+    labelAction(false);
+    if (root.scrollWidth > root.clientWidth) labelAction(true);
+    status.textContent = full;
+    if (root.scrollWidth > root.clientWidth) labelAction(true);
     if (root.scrollWidth > root.clientWidth)
       status.textContent = t(short[state]);
   }

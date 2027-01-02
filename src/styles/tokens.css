@@ -3,6 +3,7 @@
   --family:
     system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --regular: 400;
+  --disabled-opacity: 0.65;
   --selected-weight: 650;
   --metadata: 11px;
   --stroke: 1px;
