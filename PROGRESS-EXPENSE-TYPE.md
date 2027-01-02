@@ -7,3 +7,5 @@ Category identifies purpose. Type controls presentation and grouping only. Audit
 - E0 Baseline 46271 JS and 4889 CSS gzip, seven assets 160475 raw and 75947 gzip. Preserve SHA, IDs, v4 category membership and captured revisions.
 
 - E1 039 · Four strict codes and v1–4 input normalization before comparison. TypeScript, 28 tests, build and verify passed.
+
+- E2 040 · Stable ID map, fallback Other, manual pin and edit guard. 29 tests, build, verify and both browser recommendation cases passed.

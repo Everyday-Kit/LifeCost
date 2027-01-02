@@ -1,4 +1,4 @@
-import { expenseTypes } from "../domain/expense-types";
+import { expenseTypes, recommendType } from "../domain/expense-types";
 import type { Port } from "../data/port";
 import type { Exchange } from "../data/fx-cache";
 import type { Preferences } from "../domain/fx";
@@ -136,6 +136,14 @@ export function editor(
   };
   const fields = recordFields(port.data, x);
   const type = choice("type", expenseTypes, x.type);
+  // Silent Pure Select updates do not pin a suggestion. Edits start pinned.
+  let pinned = !!existing;
+  type.control.oninput = () => {
+    pinned = true;
+  };
+  fields.categoryControl.oninput = () => {
+    if (!pinned) type.set(recommendType(fields.categoryControl.value));
+  };
   const state = choice("status", ["active", "trial"] as const, x.status);
   const money = moneyInput(
     x.currency,

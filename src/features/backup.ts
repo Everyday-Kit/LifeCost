@@ -151,6 +151,7 @@ export function backups(
           {
             ...draft("example-sub", today, stamp),
             name: t("exampleSub"),
+            type: "subscription" as const,
             amountMinor: "2500",
           },
         ].filter((x) => !taken.has(x.id));

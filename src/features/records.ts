@@ -61,6 +61,7 @@ export function recordFields(data: Data, x: RecordValue) {
   return {
     title: title.root,
     category: field(t("category"), category).root,
+    categoryControl: category,
     notes: field(optional("notes"), notes).root,
     read(report: boolean) {
       if (report) title.report(name.value.trim() ? "" : t("invalid"));

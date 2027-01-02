@@ -18,3 +18,21 @@ export function legacyType(value: unknown): ExpenseType {
   if (value === "subscription" || value === "other") return value;
   throw Error("Invalid legacy expense type");
 }
+
+import type { Builtin } from "./categories.ts";
+// Suggestions apply only at entry time. A custom ID or broader legacy slot
+// carries no type information, regardless of its translated label.
+const suggested = new Map<Builtin, ExpenseType>([
+  ["housing", "contract"],
+  ["insurance", "contract"],
+  ["education", "contract"],
+  ["utilities", "bill"],
+  ["telecom", "bill"],
+  ["subscriptions", "subscription"],
+  ["software", "subscription"],
+  ["cloud", "subscription"],
+  ["fitness", "subscription"],
+]);
+export function recommendType(categoryId: string): ExpenseType {
+  return suggested.get(categoryId as Builtin) ?? "other";
+}

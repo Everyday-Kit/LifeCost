@@ -27,3 +27,43 @@ test("type affects neither scheduled dates nor exact rates", () => {
   for (const type of ["rent", null, "fixed", "BILL", "constructor", 0])
     assert.throws(() => encode(snapshot({ ...row, type }), day));
 });
+import { recommendType } from "../src/domain/expense-types.ts";
+import { defaults, applies } from "../src/domain/categories.ts";
+test("every recurring purpose has a stable suggestion independent of display strings", () => {
+  const expected = {
+    housing: "contract",
+    insurance: "contract",
+    education: "contract",
+    utilities: "bill",
+    telecom: "bill",
+    subscriptions: "subscription",
+    software: "subscription",
+    cloud: "subscription",
+    fitness: "subscription",
+    transport: "other",
+    health: "other",
+    food: "other",
+    pets: "other",
+    finance: "other",
+    other: "other",
+  };
+  assert.deepEqual(
+    Object.fromEntries(
+      defaults
+        .filter((c) => applies(c, "expenses"))
+        .map((c) => [c.id, recommendType(c.id)]),
+    ),
+    expected,
+  );
+  for (const id of [
+    "uuid",
+    "Home",
+    "住房",
+    "Insurance",
+    "home",
+    "digital",
+    "toString",
+    "__proto__",
+  ])
+    assert.equal(recommendType(id), "other");
+});

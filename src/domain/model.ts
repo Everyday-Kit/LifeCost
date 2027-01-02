@@ -80,7 +80,7 @@ export function draft(id: string, day: Civil, stamp: string): Expense {
     archived: false,
     created: stamp,
     updated: stamp,
-    type: "subscription",
+    type: "other",
     amountMinor: null,
     unit: "month",
     count: 1,
