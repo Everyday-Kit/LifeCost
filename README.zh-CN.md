@@ -1,6 +1,6 @@
 # LifeCost 生活成本
 
-[打开应用](https://everyday-kit.github.io/LifeCost/) · [English](README.md) · [后续计划](TODO.md)
+[打开应用](https://everyday-kit.github.io/LifeCost/) · [English](README.md) · [后续计划](TODO.md) · [P0 验收报告](P0-REPORT.md)
 
 LifeCost 用于管理订阅、房租等周期支出，以及物品的日均持有成本。首次使用不会自动写入记录。可在**设置 → 常规 → 添加示例**中体验三条虚构记录。
 

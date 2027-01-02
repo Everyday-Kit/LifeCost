@@ -1,6 +1,6 @@
 # LifeCost
 
-[Open LifeCost](https://everyday-kit.github.io/LifeCost/) · [简体中文](README.zh-CN.md) · [Roadmap](TODO.md)
+[Open LifeCost](https://everyday-kit.github.io/LifeCost/) · [简体中文](README.zh-CN.md) · [Roadmap](TODO.md) · [P0 acceptance](P0-REPORT.md)
 
 LifeCost tracks recurring commitments and the daily cost of owning items in this browser. Start with your own data or choose **Settings → General → Add Examples** for three fictional records. Nothing is inserted automatically.
 
