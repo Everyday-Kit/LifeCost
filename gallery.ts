@@ -1,4 +1,5 @@
 import "./src/styles/base.css";
+import "./src/gallery.css";
 import {
   button,
   el,
@@ -38,8 +39,7 @@ import {
 import { theme, setTheme } from "./src/app/preferences";
 import tokens from "./src/styles/tokens.css?raw";
 const main = document.querySelector("main")!;
-main.className = "stack";
-main.style.cssText = "max-width:var(--reading);padding:var(--s4);margin:auto";
+main.className = "gallery stack";
 let session = new AbortController();
 function show() {
   session.abort();
@@ -181,8 +181,11 @@ function show() {
   for (const key of new Set(tokens.match(/--[\w-]+(?=:)/g))) {
     const value = style.getPropertyValue(key),
       swatch = el("span", "badge", key + " " + value);
-    if (value.trim().startsWith("#"))
-      swatch.style.borderLeft = "20px solid " + value;
+    if (value.trim().startsWith("#")) {
+      const chip = el("span", "swatch");
+      chip.style.setProperty("--sample", value);
+      swatch.prepend(chip);
+    }
     palette.append(swatch);
   }
   const locked = comboBox({ items: examples, leading: "edit" });

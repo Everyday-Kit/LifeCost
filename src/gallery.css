@@ -1,0 +1,12 @@
+.gallery {
+  max-width: var(--reading);
+  padding: var(--s4);
+  margin: auto;
+}
+.swatch {
+  display: inline-block;
+  width: var(--large-icon);
+  height: var(--large-icon);
+  background: var(--sample);
+  margin-inline-end: var(--s1);
+}

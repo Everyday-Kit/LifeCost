@@ -5,3 +5,20 @@
 - Keep private data local. Validate imports and writes, never reset on failure, never log drafts. Review license, transfer size, offline impact and alternatives before adding dependencies. No external runtime services, fonts or logo requests.
 - Follow docs/testing-strategy.md. Focus checks per stage. For releases increment VERSION on application changes, run fast gate, check inventory and deployment when applicable. Docs alone keep version. Run full gate for foundation acceptance, report actual limits. Never mask regressions with budget increases or weaker assertions.
 - Main pushes that change only root Markdown, `docs/**`, or the root `LICENSE` skip automatic builds and publishing. Keep production inputs out of those paths; `public/**` (including Markdown/license assets) remains build-relevant. Mixed code/docs changes still trigger quick publishing. Pull requests retain checks; manual workflow dispatch can force a release. Keep the push filter and stale-build guard exclusions in sync. Do not change VERSION for documentation-only work.
+
+## Mandatory UI policy
+
+1. Before building any feature, read [the catalog](docs/component-catalog.md) and [the design system](docs/design-system.md). Check Gallery and [CSS ownership](docs/css-architecture.md).
+2. Reuse every existing control that meets the requirement. Never reimplement it in a feature.
+3. Features own content and external arrangement. Shared controls exclusively own color, font family, size, weight, height, radius, border, shadow and interaction states.
+4. Use semantic design tokens. Document justified exceptions at the owning layer and add a focused check. No arbitrary hardcoded design values.
+5. Extend a shared variant, size or layout first. Add a component only when the existing contract cannot support the requirement.
+6. Each new shared control requires catalog, design system, Gallery and test updates in the same change.
+7. Fix generic defects in their shared implementation. Page-specific CSS patches are forbidden.
+8. Disable selection for labels, buttons and action text including options. Ordinary data and editable content must remain selectable.
+9. Review both languages and themes, contrast preferences, narrow widths, keyboard, touch and IME behavior for every control.
+10. Use the shared dialog manager for all modals including confirmations. Keep lifecycle listeners tied to its signal.
+11. Centralize all visible copy in i18n. Use English Title Case for headings, actions and short labels, sentence case for explanatory prose. Translate accessible names too.
+12. Explain non-obvious intent, constraints, edge cases and tradeoffs in concise English comments.
+13. Preserve global consistency across features. Resolve exceptions at design-system level before use.
+14. Never raise budgets, weaken assertions or bypass security gates to obtain a green build. Run the architecture tests and applicable release gates in [the testing strategy](docs/testing-strategy.md).
