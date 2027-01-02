@@ -386,3 +386,25 @@ test("reject a whole stale or mixed batch, preserve history and independent type
   assert.deepEqual(bulk(data, "items", ["thing"], "remove", stamp).items, []);
   assert.equal(data.items[0].warranties.length, 1);
 });
+import { comparison } from "../src/domain/phases.ts";
+import { round } from "../src/domain/money.ts";
+test("monthly delta excludes cash, unknown and incompatible denominations", () => {
+  const x = withOffers(plan, [offer(1, "1999")], today);
+  assert.equal(round(comparison(x, today).delta), 1999n);
+  assert.equal(round(comparison(x, x.anchor).delta), 1000n);
+  assert.equal(
+    comparison(withOffers(plan, [offer(1, null)], today), today).delta,
+    null,
+  );
+  assert.equal(
+    comparison(
+      withOffers(
+        plan,
+        [{ index: 1, price: { amountMinor: "1", currency: "ETH" } }],
+        today,
+      ),
+      today,
+    ).delta,
+    null,
+  );
+});

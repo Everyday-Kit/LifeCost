@@ -31,6 +31,7 @@ import {
   notice,
   badge,
   metric,
+  moneyDisplay,
 } from "./src/ui/display";
 import {
   languages,
@@ -402,6 +403,17 @@ function show() {
         }).control,
       ),
       moneyInput("ETH", "0.000000000000000001").root,
+    ),
+    section(
+      t("phases"),
+      panel(
+        "field",
+        infoRow(t("trialEnd"), "2027-01-08"),
+        infoRow(t("regularPrice"), moneyDisplay(1999n, "USD")),
+      ),
+      toggle(t("selectRecords")),
+      infoRow(t("perUse"), moneyDisplay(1n, "ETH")),
+      infoRow(t("warrantyEnd"), "2028-02-29"),
     ),
     palette,
   );

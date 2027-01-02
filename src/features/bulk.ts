@@ -128,7 +128,8 @@ export function selection(port: Port, scope: Scope, update: () => void) {
     clear: () => ids.clear(),
     show(rows: (Expense | Item)[]) {
       visible = rows;
-      for (const id of ids) if (!rows.some((x) => x.id === id)) ids.delete(id);
+      const loaded = new Set(rows.map((x) => x.id));
+      for (const id of ids) if (!loaded.has(id)) ids.delete(id);
       start.textContent = t(active ? "exitSelection" : "selectRecords");
       bar.hidden = !active;
       sync();

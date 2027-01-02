@@ -88,6 +88,11 @@ export function backups(
                   "archived",
                   "manageLink",
                   "notes",
+                  "freeFrom",
+                  "tracking",
+                  "recorded",
+                  "warranties",
+                  "nearestWarranty",
                 ),
               );
       const link = el("a");

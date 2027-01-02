@@ -356,6 +356,13 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
       );
       const amount = list();
       amounts.set(x, amount);
+      const nearest =
+        !x.archived && x.status === "owned"
+          ? x.warranties
+              ?.map((w) => w.end)
+              .filter((d) => d >= port.today())
+              .sort()[0]
+          : null;
       cards.append(
         card(
           "article",
@@ -365,6 +372,9 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
             edit,
           ),
           infoRow(t("itemDaily"), amount),
+          ...(nearest
+            ? [infoRow(t("nearestWarranty"), formatDate(nearest))]
+            : []),
           infoRow(
             t("holding") + " · " + (metrics.get(x)?.days ?? "—"),
             el(

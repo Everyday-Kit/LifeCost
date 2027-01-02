@@ -51,7 +51,7 @@ def upgrade(p,baseline=None):
         origin.down=True
         p.reload()
         p.get_by_test_id('edit').first.wait_for()
-        assert p.locator('meta[name=version]').get_attribute('content')==('270102-044' if baseline else '261231-001')
+        assert p.locator('meta[name=version]').get_attribute('content')==('270102-045' if baseline else '261231-001')
         # Register both tabs against the same verified release.
         origin.root=previous
         origin.down=False

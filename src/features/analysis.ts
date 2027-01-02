@@ -95,7 +95,10 @@ export function recurringAnalysis(
         category(port.data.categories.find((c) => c.id === x.categoryId)!),
       ].some((v) => v.toLowerCase().includes(query.value.toLowerCase().trim())),
     );
-    future.replaceChildren(plot(today, end, true));
+    future.replaceChildren(
+      phaseAnalysis(selected, today, end),
+      plot(today, end, true),
+    );
     const actual = paidRows(selected, a, b);
     const totals = plot(a, b, false);
     totals.append(
@@ -136,7 +139,7 @@ export function recurringAnalysis(
   range.oninput = (e) => {
     if (!(e as InputEvent).isComposing) draw();
   };
-  query.addEventListener("compositionend",draw);
+  query.addEventListener("compositionend", draw);
   draw();
   return list(range, box, future);
 }
@@ -196,6 +199,7 @@ export function itemAnalysis(port: Port, service: Exchange) {
             ),
           );
       }
+      summary.append(usageAnalysis(rows, port, service));
       const costs = new Map(rows.map((x) => [x, ownership(x, today)]));
       const dailyMap = new Map(
         rows.map((x) => [
@@ -203,7 +207,7 @@ export function itemAnalysis(port: Port, service: Exchange) {
           grouped(x).size === 1 ? costs.get(x)!.daily : null,
         ]),
       );
-      const daily = (x: Item) => dailyMap.get(x)??null;
+      const daily = (x: Item) => dailyMap.get(x) ?? null;
       rows.sort((a, b) =>
         sort.value() === "holding"
           ? costs.get(b)!.days - costs.get(a)!.days
@@ -228,5 +232,83 @@ export function itemAnalysis(port: Port, service: Exchange) {
   }
   root.oninput = draw;
   draw();
+  return root;
+}
+
+import { comparison, transitions } from "../domain/phases";
+import { phased } from "../domain/schedule";
+import { warrantyEvents } from "../domain/warranty";
+import { useMetrics } from "./usage";
+import type { Expense } from "../domain/model";
+function phaseAnalysis(rows: Expense[], today: string, end: string) {
+  const plans = rows.filter(
+    (x) =>
+      phased(x) &&
+      !x.archived &&
+      (!x.billingEnd || x.billingEnd >= today) &&
+      (!x.serviceEnd || x.serviceEnd >= today),
+  );
+  const root = card(
+    "section",
+    el("h2", "", t("phases")),
+    el("small", "", t("deltaHelp")),
+  );
+  root.hidden = !plans.length;
+  root.append(
+    paged(plans, (x) => {
+      const { a, b, current, regular, delta } = comparison(x, today);
+      const result = list(
+        el("strong", "", x.name),
+        infoRow(
+          t("nowPrice"),
+          a ? formatMoney(round(a), current.currency) : t("unknown"),
+        ),
+        infoRow(
+          t("regularPrice"),
+          b ? formatMoney(round(b), regular.currency) : t("unknown"),
+        ),
+        infoRow(
+          t("monthlyChange"),
+          delta ? formatMoney(round(delta), regular.currency) : "—",
+        ),
+      );
+      for (const v of transitions(x))
+        if (v.date >= today && v.date <= end)
+          result.append(infoRow(t(v.kind), formatDate(v.date)));
+      return result;
+    }),
+  );
+  return root;
+}
+function usageAnalysis(rows: Item[], port: Port, service: Exchange) {
+  const today = port.today(),
+    upcoming = [
+      ...warrantyEvents(rows, today, yearEnd(today), today, true),
+    ].sort((a, b) => a.date.localeCompare(b.date));
+  const root = list();
+  if (upcoming.length)
+    root.append(
+      el("h3", "", t("upcomingWarranties")),
+      paged(upcoming, (e) =>
+        infoRow(e.x.name + " · " + e.w.name, formatDate(e.date)),
+      ),
+    );
+  root.append(el("small", "", t("usageHelp")));
+  for (const mode of ["uses", "useDays", "off"] as const) {
+    const group = rows.filter((x) => (x.mode ?? "off") === mode);
+    const title = t(mode) + " · " + group.length;
+    if (!group.length || mode === "off") root.append(el("small", "", title));
+    else
+      root.append(
+        el(
+          "details",
+          "",
+          el("summary", "control-label", title),
+          paged(group, (x) =>
+            list(el("strong", "", x.name), useMetrics(x, port, service)),
+          ),
+        ),
+      );
+  }
   return root;
 }

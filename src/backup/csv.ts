@@ -1,3 +1,4 @@
+import { measured } from "../domain/usage.ts";
 import { grouped } from "../domain/entries.ts";
 import type { Data } from "../domain/model.ts";
 import { decimal, type Currency } from "../domain/money.ts";
@@ -32,6 +33,7 @@ export function csv(data: Data, today: string, names: Record<string, string>) {
     };
     if ("unit" in x)
       Object.assign(row, {
+        freeFrom: x.freeFrom,
         type: x.type,
         amount: amount(x.amountMinor),
         deposit: amount(x.depositMinor),
@@ -50,6 +52,14 @@ export function csv(data: Data, today: string, names: Record<string, string>) {
     else {
       const value = ahead(x, today) ? null : ownership(x, today);
       Object.assign(row, {
+        tracking: x.mode ?? "off",
+        recorded: value ? (measured(x, today).total?.toString() ?? "") : "",
+        warranties: String(x.warranties?.length ?? 0),
+        nearestWarranty:
+          x.warranties
+            ?.map((w) => w.end)
+            .filter((d) => d >= today)
+            .sort()[0] ?? "",
         type: "item",
         purchase: amount(x.purchaseMinor),
         acquired: x.acquired,

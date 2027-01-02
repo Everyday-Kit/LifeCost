@@ -109,3 +109,31 @@ export function transitions(x: Expense) {
   }
   return rows;
 }
+import { effective } from "./schedule.ts";
+import { rates } from "./cost.ts";
+import { plus } from "./money.ts";
+// Monthly equivalents use identical units. A cross-code difference has no
+// exact original-currency interpretation, so leave it unavailable.
+export function comparison(x: Expense, today: string) {
+  const current = effective(x, today);
+  const last = x.changes?.findLast((c) => {
+    const date = occurrence(x, c.index)!.due;
+    return (
+      (!x.billingEnd || date <= x.billingEnd) &&
+      (!x.serviceEnd || date <= x.serviceEnd)
+    );
+  });
+  const regular = last ? { ...x, ...terms(x, last.index) } : x;
+  const a = rates(current)?.monthly,
+    b = rates(regular)?.monthly;
+  return {
+    current,
+    regular,
+    a,
+    b,
+    delta:
+      a && b && current.currency === regular.currency
+        ? plus(b, { n: -a.n, d: a.d })
+        : null,
+  };
+}

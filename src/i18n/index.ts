@@ -3,6 +3,17 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  deltaHelp: [
+    "Regular minus current monthly equivalent in the same currency. Upcoming transitions cover the next 12 months. These are estimates, not recorded cash.",
+    "按同一原币比较常规与当前折合月成本之差。列出未来 12 个月的阶段变化，仅属估算，不计入实付。",
+  ],
+  monthlyChange: ["Estimated Monthly Change", "预计每月变化"],
+  upcomingWarranties: [
+    "Warranty Expiries in the Next 12 Months",
+    "未来 12 个月保修到期",
+  ],
+  nearestWarranty: ["Nearest Warranty Expiry", "最近保修到期"],
+
   selectRecords: ["Select Records", "批量选择"],
   exitSelection: ["Exit Selection", "退出选择"],
   reviewSelected: ["Review Selection", "核对所选记录"],

@@ -10,3 +10,4 @@ P2.2 · parent-scoped warranties, inclusive date suggestions and distinct remind
 P2.3 · 45 tests + strict passed after correcting expected rollback facts to include both modes on the same day. Separate zero, missing and disabled observations. Exact signed unit rates and confirmed undo. Next templates.
 P2.4 · 46 tests and strict passed. P2.1 50dde80, P2.2 954642c, P2.3 2829934. Template allowlist, explicit draft confirmation and pinning, atomic reassignment including presets. Next bulk operations.
 P2.5 · strict and 47 checks passed. Explicit loaded scope, reset on filter, strict captured revision and cascade preview. Next analytics and integration.
+P2.6 · 48 tests, strict, build, inventory and CSS audit passed after adding missing Gallery import. Per-unit comparison only within modes, recurring same-code monthly delta, original CSV summary and full JSON. Next browser gates.
