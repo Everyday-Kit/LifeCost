@@ -40,6 +40,10 @@ export function backups(current: () => Port, signal: AbortSignal) {
         );
       if (signal.aborted || !upload.isConnected) return;
       const data = decode(raw, port.today());
+      // Import is never consent to start a network service. A legacy file
+      // carries no preferences, so retain this device's choices on replace.
+      if (JSON.parse(raw).version === 1) data.fx = port.data.fx;
+      else data.fx.auto &&= port.data.fx.auto;
       const diff = compare(port.data, data);
       const d = dialog({ id: "restore", title: t("review"), trigger: upload });
       const problem = notice("alert");
@@ -55,7 +59,12 @@ export function backups(current: () => Port, signal: AbortSignal) {
         card.append(
           infoRow(el("span", "", t(label)), el("strong", "", String(n))),
         );
-      d.body.append(card, el("p", "", t("privacy")), problem);
+      d.body.append(
+        card,
+        el("small", "", t("restoreFX")),
+        el("p", "", t("privacy")),
+        problem,
+      );
       async function commit(data: Data) {
         d.pending(true);
         try {

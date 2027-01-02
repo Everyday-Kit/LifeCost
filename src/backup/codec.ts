@@ -1,6 +1,8 @@
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
 import { valid } from "../domain/dates.ts";
-import { precision } from "../domain/money.ts";
+import { initialFX, ratio, type Preferences } from "../domain/fx.ts";
+import { active, scaleVersion, isActive } from "../domain/catalog.ts";
+import { precision, ceiling } from "../domain/money.ts";
 import { validateSchedule } from "../domain/schedule.ts";
 import { ownership } from "../domain/cost.ts";
 export const maxBytes = 2 * 1024 * 1024;
@@ -19,8 +21,13 @@ const text = (v: unknown, max = 120) =>
   typeof v === "string" && !!v.trim() && v.length <= max;
 const id = (v: unknown) =>
   typeof v === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v);
-const minor = (v: unknown) =>
-  typeof v === "string" && /^(0|[1-9]\d{0,23})$/.test(v);
+function minor(v: unknown, record: Expense | Item) {
+  return (
+    typeof v === "string" &&
+    /^(0|[1-9]\d{0,41})$/.test(v) &&
+    BigInt(v) <= ceiling(record.currency)
+  );
+}
 const integer = (v: number) => Number.isSafeInteger(v) && v >= 0;
 const stamp = (v: string) =>
   typeof v === "string" && /^\d{4}-/.test(v) && new Date(v).toISOString() === v;
@@ -50,9 +57,9 @@ function expense(x: Expense) {
       ["active", "trial"].includes(x.status),
   );
   ensure(
-    minor(x.amountMinor) || (x.amountMinor === null && x.status === "trial"),
+    minor(x.amountMinor, x) || (x.amountMinor === null && x.status === "trial"),
   );
-  ensure(x.depositMinor === null || minor(x.depositMinor));
+  ensure(x.depositMinor === null || minor(x.depositMinor, x));
   ensure(integer(x.reminderDays) && (x.url === "" || safeUrl(x.url)));
   for (const d of [
     x.serviceStart,
@@ -91,14 +98,16 @@ function item(x: Item, today: string) {
       " purchaseMinor acquired firstUse status end recoveryMinor expectedDays targetMinor",
   );
   ensure(
-    ["owned", "sold", "retired"].includes(x.status) && minor(x.purchaseMinor),
+    ["owned", "sold", "retired"].includes(x.status) &&
+      minor(x.purchaseMinor, x),
   );
-  ensure(x.recoveryMinor === null || minor(x.recoveryMinor));
+  ensure(x.recoveryMinor === null || minor(x.recoveryMinor, x));
   ensure(
     x.expectedDays === null || (integer(x.expectedDays) && x.expectedDays > 0),
   );
   ensure(
-    x.targetMinor === null || (minor(x.targetMinor) && x.targetMinor !== "0"),
+    x.targetMinor === null ||
+      (minor(x.targetMinor, x) && x.targetMinor !== "0"),
   );
   ensure(
     (x.end === null || valid(x.end)) &&
@@ -106,8 +115,41 @@ function item(x: Item, today: string) {
   );
   ownership(x, today);
 }
+function validateFX(p: Preferences, today: string) {
+  shape(p, "enabled entry base mode auto manual");
+  ensure(
+    Array.isArray(p.enabled) &&
+      p.enabled.length <= Object.keys(active).length &&
+      p.enabled.every(isActive) &&
+      new Set(p.enabled).size === p.enabled.length &&
+      p.enabled.includes(p.entry) &&
+      p.enabled.includes(p.base),
+  );
+  ensure(
+    ["original", "mixed", "converted"].includes(p.mode) &&
+      typeof p.auto === "boolean",
+  );
+  ensure(Array.isArray(p.manual) && p.manual.length <= 500);
+  const pairs = new Set<string>();
+  for (const m of p.manual) {
+    shape(m, "source base date rate");
+    ensure(
+      typeof m.source === "string" &&
+        Object.hasOwn(precision, m.source) &&
+        isActive(m.base) &&
+        m.source !== m.base &&
+        valid(m.date) &&
+        m.date <= today,
+    );
+    ratio(m.rate);
+    const pair = m.source + "/" + m.base;
+    ensure(!pairs.has(pair));
+    pairs.add(pair);
+  }
+}
 export function validate(data: Data, today: string) {
-  shape(data, "categories expenses items");
+  shape(data, "categories expenses items fx");
+  validateFX(data.fx, today);
   ensure([data.categories, data.expenses, data.items].every(Array.isArray));
   ensure(
     data.categories.length <= 200 &&
@@ -145,7 +187,8 @@ export function validate(data: Data, today: string) {
 export function encode(data: Data, today: string) {
   const raw = JSON.stringify({
     app: "LifeCost",
-    version: 1,
+    version: 2,
+    scaleVersion,
     data: validate(data, today),
   });
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
@@ -154,8 +197,22 @@ export function encode(data: Data, today: string) {
 export function decode(raw: string, today: string): Data {
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   const obj = JSON.parse(raw);
-  shape(obj, "app version data");
-  ensure(obj.app === "LifeCost" && obj.version === 1);
+  ensure(obj?.app === "LifeCost");
+  if (obj.version === 1) {
+    shape(obj, "app version data");
+    shape(obj.data, "categories expenses items");
+    // v1 never defined scales outside these eight fiat codes. Do not guess.
+    const data = validate({ fx: initialFX(), ...obj.data }, today);
+    for (const x of [...data.expenses, ...data.items])
+      ensure(
+        ["CNY", "USD", "EUR", "GBP", "HKD", "JPY", "KWD", "PLN"].includes(
+          x.currency,
+        ),
+      );
+    return data;
+  }
+  shape(obj, "app version scaleVersion data");
+  ensure(obj.version === 2 && obj.scaleVersion === scaleVersion);
   return validate(obj.data, today);
 }
 function canonical(x: unknown): string {
@@ -174,6 +231,18 @@ export function compare(local: Data, incoming: Data) {
   let added = 0,
     same = 0,
     conflicts = 0;
+  // Merge keeps local display choices. Manual evidence has its own
+  // directed identity, so divergent values require explicit replacement.
+  for (const next of incoming.fx.manual) {
+    const original = local.fx.manual.find(
+      (m) => m.source === next.source && m.base === next.base,
+    );
+    if (!original) {
+      merged.fx.manual.push(next);
+      added++;
+    } else if (canonical(next) !== canonical(original)) conflicts++;
+    else same++;
+  }
   const keys = ["categories", "expenses", "items"] as const;
   const existing = new Map(
     keys.flatMap((k) => local[k].map((v) => [v.id, { k, v }] as const)),

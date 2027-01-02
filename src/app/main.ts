@@ -1,3 +1,4 @@
+import { encode } from "../backup/codec";
 import { panel, card, notice } from "../ui/display";
 import type { Port } from "../data/port";
 import { recurring } from "../features/recurring";
@@ -49,7 +50,13 @@ app.append(
   el(
     "header",
     "bar",
-    el("div", "wrap split", brand, nav, el("div", "row inline-actions", languageButton, gear)),
+    el(
+      "div",
+      "wrap split",
+      brand,
+      nav,
+      el("div", "row inline-actions", languageButton, gear),
+    ),
   ),
   main,
   footer.root,
@@ -113,11 +120,9 @@ function settings() {
     storage.replaceChildren(el("strong", "", t(data ? "local" : "blocked")));
     if (data) {
       const count = (n: number) => n.toLocaleString(lang);
-      // UTF-8 size of the portable v1 data envelope, not database overhead
+      // UTF-8 size of the portable v2 data envelope, not database overhead
       // or origin-wide Cache Storage (which may include other apps).
-      const bytes = new Blob([
-        JSON.stringify({ app: "LifeCost", version: 1, data }),
-      ]).size;
+      const bytes = new Blob([encode(data, today())]).size;
       const units = ["KB", "MB", "GB"];
       let size = bytes / 1000,
         unit = 0;

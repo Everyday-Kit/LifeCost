@@ -91,3 +91,51 @@ test("directed precedence, depeg, cross, identity, missing base and stale legs",
     [0, 1, 1, 2],
   );
 });
+import { draft, empty } from "../src/domain/model.ts";
+import { decode, encode, compare } from "../src/backup/codec.ts";
+test("legacy minor values remain exact, new envelopes reject ambiguity", () => {
+  const data = empty(),
+    { fx, ...legacy } = data;
+  const x = {
+    ...draft("x", today, today + "T00:00:00.000Z"),
+    name: "Fixture",
+    amountMinor: "9".repeat(24),
+  };
+  data.expenses.push(x);
+  const old = () =>
+    JSON.stringify({ app: "LifeCost", version: 1, data: legacy });
+  assert.deepEqual(decode(old(), today), data);
+  x.currency = "ETH";
+  x.amountMinor = "9".repeat(42);
+  assert.throws(() => decode(old(), today));
+  const m = {
+    source: "ETH",
+    base: "CNY",
+    date: today,
+    rate: "0.000000000000000001",
+  };
+  fx.manual.push(m);
+  const raw = encode(data, today);
+  assert.deepEqual(decode(raw, today), data);
+  assert.throws(() =>
+    decode(raw.replace('"scaleVersion":1', '"scaleVersion":2'), today),
+  );
+  for (const patch of [
+    { enabled: [] },
+    { base: "BTC" },
+    { enabled: ["CNY", "CNY"] },
+    { enabled: ["CNY", "TRX"] },
+    { manual: [m, m] },
+    { manual: [{ ...m, date: "2027-02-01" }] },
+    { manual: [{ ...m, rate: "0" }] },
+  ])
+    assert.throws(() => encode({ ...data, fx: { ...fx, ...patch } }, today));
+  assert.equal(
+    compare(data, { ...data, fx: { ...fx, manual: [{ ...m, rate: "2" }] } })
+      .merged,
+    null,
+  );
+  x.currency = "BGN";
+  x.amountMinor = "12";
+  assert.deepEqual(decode(encode(data, today), today), data);
+});

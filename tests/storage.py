@@ -3,7 +3,6 @@ def storage(p):
     p.goto(DEV+'gallery.html')
     p.evaluate("""async()=>{
       const {empty,draft}=await import('./src/domain/model.ts')
-      const {encode}=await import('./src/backup/codec.ts')
       const {correct}=await import('./src/domain/schedule.ts')
       const day=()=> '2027-01-01'
       const data=empty()
@@ -13,7 +12,7 @@ def storage(p):
       data.expenses.push(correct(b,0,{scope:'single',date:'2027-01-05'}).expense)
       await new Promise((resolve,reject)=>{
         const q=indexedDB.open('lifecost-local',1)
-        q.onupgradeneeded=()=>q.result.createObjectStore('state').put(encode(data,day()),'current')
+        q.onupgradeneeded=()=>q.result.createObjectStore('state').put(JSON.stringify({app:'LifeCost',version:1,data:{categories:data.categories,expenses:data.expenses,items:data.items}}),'current')
         q.onsuccess=()=>{q.result.close();resolve()}
         q.onerror=reject
       })

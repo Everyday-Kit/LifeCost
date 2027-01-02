@@ -2,6 +2,10 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  restoreFX: [
+    "Merge keeps local preferences and checks manual rates for conflicts. Replace uses saved preferences when available. Neither enables networking.",
+    "合并保留本地偏好并检查手动汇率冲突。替换会采用备份中的偏好。导入不会开启联网。",
+  ],
   copyright: ["© LifeCost", "版权：LifeCost"],
   developer: ["Developed by ", "开发者："],
   releaseLabel: ["Version ", "版本："],

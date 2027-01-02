@@ -195,7 +195,7 @@ test("lossless strict backups, references and merge policy", () => {
   assert.equal(compare(data, { ...data, expenses: [build()] }).merged, null);
   for (const r of [
     "{",
-    raw.replace('"version":1', '"version":2'),
+    raw.replace('"version":2', '"version":3'),
     "a".repeat(2100000),
   ])
     assert.throws(() => decode(r, today));

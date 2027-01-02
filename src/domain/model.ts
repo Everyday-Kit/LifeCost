@@ -1,3 +1,4 @@
+import { initialFX, type Preferences } from "./fx.ts";
 import type { Civil } from "./dates.ts";
 import type { Currency } from "./money.ts";
 type RecordBase = {
@@ -52,12 +53,14 @@ export type Item = RecordBase & {
 };
 export type Category = { id: string; name: string; icon: string };
 export type Data = {
+  fx: Preferences;
   categories: Category[];
   expenses: Expense[];
   items: Item[];
 };
 export function empty(): Data {
   return {
+    fx: initialFX(),
     categories: [
       { id: "other", name: "other", icon: "items" },
       { id: "home", name: "home", icon: "overview" },
