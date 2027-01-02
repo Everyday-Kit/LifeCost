@@ -76,6 +76,13 @@ def fx_ui(p):
         clean(p.locator('#expense'))
         assert 'Very old rates' in p.locator('#expense').inner_text()
         p.keyboard.press('Escape')
+        p.get_by_text('Details',exact=True).first.click()
+        clean(p.locator('#expense-detail'))
+        p.keyboard.press('Escape')
+        for route in ['Overview','Insights','Items','Recurring']:
+            p.get_by_role('link',name=route,exact=True).click()
+            p.get_by_role('heading',name=route,exact=True,level=1).wait_for()
+            clean(p.locator('main'))
         assert requests()==[[URL,'GET',None,'no-referrer','omit']],requests
         base.focus()
         p.keyboard.press('End')

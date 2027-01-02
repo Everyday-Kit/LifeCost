@@ -8,10 +8,10 @@ Import `src/styles/base.css` once. Its static imports define order for both entr
 | global.css | Reset, page font, neutral focus anchors, visible interactive focus, hidden and empty regions. Only [hidden] may use !important to dominate explicit display rules. |
 | typography.css | Headings, metrics, amount and hint roles. |
 | layout.css | Stack, field, row, split, card, panel, feedback, badges and wrapping. |
-| controls.css | Shared frames, actions, icons, field states, selection, segments, calendar and amount grids. |
+| controls.css | Shared frames, actions, icons including target-language text, field states, selection, segments, calendar and amount grids. |
 | dialog.css | Native top layer, safe visual viewport, scroll ownership and header/footer geometry. |
-| select.css | Pure Select, ComboBox, popup and calendar caption variant. Invalid focus takes precedence. |
-| version.css | Version row and footer metadata. The action reserves its longer translation without adding accessible content. |
+| select.css | Pure Select, ComboBox, popup, centered toolbar code list, leading icon ink and calendar caption variant. Invalid focus takes precedence. |
+| version.css | Version row, shared release and rate link styles, and footer feedback. The action reserves its longer translation without adding accessible content. |
 | src/app/shell.css | App navigation, brand, reading width and mobile dock clearance. The 760px breakpoint is a media query because custom properties cannot supply media query thresholds. |
 | src/gallery.css | Dev-only layout and palette swatches. Imported by gallery.ts alone. |
 | src/features/ | No local control skin. Add a layout file only for unavoidable feature composition. Prefer existing row, split, field and stack. |

@@ -3,6 +3,8 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  footerRates: ["Rates", "汇率"],
+
   fxEmptyFailure: ["Refresh failed. Retry later.", "刷新失败，请稍后重试。"],
 
   targetLanguage: ["中", "EN"],

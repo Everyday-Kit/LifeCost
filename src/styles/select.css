@@ -152,3 +152,8 @@
   inset-inline-end: var(--hair-gap);
   width: var(--small-icon);
 }
+
+.option-icon,
+:where(.pure-select, .choice) > svg:first-child {
+  color: var(--primary);
+}

@@ -52,6 +52,10 @@ button:is(.version-link, .rate-link):disabled {
   flex-basis: 100%;
   min-height: 1lh;
 }
+/* When the FX message occupies the reserved line, avoid a second blank line. */
+.footer-rates:has([role="status"]:not(:empty)) + .release-status:empty {
+  display: none;
+}
 .version-row > button > span,
 .version-row > button::after {
   grid-area: 1 / 1;

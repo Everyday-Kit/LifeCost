@@ -80,16 +80,13 @@ export function versionRow(onCheck: () => void, signal: AbortSignal) {
 export function pageFooter(service: Exchange) {
   const refresh = button("", () => void service.refresh(), "rate-link"),
     message = el("span"),
-    rates = el(
-      "div",
-      "footer-rates",
-      service.cache.provider + " · ",
-      refresh,
-      message,
-    );
+    source = el("span"),
+    rates = el("div", "footer-rates", source, refresh, message);
   message.setAttribute("role", "status");
   function updateRates() {
     const { status } = service;
+    source.textContent =
+      t("footerRates") + " · " + service.cache.provider + " · ";
     refresh.textContent = observations(service);
     refresh.title = t("requestFX");
     refresh.setAttribute(
@@ -118,7 +115,7 @@ export function pageFooter(service: Exchange) {
     credit = el("span"),
     by = el("span"),
     version = el("span"),
-    root = el("footer", "page-footer", credit, by, version, status, rates);
+    root = el("footer", "page-footer", credit, by, version, rates, status);
   status.setAttribute("role", "status");
   function update() {
     updateRates();

@@ -52,7 +52,7 @@ export function categoryManager(current: () => Port) {
         const b = button(t("editCategory"), () => edit(b, c));
         d.body.append(
           infoRow(
-            el("span", "row", icon(glyphFor(c) ?? "items")),
+            el("span", "row option-icon", icon(glyphFor(c) ?? "items")),
             el("strong", "grow", category(c)),
             b,
           ),

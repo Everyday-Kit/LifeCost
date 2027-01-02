@@ -49,3 +49,7 @@ Never make CI or domain tests depend on an external rate feed.
 ## P0 release
 
 Run bash scripts/browser.sh product for offline precision, reassignment, adjustments, disposal, drills, conflicts, manual overdue and prepaid flows. The full suite also injects quota failures, exercises the pilot DB and an unknown newer database, rejects a damaged worker installation and reloads every route after a verified upgrade with real records. Retain a copy of the previously published build outside dist for a separate cross-release check. Test on disposable origins and verify that an offline edit persists. Check the production version, worker scope and every published file separately.
+
+### UI follow-up
+
+Run ui_matrix for text bounds against the exposed value area and listbox, including selected four-letter codes, and installer source identity. Run category_upgrade against a disabled origin for v2 replacement, v4 deletion, export, re-import and reload. Include fx_browser for the footer, request deduplication and rate failures while a draft remains open. Confirm all generated PNGs have transparent interior and perimeter samples during verification. Rebuild the previous deployment in a separate directory for the real-version transition. Keep original bytes and compare browser snapshots before and after an offline edit.

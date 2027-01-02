@@ -42,3 +42,10 @@ before changing the integration. Other endpoints require explicit approval.
 - Use the existing catalog, exact money functions, linked amount drafts and valuation service across routes. Preserve original codes, scales, inactive codes, directed manual rates and explicit missing coverage. Never value deposits as costs. Keep renewable, prepaid, scheduled and ownership measures separate.
 - Use stable occurrence ordinals for corrections and manual reminders. Do not infer settlement, access changes or cancellation. Review any attempt to discard corrections explicitly. Protect imported fields even if no editor exists for them.
 - Use a captured Port and one validated, revision-checked transaction per save. Preserve drafts on failure. Never send records to a provider, infer consent on import or expose private values in logs or URLs. Include existing and future schema fixtures and offline route upgrades in product acceptance.
+
+## Shell, rate evidence and category upgrades
+
+- Maintain one transparent public/icon.svg. Keep the navy artwork, generated installer checks and dark outline. Do not commit derived PNGs or mark the edge-reaching artwork maskable.
+- Use the fixed code-only toolbar Pure Select, then the target-language action, then Settings. Match the listbox to the anchor. Measure both the selected and unselected text centers. Preserve focus, button dimensions and one-row placement at 320px.
+- Restrict rate provider, observation dates and fetch metadata to footer and rate preferences. Keep precise originals, approximation, exclusions, stale warnings and missing coverage in business views. Use the one exchange service and bind updates to mounted views. Never reload to refresh rates.
+- Keep category IDs, original names and references stable. Filter by record family and retain historical selections. An authoritative category snapshot must survive deletion, migration, backup and offline reload. Only extend eligible legacy files within the existing byte and count limits. Never seed defaults during merge.

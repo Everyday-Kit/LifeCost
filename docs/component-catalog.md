@@ -6,7 +6,7 @@ Import named factories from the listed modules under `src/ui/`. Pass localized t
 
 | Module | Factory and example | Contract and limits |
 | --- | --- | --- |
-| elements.ts | `button(t("save"), save, "primary", "add")` | Secondary by default. Primary, danger, quiet, quiet compact and primary toolbar variants. Optional local glyph. Reserve pure-select and version-link for their owners. Use disabled and aria-busy for pending work. |
+| elements.ts | `button(t("save"), save, "primary", "add")` | Secondary by default. Primary, danger, quiet, quiet compact and primary toolbar variants. Optional local glyph. Reserve pure-select, rate-link and version-link for their owners. Use disabled and aria-busy for pending work. |
 | elements.ts | `iconButton("settings", t("settings"), open, "toolbar")` | Square action with title and accessible name. Regular, compact, compact quiet or toolbar. Use compact for chrome only. |
 | elements.ts | `icon("calendar")` | Decorative SVG from the typed local path registry. Put the accessible name on the action. Brand artwork lives separately in public/icon.svg. |
 | elements.ts | `submitButton(form,t("save"))` | External primary submit for an identified form. Put it in the dialog right group and handle submission once on the form. |
@@ -33,7 +33,7 @@ Import named factories from the listed modules under `src/ui/`. Pass localized t
 | display.ts | `notice("status",text)`, `notice("alert")`, `badge("active")` | Live feedback, focusable errors and localized state tones. Keep meaningful text with color. |
 | display.ts | `moneyDisplay(minor,"JPY")`, `metric("monthlyRate",minor,"JPY")` | Supply already rounded bigint minor units. Use numeric, amount or metric type. countdown takes a civil-day difference. |
 | elements.ts | `state("error",t("blocked"),retry)` | loading, empty or error. Optional text or content nodes and retry callback. No invented progress. |
-| version.ts | `versionRow(()=>void check(),d.signal)`, `pageFooter()` | Append root. One footer per page. Refresh localized text via update. Both consume src/offline. Only fixture views inject example states. |
+| version.ts | `versionRow(()=>void check(),d.signal)`, `pageFooter(service)` | Append root. One footer per page. Refresh localized text via update. Both consume src/offline. The footer also uses the app exchange instance and fx-status.ts for observed dates and feedback. Only fixture views inject example states. |
 | elements.ts | `el("div","row",...nodes)` | Native layout primitive, safe text insertion. Never use as a shortcut to duplicate a control. |
 
 ## Composition example
@@ -59,3 +59,6 @@ Use dialog.stable for tabbed preferences, with a single scrolling body.
 Use money.linked(label, raw) for an optional same-code amount. value(true) returns a minor string, null for empty or undefined for invalid. A confirmed currency change clears all linked drafts.
 
 Use `languageToggle(action)` for a square target-language toolbar action. Mount control once and call update after preference changes. The text glyph is decorative and the native button provides the localized target name and keyboard handling.
+
+
+The toolbar variant is for 3–4 letter codes without leading glyphs. List width equals trigger width. The checkmark is outside the text flow. Use categoryOptions with a record scope and retained IDs for record selectors. Keep the manager on the shared Pure Select and icon registry.

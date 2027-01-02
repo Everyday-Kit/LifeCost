@@ -14,3 +14,5 @@
 - U4 036 · Shared service, observation range and real feedback. Preserved dashboard paging and focus by only updating amounts. Check, 25 tests, verify, FX and both footer fixtures passed. Wait for each new HTTP attempt before checking consecutive failure states.
 
 - U5 037 · v4 records authoritative category membership, legacy replacement extends once and merge uses explicit input. Existing IDs, broader Home/Digital slots and removals stay intact. Scoped 17/15 defaults. Moved bilingual collision policy out of domain after boundary audit. 27 tests, build and verify, two-engine product and offline category restore passed.
+
+- U6 038 · Styles, listeners and icon registry reviewed. Zero new dependencies or budget changes. CSS audit found no raw design literals, unused roles or repeated selector-property pairs. Both TZ runs 27/27, Chromium smoke, real 031→038 offline upgrade on both engines, build and verify passed. Run full, verify live bytes and close with docs.

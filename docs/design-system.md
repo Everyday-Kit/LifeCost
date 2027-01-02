@@ -24,16 +24,18 @@ Dialog minimum header 45px, title 18px/600, 28px close, 14px on all body sides. 
 
 ## Brand and release
 
-The single maintained mark is public/icon.svg. Round 4-unit calendar and coin strokes in #163C60 on a light field keep the mark legible on dark surfaces. Use the mark at 32px alongside the product name. The favicon and scalable manifest entry use the same source. Build renders 192 and 512 installer fallbacks and verifies their exact bytes. Do not commit derived images.
+The single maintained mark is public/icon.svg. Round 4-unit calendar and coin strokes in #163C60 sit on transparent pixels. A dark-theme CSS outline follows only the strokes. Keep the asset transparent for the favicon, manifest and Apple touch link. The installer may supply its own background or mask. Use the mark at 32px alongside the product name. The favicon and scalable manifest entry use the same source. Build renders 192 and 512 installer fallbacks and verifies their exact bytes. Do not commit derived images.
 
 The shell fills at least the dynamic viewport height: its main region absorbs spare space, and the footer stays in normal document flow at the bottom of short pages or after long content. Mobile dock clearance and safe areas remain intact. The header places the shared toolbar language icon immediately before Settings; it toggles English/Simplified Chinese directly and keeps the Settings preference synchronized. Follow the TimeAtlas footer at c0d7a41. Center 11px muted metadata with a divider, 12px column spacing and 4px row spacing. Use the verified project contributor account ChrisLee0 and the product name. Keep the version button mounted, reserve a status line and clear mobile navigation plus safe area. Translate status, title and accessible action. The footer requests automatic activation after a verified download. A modal opened during checking defers automatic application. Settings separates check from explicit activation. Pending writes and dirty editors guard reload. Other clients never reload automatically. No timer simulates network activity. Failures remain retryable and no update touches IndexedDB.
 
 ## Currency selectors
 
 The Pure Select toolbar variant uses toolbar height, button typography and a
-fixed two-toolbar-plus-one-gap width for 3–4 letters. Its popup expands to
-three toolbar widths, aligned to the end and clamped to the viewport. Reserve
-the same minimum for the money grid. Use codes on records and the toolbar,
+fixed two-toolbar-plus-one-gap width for 3–4 letters. Center the code in the area before the divider. The popup matches the measured
+anchor width and left edge. Center short option codes independently of the
+trailing checkmark. Reserve symmetric space for the checkmark. Only this
+code list hides a classic scrollbar to avoid displacing the text center.
+Keep scrolling, touch and keyboard selection available. Use codes on records and the toolbar,
 full bilingual names in Preferences, and place the selector before language
 and Settings. The stable Settings body shares the wide dialog token as its
 height cap. No estimated value replaces the original in an input.
@@ -42,3 +44,10 @@ Business dates always use the read-only dateInput. Display a localized hint, ret
 Use infoRow for label/value pairs. Its text arguments become separate flex children so adjacent strings cannot collapse into one run. Keep ordinary data selectable. Use metric-grid with stack for paired summary panels. It uses the existing group basis and wraps before narrowing a panel below its content column. Keep forecast, normalized and ownership labels visible alongside currency codes. Use the shared disclosure pattern for advanced options, filter groups and correction history.
 
 The toolbar language action uses a 14px strong text glyph. Show EN in Chinese and 中 in English. Keep its normal toolbar appearance with no selected state.
+
+
+## Rate and category presentation
+
+Keep the compact rate action together with the provider in the shared footer. Use the version link typography and minimum target. Keep active feedback visible above the mobile dock. Use the shared status messages in Preferences. Keep technical details out of business content and retain coverage warnings.
+
+Category lists and their manager use the same local stroke registry and theme-adaptive primary ink. Share the four cross-family categories. Distinguish recurring entertainment subscriptions from software tools and cloud infrastructure, and owned equipment from fitness services. Preserve custom wording in both languages.
