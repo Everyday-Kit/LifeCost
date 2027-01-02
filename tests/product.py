@@ -96,7 +96,8 @@ def billing(p):
         choose(p,p.get_by_test_id('type'),'contract')
         p.locator('#expense .money').last.fill('7200')
         choose(p,p.get_by_test_id('rule'),'quarter')
-        pick(p,p.locator('#expense .date-row input').nth(2),'2027-01-31')
+        p.locator('#expense summary').first.click()
+        pick(p,p.locator('#expense').get_by_label('Service Expires'),'2027-01-31')
         fit(p)
         save(p)
         assert p.locator('.metric').inner_text()=='CNY 3,600.00'

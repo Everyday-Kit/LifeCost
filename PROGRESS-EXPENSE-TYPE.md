@@ -9,3 +9,5 @@ Category identifies purpose. Type controls presentation and grouping only. Audit
 - E1 039 · Four strict codes and v1–4 input normalization before comparison. TypeScript, 28 tests, build and verify passed.
 
 - E2 040 · Stable ID map, fallback Other, manual pin and edit guard. 29 tests, build, verify and both browser recommendation cases passed.
+
+- E3 041 · Move mounted fields, retain advanced terms, relabel the same renewal selector for bills. Fixed detached control label lookup found by product tests. Strict check, 29 tests, build, verify, draft identity and corrected quarterly billing passed on both engines. Repeat full product after E5.

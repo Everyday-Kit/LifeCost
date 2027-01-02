@@ -3,6 +3,15 @@ import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
 const copy = {
+  paymentMode: ["Payment Method", "付款方式"],
+  autoDebit: ["Automatic Debit", "自动扣款"],
+  manualPayment: ["Manual Payment", "手动付款"],
+  finalBill: ["Final Bill", "到期停止"],
+  billHelp: [
+    "Use an estimated amount for variable bills. This schedule does not confirm payment.",
+    "金额会变化时可填写预估值。计划账单不代表已付款。",
+  ],
+
   footerRates: ["Rates", "汇率"],
 
   fxEmptyFailure: ["Refresh failed. Retry later.", "刷新失败，请稍后重试。"],

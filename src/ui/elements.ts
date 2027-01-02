@@ -151,7 +151,7 @@ export function field(
     return !text;
   }
   input.addEventListener("input", () => report());
-  return { root, input, report };
+  return { root, input, report, caption: title };
 }
 export function textInput(value = "", type = "text") {
   const a = el("input");

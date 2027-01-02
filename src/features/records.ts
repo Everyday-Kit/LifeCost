@@ -27,19 +27,20 @@ export function choice<T extends string>(
   initial: T,
   names: Partial<Record<T, Key>> = {},
 ) {
-  const { control, set } = pureSelect(
-    values.map((value) => ({
-      value,
-      label: t(names[value] ?? (value as Key)),
-    })),
-    initial,
-  );
+  const options = (text: Partial<Record<T, Key>>) =>
+    values.map((value) => ({ value, label: t(text[value] ?? (value as Key)) }));
+  const { control, set, replace } = pureSelect(options(names), initial);
+  const binding = field(t(label), control);
   control.dataset.testid = label;
   return {
-    ...field(t(label), control),
+    ...binding,
     control,
     set,
     value: () => control.value as T,
+    relabel(title: Key, text: Partial<Record<T, Key>>) {
+      binding.caption.textContent = t(title);
+      replace(options(text), control.value);
+    },
   };
 }
 export function recordFields(data: Data, x: RecordValue) {

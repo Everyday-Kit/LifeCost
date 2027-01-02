@@ -30,7 +30,14 @@ const units = {
   month: "months",
   year: "years",
 } as const;
-export const renewal = {
+const payment = {
+  automatic: "autoDebit",
+  manual: "manualPayment",
+  none: "finalBill",
+} as const;
+export const renewalLabels = (type: Expense["type"]) =>
+  type === "bill" ? payment : renewal;
+const renewal = {
   automatic: "autoRenew",
   manual: "manualRenew",
   none: "none",
@@ -212,21 +219,68 @@ export function editor(
       disabled: (d) => !!peer && d < (dateFields[peer].value() ?? ""),
     });
   }
+  // Move existing field roots, never reconstruct money or calendar drafts.
+  // Layout depends on type alone. Typing or receiving FX cannot move focus.
+  const priority = list(),
+    advanced = list();
   const options = el(
     "details",
     "",
     el("summary", "control-label", t("advanced")),
-    list(
-      el("small", "", t("termHelp")),
-      ...dates.map((k) => dateFields[k].root),
-      deposit.root,
+    advanced,
+  );
+  const trialHelp = el("small", "", t("trialHelp"));
+  const termHelp = el("small", "", t("termHelp"));
+  const billHelp = el("small", "", t("billHelp"));
+  const extra = [
+    ...dates.map((k) => dateFields[k].root),
+    deposit.root,
+    state.root,
+    trialHelp,
+  ];
+  const promote = {
+    subscription: [
+      mode.root,
+      dateFields.serviceEnd.root,
       state.root,
-      el("small", "", t("trialHelp")),
+      trialHelp,
+    ],
+    contract: [
+      dateFields.contractStart.root,
+      dateFields.contractEnd.root,
+      deposit.root,
+      mode.root,
+    ],
+    bill: [mode.root, billHelp],
+    other: [mode.root],
+  } satisfies Record<Expense["type"], HTMLElement[]>;
+  function arrange() {
+    const key = type.value();
+    mode.relabel(
+      key === "bill" ? "paymentMode" : "renewal",
+      renewalLabels(key),
+    );
+    const front: HTMLElement[] = promote[key];
+    priority.replaceChildren(...front);
+    advanced.replaceChildren(
+      termHelp,
+      ...extra.filter((n) => !front.includes(n)),
       reminder.root,
       link.root,
       fields.notes,
-    ),
-  );
+    );
+    // Reveal required terms and any populated fields moved into the disclosure.
+    if (
+      interval.value() === "once" ||
+      mode.value() === "none" ||
+      (state.value() === "trial" && advanced.contains(state.root)) ||
+      (deposit.control.value && advanced.contains(deposit.root)) ||
+      dates.some(
+        (k) => dateFields[k].value() && advanced.contains(dateFields[k].root),
+      )
+    )
+      options.open = true;
+  }
   const preview = el("div", "field"),
     schedule = corrections(x);
   const reset = toggle(t("replaceSchedule"));
@@ -346,24 +400,28 @@ export function editor(
     count.root,
     unit.root,
     anchor.root,
+    priority,
     rule.root,
-    mode.root,
     warning,
     preview,
     options,
   );
-  form.oninput = update;
+  form.oninput = (event) => {
+    if (
+      event.target === type.control ||
+      (event.target === fields.categoryControl && !pinned)
+    )
+      arrange();
+    update();
+  };
   interval.control.onchange = () => {
     if (interval.value() === "once") options.open = true;
   };
-  type.control.onchange = () => {
-    if (type.value() === "contract") options.open = true;
-  };
+
   mode.control.onchange = () => {
     if (mode.value() === "none") options.open = true;
   };
-  if (x.status === "trial" || x.type === "contract" || x.unit === "once")
-    options.open = true;
+  arrange();
   for (const event of ["lc-fx", "lc-data"])
     window.addEventListener(event, update, { signal: d.signal });
   document.addEventListener("visibilitychange", update, { signal: d.signal });

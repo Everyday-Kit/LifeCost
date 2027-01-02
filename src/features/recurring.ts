@@ -22,7 +22,13 @@ import { dialog } from "../ui/dialog";
 import { category } from "./categories";
 import { actions, filters, compareCost, saveRecord } from "./records";
 import { adjust, corrections } from "./correction";
-import { editor, ratePanel, period, dates, renewal } from "./expense-editor";
+import {
+  editor,
+  ratePanel,
+  period,
+  dates,
+  renewalLabels,
+} from "./expense-editor";
 import { summary, valued } from "./valuation";
 export function expenseDetail(
   port: Port,
@@ -59,7 +65,7 @@ export function expenseDetail(
     totals,
     infoRow(
       category(port.data.categories.find((c) => c.id === x.categoryId)!),
-      t(renewal[x.renewal]),
+      t(renewalLabels(x.type)[x.renewal]),
       badge(status(x, today, track ?? undefined, next)),
     ),
   );
