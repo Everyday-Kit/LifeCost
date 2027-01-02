@@ -17,3 +17,5 @@ Category identifies purpose. Type controls presentation and grouping only. Audit
 - E5 043 · One-pass partition by stable ID, separate Insights axes, four Overview groups and localized search. 31 tests and both offline four-type workflows passed. CSV and JSON portability passed with preview server.
 
 - E6 044 · Reviewed pure definitions, labels, selection and partition listeners. Avoided unused Insights totals and redundant field moves. Updated permanent guidance. CSS inventory unchanged. 31 tests, strict check, build and verify passed.
+
+- E7 local · 044. Clean install, audit, strict check, architecture, 32 tests in two time zones, production build, verify, smoke. Initial full run passed 71 of 72, with a WebKit timeout locating Check Updates. Stabilized the two-tab upgrade fixture and added proof of an installed waiting worker before activation. Upgrade now passes both engines. Separate 038 → 044 real-worker transition, offline edit, restore and 2,500-record checks passed both. JS gzip +973 bytes, CSS unchanged. Repeat WebKit full, check Actions and Pages, compare live bytes, offline reload routes, upgrade a real 038 test profile, record evidence and archive.

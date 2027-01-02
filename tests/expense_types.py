@@ -116,4 +116,65 @@ def type_views(p):
         assert main.locator('summary').all_inner_texts()==[v+' · 1' for v in types.values()]
         fit(p)
 
-if __name__=='__main__':run([recommendations,field_layout,type_views])
+
+def type_matrix(p):
+    fixed(p)
+    with server() as origin:
+        p.goto(origin.url)
+        wait_ready(p)
+        origin.down=True
+        for locale in ['en','zh-CN']:
+            assert p.locator('html').get_attribute('lang')==locale
+            p.get_by_test_id('add').click()
+            d=p.locator('#expense')
+            for kind in ['subscription','contract','bill','other']:
+                choose(p,d.get_by_test_id('type'),kind)
+                for theme in ['dark','light']:
+                    p.emulate_media(color_scheme=theme)
+                    p.wait_for_selector('html[data-theme='+theme+']')
+                    for width in WIDTHS:
+                        p.set_viewport_size(dict(width=width,height=760))
+                        fit(p)
+                        assert d.get_by_test_id('type').evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.firstElementChild.scrollWidth<=e.firstElementChild.clientWidth+1")
+            p.keyboard.press('Escape')
+            d.wait_for(state='detached')
+            p.get_by_test_id('language-toggle').click()
+
+def legacy_restore(p):
+    import json
+    fixed(p)
+    with server() as origin:
+        p.goto(origin.url)
+        wait_ready(p)
+        origin.down=True
+        p.get_by_test_id('settings').click()
+        settings=p.locator('#settings')
+        settings.get_by_text('Add Examples').click()
+        p.locator('#confirmation .danger').click()
+        p.wait_for_function("document.querySelector('#settings').getAttribute('aria-busy')==='false'")
+        with p.expect_download() as result:settings.get_by_text('Export',exact=True).click()
+        backup=json.loads(result.value.path().read_bytes())
+        assert backup['version']==5
+        backup['version']=4
+        x=backup['data']['expenses'][0]
+        x['type']='rent'
+        def upload():
+            settings.locator('input[type=file]').set_input_files(dict(name='legacy.json',mimeType='application/json',buffer=json.dumps(backup).encode()))
+            p.locator('#restore').wait_for()
+        upload()
+        assert p.locator('#restore .primary').is_disabled()
+        assert not p.locator('#restore details').count()
+        p.keyboard.press('Escape')
+        x['categoryId']='telecom'
+        upload()
+        assert p.locator('#restore .primary').is_disabled()
+        assert p.locator('#restore details').count()==1
+        p.locator('#restore .danger').click()
+        p.locator('#confirmation .danger').click()
+        p.locator('#restore').wait_for(state='detached')
+        x['type']='contract'
+        for _ in range(2):
+            p.reload()
+            p.get_by_test_id('edit').first.wait_for()
+            assert records(p)==backup['data']
+if __name__=='__main__':run([recommendations,field_layout,type_views,type_matrix,legacy_restore])

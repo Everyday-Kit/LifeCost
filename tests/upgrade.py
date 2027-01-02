@@ -1,4 +1,5 @@
 from browser import run
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from sample import fill,save,wait_ready,fixed
 from fx_browser import records
 from server import server
@@ -51,15 +52,28 @@ def upgrade(p):
         p.reload()
         p.get_by_test_id('edit').first.wait_for()
         assert p.locator('meta[name=version]').get_attribute('content')=='261231-001'
+        # Register both tabs against the same verified release.
+        origin.root=previous
         origin.down=False
         q=p.context.new_page()
         q.goto(origin.url)
+        wait_ready(q)
         q.get_by_test_id('edit').first.click()
         q.get_by_test_id('name').fill('Still editing')
         origin.root=Path('dist').resolve()
         p.get_by_test_id('settings').click()
-        p.get_by_role('button',name='Check Updates',exact=True).click()
-        p.get_by_role('button',name='Update and Reload',exact=True).click(timeout=12000)
+        # Background registration may already have prepared the new build.
+        # Require a real waiting worker before skipping an explicit check.
+        apply=p.get_by_role('button',name='Update and Reload',exact=True)
+        try:
+            if not apply.count():
+                p.get_by_role('button',name='Check Updates',exact=True).click()
+        except PlaywrightTimeout:
+            # The action can change between lookup and the actual click.
+            if not apply.is_visible():raise
+        apply.wait_for(timeout=12000)
+        assert p.evaluate("async()=>!!(await navigator.serviceWorker.ready).waiting")
+        apply.click()
         version=Path('VERSION').read_text().strip()
         p.wait_for_selector('meta[name=version][content="'+version+'"]',state='attached',timeout=15000)
         p.locator("article").filter(has_text="Apartment").wait_for()

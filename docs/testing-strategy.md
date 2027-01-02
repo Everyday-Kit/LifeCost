@@ -53,3 +53,7 @@ Run bash scripts/browser.sh product for offline precision, reassignment, adjustm
 ### UI follow-up
 
 Run ui_matrix for text bounds against the exposed value area and listbox, including selected four-letter codes, and installer source identity. Run category_upgrade against a disabled origin for v2 replacement, v4 deletion, export, re-import and reload. Include fx_browser for the footer, request deduplication and rate failures while a draft remains open. Confirm all generated PNGs have transparent interior and perimeter samples during verification. Rebuild the previous deployment in a separate directory for the real-version transition. Keep original bytes and compare browser snapshots before and after an offline edit.
+
+### Expense types
+
+Run `bash scripts/browser.sh expense_types` for offline suggestions, draft retention, independent totals, the four-type layout matrix and conflict-aware legacy restore. Run `npm test` for the full category mapping, exact regrouping, historical wire formats and the 2 MiB boundary. Check the previous production worker with a rent record under a non-housing category, a deposit, distinct contract and service dates and an occurrence override. Before saving, compare stored data with the old snapshot and exported data with the normalized snapshot. Then edit offline and reload. For multi-tab upgrades, let both tabs finish registering the previous build before making the new build available.

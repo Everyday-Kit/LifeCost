@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { expenseTypes } from "../src/domain/expense-types.ts";
 import { draft, empty } from "../src/domain/model.ts";
-import { decode, encode } from "../src/backup/codec.ts";
+import { decode, encode, maxBytes } from "../src/backup/codec.ts";
 import { rates } from "../src/domain/cost.ts";
 import { occurrence } from "../src/domain/schedule.ts";
 const day = "2027-01-31";
@@ -144,4 +144,32 @@ test("type and purpose are independent partitions of exact recurring cost", () =
   }
   const v = a.monthly.get("CNY");
   assert.equal(v.n * 3n, 4n * v.d);
+});
+
+test("a full legacy file remains readable without relaxing the write limit", () => {
+  const data = empty();
+  data.expenses = Array.from({ length: 500 }, (_, i) => ({
+    ...row,
+    id: "lease" + i,
+    type: "rent",
+    notes: "",
+  }));
+  const legacy = () =>
+    JSON.stringify({ app: "LifeCost", version: 4, scaleVersion: 1, data });
+  // Exactly fill v4 with valid ASCII notes. No field may be truncated to
+  // make room for the longer type code in a new snapshot.
+  let space = maxBytes - Buffer.byteLength(legacy());
+  for (const x of data.expenses) {
+    x.notes = "a".repeat(Math.min(4000, space));
+    space -= x.notes.length;
+  }
+  const raw = legacy();
+  assert.equal(Buffer.byteLength(raw), maxBytes);
+  const migrated = decode(raw, day, true);
+  assert.throws(() => encode(migrated, day, true));
+  assert.deepEqual(decode(raw, day, true), migrated);
+  assert.deepEqual(
+    migrated.expenses,
+    data.expenses.map((x) => ({ ...x, type: "contract" })),
+  );
 });
