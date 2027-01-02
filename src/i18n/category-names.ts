@@ -1,0 +1,33 @@
+import type { Builtin } from "../domain/categories.ts";
+// Pure bilingual pairs also identify existing names during offline upgrades.
+// Do not depend on the current UI locale or browser preferences here.
+export const categoryNames = {
+  other: ["Other", "其他"],
+  housing: ["Housing", "住房"],
+  utilities: ["Utilities", "水电燃气"],
+  telecom: ["Internet & Mobile", "网络通信"],
+  subscriptions: ["Digital Subscriptions", "数字订阅"],
+  software: ["Software", "软件服务"],
+  cloud: ["Cloud Services", "云服务"],
+  transport: ["Transport", "交通出行"],
+  insurance: ["Insurance", "保险"],
+  health: ["Health & Medical", "健康医疗"],
+  education: ["Education", "教育学习"],
+  food: ["Food & Dining", "餐饮食品"],
+  fitness: ["Fitness", "运动健身"],
+  pets: ["Pets & Supplies", "宠物及用品"],
+  finance: ["Financial Services", "金融服务"],
+  devices: ["Phones & Computers", "手机与电脑"],
+  accessories: ["Tech Accessories", "数码配件"],
+  appliances: ["Appliances", "家电"],
+  furniture: ["Furniture", "家具"],
+  household: ["Household Goods", "家居用品"],
+  office: ["Office Supplies", "办公用品"],
+  apparel: ["Clothing & Bags", "服饰鞋包"],
+  outdoors: ["Sports & Outdoors", "运动户外"],
+  photo: ["Photo & Audio", "摄影影音"],
+  gaming: ["Games & Entertainment", "游戏娱乐"],
+  travel: ["Travel Gear", "旅行用品"],
+  children: ["Baby & Kids", "儿童母婴"],
+  collectibles: ["Collectibles", "收藏"],
+} satisfies Record<Builtin, [string, string]>;

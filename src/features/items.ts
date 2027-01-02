@@ -277,6 +277,7 @@ export function items(port: Port, service: Exchange, signal: AbortSignal) {
   const tools = filters(
     data,
     rows,
+    "items",
     ["owned", "disposed", "all", "archived"],
     ["itemDaily", "name", "price", "acquired", "holding"],
     (x, v) =>

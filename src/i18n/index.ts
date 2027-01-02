@@ -1,3 +1,4 @@
+import { categoryNames } from "./category-names";
 import { read, write } from "../app/preferences";
 import { decimal, type Currency } from "../domain/money";
 import { parts } from "../domain/dates";
@@ -344,7 +345,7 @@ const copy = {
   category: ["Category", "分类"],
   home: ["Home", "居家"],
   digital: ["Digital", "数字服务"],
-  other: ["Other", "其他"],
+  ...categoryNames,
   interval: ["Billing Cycle", "计费周期"],
   monthly: ["Monthly", "每月"],
   quarterly: ["Quarterly", "每季度"],

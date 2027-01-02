@@ -57,7 +57,7 @@ def exercise(p,origin,APP):
     p.locator('#settings').get_by_role('status',name='Offline Ready',exact=True).wait_for(timeout=12000)
     assert p.evaluate("navigator.serviceWorker.controller.scriptURL") ==APP+'sw.js'
     assert d.locator('.dialog-body').evaluate("e=>getComputedStyle(e).padding==='14px'")
-    assert d.locator('.panel').get_by_text('Categories 3 · Recurring 0 · Items 0',exact=True).count()==1
+    assert d.locator('.panel').get_by_text('Categories 28 · Recurring 0 · Items 0',exact=True).count()==1
     assert 'KB' in d.locator('.panel').inner_text()
     assert d.locator('.segments input:checked + span').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
     assert d.locator('.version-row').evaluate("e=>new Set([...e.children].map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2))).size<=2")

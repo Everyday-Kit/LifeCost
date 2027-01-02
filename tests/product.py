@@ -72,12 +72,12 @@ def categories(p):
     choose(p,child.get_by_role("combobox").last,new)
     child.get_by_text("Delete",exact=True).click()
     p.keyboard.press("Escape")
-    assert records(p)["expenses"][0]["categoryId"]=="home"
+    assert records(p)["expenses"][0]["categoryId"]=="housing"
     child.get_by_text("Delete",exact=True).click()
     p.locator("#confirmation .danger").click()
     child.wait_for(state="detached")
     assert records(p)["expenses"][0]["categoryId"]==new
-    assert len(records(p)["categories"])==3
+    assert len(records(p)["categories"])==28
 
 def pick(p,control,day):
     assert not control.is_editable()

@@ -1,3 +1,4 @@
+import { defaults } from "./categories.ts";
 import { initialFX, type Preferences } from "./fx.ts";
 import type { Civil } from "./dates.ts";
 import type { Currency } from "./money.ts";
@@ -62,11 +63,7 @@ export type Data = {
 export function empty(): Data {
   return {
     fx: initialFX(),
-    categories: [
-      { id: "other", name: "other", icon: "items" },
-      { id: "home", name: "home", icon: "overview" },
-      { id: "digital", name: "digital", icon: "recurring" },
-    ],
+    categories: defaults.map((c) => ({ ...c })),
     expenses: [],
     items: [],
   };

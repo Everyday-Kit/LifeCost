@@ -10,6 +10,37 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 const paths = {
+  housing: "M3 11l9-8 9 8M5 10v11h14V10m-9 11v-7h4v7",
+  utilities:
+    "M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12M9 14a3 3 0 0 0 3 3",
+  telecom:
+    "M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20h.1",
+  subscriptions: "M3 5h18v14H3zM10 9l5 3-5 3z",
+  software: "M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16",
+  cloud: "M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8z",
+  transport: "M4 11l2-6h12l2 6M3 11h18v7H3zM6 18v2m12-2v2M6 14h2m8 0h2",
+  insurance: "M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5",
+  health: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+  education: "M2 8l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-3v8",
+  food: "M4 3v6q3 4 6 0V3M7 3v18m12 0V3q-5 3-4 11h4",
+  fitness: "M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12",
+  pets: "M6 17q6-12 12 0c2 7-3 2-6 2s-8 5-6-2M4 9v2m5-7v3m6-3v3m5 2v2",
+  finance: "M3 9l9-6 9 6zM6 12v5m6-5v5m6-5v5M3 20h18",
+  devices: "M11 16H3V4h18v4M7 20h4m-2-4v4m5-9h7v10h-7z",
+  accessories: "M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3",
+  appliances: "M5 2h14v20H5zM5 7h14M8 4.5h1m3 5.5a4.5 4.5 0 1 0 .1 0",
+  furniture: "M5 11V6q0-2 2-2h10q2 0 2 2v5M3 10h4v4h10v-4h4v9H3zM5 19v2m14-2v2",
+  household: "M3 10h18l-2 10H5zM7 10l3-6m7 6-3-6M10 14v2m4-2v2",
+  office: "M3 7h18v13H3zM8 7V4h8v3M3 12h18m-10 0v2h2v-2",
+  apparel: "M8 3q4 7 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5z",
+  outdoors: "M2 20L11 4l5 9 2-3 4 10zM8 10l3 2 3-2",
+  photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 10a3.5 3.5 0 1 0 .1 0",
+  gaming: "M8 6h8q4 0 5 9t-6 1H9q-7 8-6-1t5-9M6 11h4m-2-2v4m7-2h.1m2 2h.1",
+  travel: "M5 6h14v14H5zM9 6V3h6v3M9 10v6m6-6v6M7 20v2m10-2v2",
+  children:
+    "M3 11h18a9 9 0 0 1-18 0M3 11V3a8 8 0 0 1 8 8m9 0 2-4M7 19v2m10-2v2",
+  collectibles: "M3 9l5-5h8l5 5-9 12zM3 9h18m-9 12L9 9l3-5 3 5z",
+
   down: "M5 9l7 7 7-7",
   tick: "M5 12l5 5L20 7",
   close: "M6 6l12 12M6 18L18 6",

@@ -250,6 +250,7 @@ export function recurring(
   const tools = filters(
     port.data,
     records,
+    "expenses",
     [
       "unarchived",
       "all",

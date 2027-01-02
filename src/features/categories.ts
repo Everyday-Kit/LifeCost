@@ -1,16 +1,15 @@
+import { builtin, applies, defaults, type Scope } from "../domain/categories";
 import type { Port } from "../data/port";
 import { reassign } from "../data/store";
 import type { Category, Data } from "../domain/model";
 import { t } from "../i18n";
-import { button, field, textInput, el, type Icon } from "../ui/elements";
+import { button, field, textInput, el, icon, type Icon } from "../ui/elements";
 import { infoRow, notice } from "../ui/display";
 import { dialog, confirmDialog } from "../ui/dialog";
 import { pureSelect } from "../ui/select";
 export function category(c: Category) {
-  return c.name === c.id &&
-    (c.id === "home" || c.id === "digital" || c.id === "other")
-    ? t(c.id)
-    : c.name;
+  const key = builtin(c);
+  return key ? t(key) : c.name;
 }
 const icons = [
   "items",
@@ -18,13 +17,23 @@ const icons = [
   "recurring",
   "calendar",
   "insights",
+  ...defaults.map((c) => c.icon).filter((i) => i !== "items"),
 ] as const;
-export function categoryOptions(data: Data) {
-  return data.categories.map((c) => ({
-    value: c.id,
-    label: category(c),
-    icon: icons.find((i) => i === c.icon),
-  }));
+function glyphFor(c: Category) {
+  return icons.find((i) => i === c.icon);
+}
+export function categoryOptions(
+  data: Data,
+  scope?: Scope,
+  retain = new Set<string>(),
+) {
+  return data.categories
+    .filter((c) => !scope || applies(c, scope) || retain.has(c.id))
+    .map((c) => ({
+      value: c.id,
+      label: category(c),
+      icon: glyphFor(c),
+    }));
 }
 export function categoryManager(current: () => Port) {
   const open = button(t("categories"), () => {
@@ -41,10 +50,17 @@ export function categoryManager(current: () => Port) {
       d.body.replaceChildren(add);
       for (const c of data.categories) {
         const b = button(t("editCategory"), () => edit(b, c));
-        d.body.append(infoRow(el("strong", "grow", category(c)), b));
+        d.body.append(
+          infoRow(
+            el("span", "row", icon(glyphFor(c) ?? "items")),
+            el("strong", "grow", category(c)),
+            b,
+          ),
+        );
       }
       function edit(trigger: HTMLElement, c?: Category) {
-        const name = textInput(c?.name ?? "");
+        const initialName = c ? category(c) : "";
+        const name = textInput(initialName);
         name.maxLength = 120;
         const f = field(t("name"), name),
           error = notice("alert");
@@ -58,8 +74,7 @@ export function categoryManager(current: () => Port) {
           id: "category",
           title: t(c ? "editCategory" : "addCategory"),
           trigger,
-          dirty: () =>
-            name.value !== (c?.name ?? "") || glyph.value !== initial,
+          dirty: () => name.value !== initialName || glyph.value !== initial,
         });
         async function commit(next: Data) {
           child.pending(true);
@@ -86,7 +101,8 @@ export function categoryManager(current: () => Port) {
             }
             const value = {
               id: c?.id ?? crypto.randomUUID(),
-              name: name.value.trim(),
+              name:
+                c && name.value === initialName ? c.name : name.value.trim(),
               icon: glyph.value,
             };
             void commit({
@@ -100,10 +116,18 @@ export function categoryManager(current: () => Port) {
         );
         child.body.append(f.root, field(t("symbol"), glyph).root);
         if (c && c.id !== "other") {
-          const target = pureSelect(
-            categoryOptions(data).filter((v) => v.value !== c.id),
-            "other",
-          ).control;
+          const used = (["expenses", "items"] as const).filter((key) =>
+            data[key].some((x) => x.categoryId === c.id),
+          );
+          const options = categoryOptions({
+            ...data,
+            categories: data.categories.filter(
+              (candidate) =>
+                candidate.id !== c.id &&
+                used.every((key) => applies(candidate, key)),
+            ),
+          });
+          const target = pureSelect(options, "other").control;
           const count = [...data.items, ...data.expenses].filter(
             (v) => v.categoryId === c.id,
           ).length;

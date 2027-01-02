@@ -22,7 +22,7 @@ def storage(p):
       const snapshot=await repo.read()
       if(JSON.stringify(snapshot.data)!==JSON.stringify(data))throw Error('migration')
       const reject=async fn=>{try{await fn()}catch{return}throw Error('should fail')}
-      const edited=reassign(data,'home')
+      const edited=reassign(data,'housing')
       const put=IDBObjectStore.prototype.put
       IDBObjectStore.prototype.put=function(...args){const r=put.apply(this,args);this.transaction.abort();return r}
       await reject(()=>repo.write(0,edited))

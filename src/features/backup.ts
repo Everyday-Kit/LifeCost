@@ -1,8 +1,9 @@
+import { category } from "./categories";
 import { csv } from "../backup/csv";
 import { read, write } from "../app/preferences";
 import { valid } from "../domain/dates";
 import type { Modal } from "./records";
-import { compare, decode, encode, maxBytes } from "../backup/codec";
+import { compare, readBackup, encode, maxBytes } from "../backup/codec";
 import { empty, draft, type Data } from "../domain/model";
 import { t, formatDate } from "../i18n";
 import { fileInput, el, button, labels } from "../ui/elements";
@@ -37,7 +38,13 @@ export function backups(
         format === "json"
           ? raw
           : csv(
-              port.data,
+              {
+                ...port.data,
+                categories: port.data.categories.map((c) => ({
+                  ...c,
+                  name: category(c),
+                })),
+              },
               today,
               labels(
                 "id",
@@ -196,12 +203,12 @@ export function backups(
           await source.arrayBuffer(),
         );
       if (signal.aborted || !upload.isConnected) return;
-      const data = decode(raw, port.today());
+      const { original, snapshot: data } = readBackup(raw, port.today());
       // Import is never consent to start a network service. A legacy file
       // carries no preferences, so retain this device's choices on replace.
       if (JSON.parse(raw).version === 1) data.fx = port.data.fx;
       else data.fx.auto &&= port.data.fx.auto;
-      const diff = compare(port.data, data);
+      const diff = compare(port.data, original);
       // Preflight combined limits, including the local FX evidence. The
       // repository will repeat validation and the revision check on commit.
       let overflow = false;

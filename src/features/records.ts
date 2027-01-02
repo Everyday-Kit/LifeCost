@@ -1,3 +1,4 @@
+import type { Scope } from "../domain/categories";
 import type { Port } from "../data/port";
 import type { Data, Expense, Item } from "../domain/model";
 import { t, type Key } from "../i18n";
@@ -48,7 +49,14 @@ export function recordFields(data: Data, x: RecordValue) {
   name.required = true;
   name.dataset.testid = "name";
   notes.maxLength = 4000;
-  const category = pureSelect(categoryOptions(data), x.categoryId).control;
+  const category = pureSelect(
+    categoryOptions(
+      data,
+      "unit" in x ? "expenses" : "items",
+      new Set([x.categoryId]),
+    ),
+    x.categoryId,
+  ).control;
   const title = field(t("name"), name);
   return {
     title: title.root,
@@ -208,6 +216,7 @@ export function compareCost(
 export function filters<T extends RecordValue>(
   data: Data,
   rows: T[],
+  scope: Scope,
   states: Key[],
   sorts: Key[],
   match: (x: T, v: string) => boolean,
@@ -218,7 +227,13 @@ export function filters<T extends RecordValue>(
   const search = searchInput(),
     input = search.input as HTMLInputElement;
   const any = { value: "*", label: t("all") };
-  const category = pureSelect([any, ...categoryOptions(data)], "*").control;
+  const category = pureSelect(
+    [
+      any,
+      ...categoryOptions(data, scope, new Set(rows.map((x) => x.categoryId))),
+    ],
+    "*",
+  ).control;
   const currency = pureSelect(
     [
       any,

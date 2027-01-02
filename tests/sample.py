@@ -25,7 +25,7 @@ def fill(p):
           && s.outlineOffset==='-2px' && s.outlineColor===s.borderTopColor
           && e.getBoundingClientRect().height===34
     }""")
-    choose(p,p.locator('#expense button[role=combobox]').first,'home')
+    choose(p,p.locator('#expense button[role=combobox]').first,'housing')
     p.locator('#expense .money').first.fill('10800')
     choose(p,p.locator('#expense').get_by_test_id('interval'),'quarterly')
     anchor=p.locator('#expense .date-row input').first

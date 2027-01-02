@@ -182,7 +182,7 @@ test("lossless strict backups, references and merge policy", () => {
   const x = adjust(
     adjust(
       adjust(
-        build({ categoryId: "home", amountMinor: "9".repeat(24) }),
+        build({ categoryId: "housing", amountMinor: "9".repeat(24) }),
         offset(1),
       ),
       anchor("2027-03-12"),
@@ -193,12 +193,13 @@ test("lossless strict backups, references and merge policy", () => {
   const data = { ...empty(), expenses: [x] },
     raw = encode(data, today);
   assert.deepEqual(decode(raw, today), data);
-  assert.equal(reassign(data, "home").expenses[0].categoryId, "other");
+  assert.equal(reassign(data, "housing").expenses[0].categoryId, "other");
   assert.equal(compare(data, data).added, 0);
   assert.equal(compare(data, { ...data, expenses: [build()] }).merged, null);
   for (const r of [
     "{",
-    raw.replace('"version":2', '"version":3'),
+    raw.replace('"version":4', '"version":3'),
+    raw.replace('"version":4', '"version":5'),
     "a".repeat(2100000),
   ])
     assert.throws(() => decode(r, today));
@@ -233,7 +234,11 @@ test("outstanding follows the corrected ordinal without altering unverified bill
   ]) {
     const corrected = adjust(x, change, 1);
     const raw = encode({ ...empty(), expenses: [corrected] }, today);
-    assert.equal(JSON.parse(raw).version, 3);
+    assert.equal(JSON.parse(raw).version, 4);
+    assert.deepEqual(
+      decode(raw.replace('"version":4', '"version":3'), today).expenses[0],
+      corrected,
+    );
     const restored = decode(raw, today).expenses[0];
     assert.deepEqual(restored, corrected);
     assert.equal(payable(restored, "2027-02-14").due, "2027-02-12");
@@ -244,7 +249,7 @@ test("outstanding follows the corrected ordinal without altering unverified bill
     );
     assert.equal(nextDue(restored, "2027-02-14").index, 2);
     assert.throws(() =>
-      decode(raw.replace('"version":3', '"version":2'), today),
+      decode(raw.replace('"version":4', '"version":2'), today),
     );
   }
   for (const patch of [
@@ -309,4 +314,77 @@ test("local clock rollback preserves the snapshot without admitting future impor
   assert.equal(encode(saved, yesterday, true), raw);
   assert.equal(overview(saved, yesterday, 7).daily.size, 0);
   assert.equal(overview(saved, today, 7).daily.get("CNY").n, 100n);
+});
+
+import { readBackup } from "../src/backup/codec.ts";
+import { applies, defaults as categories } from "../src/domain/categories.ts";
+import { extendLegacy } from "../src/backup/categories.ts";
+import { categoryNames } from "../src/i18n/category-names.ts";
+test("scoped defaults have distinct localized labels, stable identities and a protected fallback", () => {
+  assert.equal(new Set(categories.map((x) => x.id)).size, 28);
+  for (const [scope, count] of [
+    ["items", 17],
+    ["expenses", 15],
+  ]) {
+    const group = categories.filter((c) => applies(c, scope));
+    assert.equal(group.length, count);
+    for (const locale of [0, 1])
+      assert.equal(
+        new Set(group.map((c) => categoryNames[c.id][locale])).size,
+        count,
+      );
+  }
+  assert.throws(() => reassign(empty(), "other", "devices"));
+  assert.ok(applies({ id: "custom", name: "User", icon: "items" }, "expenses"));
+});
+test("legacy upgrades preserve deleted slots, customized names, corrections, ID collisions and size limits", () => {
+  const data = empty();
+  data.categories = [
+    data.categories[0],
+    { id: "home", name: "My studio", icon: "calendar" },
+    { id: "user1", name: "  Ｃloud  Services ", icon: "items" },
+    { id: "user2", name: "家电", icon: "items" },
+    { id: "insurance", name: "My choice", icon: "edit" },
+  ];
+  data.expenses.push(
+    adjust(
+      build({ id: "office", categoryId: "home", archived: true }),
+      offset(1),
+    ),
+  );
+  const old = JSON.stringify({
+    app: "LifeCost",
+    version: 2,
+    scaleVersion: 1,
+    data,
+  });
+  const { original, snapshot } = readBackup(old, today);
+  assert.deepEqual(original, data);
+  assert.deepEqual(snapshot.expenses, data.expenses);
+  assert.deepEqual(
+    snapshot.categories.slice(0, data.categories.length),
+    data.categories,
+  );
+  const ids = snapshot.categories.map((c) => c.id);
+  for (const missing of [
+    "digital",
+    "subscriptions",
+    "housing",
+    "office",
+    "cloud",
+    "appliances",
+  ])
+    assert.ok(!ids.includes(missing));
+  assert.equal(ids.filter((x) => x === "insurance").length, 1);
+  assert.ok(ids.includes("devices"));
+  const deleted = reassign(snapshot, "devices");
+  const raw = encode(deleted, today);
+  assert.equal(JSON.parse(raw).version, 4);
+  assert.deepEqual(decode(raw, today), deleted);
+  assert.deepEqual(compare(deleted, original).merged, deleted);
+  assert.deepEqual(decode(old, today), snapshot);
+  assert.deepEqual(extendLegacy(data, 0), data);
+  for (let i = data.categories.length; i < 200; i++)
+    data.categories.push({ id: "x" + i, name: "x" + i, icon: "items" });
+  assert.deepEqual(extendLegacy(data, 10000), data);
 });

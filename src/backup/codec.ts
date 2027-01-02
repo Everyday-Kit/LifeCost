@@ -1,3 +1,4 @@
+import { extendLegacy } from "./categories.ts";
 import type { Data, Category, Expense, Item } from "../domain/model.ts";
 import { valid, last } from "../domain/dates.ts";
 import { initialFX, ratio, type Preferences } from "../domain/fx.ts";
@@ -198,11 +199,8 @@ export function validate(data: Data, today: string, stored = false) {
 export function portable(data: Data) {
   return JSON.stringify({
     app: "LifeCost",
-    // Keep older readers compatible until a manual reminder needs a
-    // stable ordinal. Never let a v2 reader discard that new information.
-    version: data.expenses.some((x) => x.outstandingIndex !== undefined)
-      ? 3
-      : 2,
+    // A v4 category list is authoritative, including any intentional gaps.
+    version: 4,
     scaleVersion,
     data,
   });
@@ -213,6 +211,16 @@ export function encode(data: Data, today: string, stored = false) {
   return raw;
 }
 export function decode(raw: string, today: string, stored = false): Data {
+  return readBackup(raw, today, stored).snapshot;
+}
+// A legacy merge may add only what was explicitly in the file. The upgrade
+// applies to opening the whole snapshot or explicitly replacing local data.
+export function readBackup(raw: string, today: string, stored = false) {
+  function legacy(original: Data) {
+    const space =
+      maxBytes - new TextEncoder().encode(portable(original)).length;
+    return { original, snapshot: extendLegacy(original, space) };
+  }
   ensure(new TextEncoder().encode(raw).length <= maxBytes);
   const obj = JSON.parse(raw);
   ensure(obj?.app === "LifeCost");
@@ -228,13 +236,14 @@ export function decode(raw: string, today: string, stored = false): Data {
           x.currency,
         ),
       );
-    return data;
+    return legacy(data);
   }
   shape(obj, "app version scaleVersion data");
-  ensure(
-    (obj.version === 2 || obj.version === 3) &&
-      obj.scaleVersion === scaleVersion,
-  );
+  ensure(obj.scaleVersion === scaleVersion);
+  if (obj.version === 4) {
+    const original = validate(obj.data, today, stored);
+    return { original, snapshot: original };
+  }
   ensure(
     Array.isArray(obj.data.expenses) &&
       obj.version ===
@@ -244,7 +253,7 @@ export function decode(raw: string, today: string, stored = false): Data {
           ? 3
           : 2),
   );
-  return validate(obj.data, today, stored);
+  return legacy(validate(obj.data, today, stored));
 }
 function canonical(x: unknown): string {
   if (Array.isArray(x)) return "[" + x.map(canonical).join(",") + "]";
